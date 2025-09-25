@@ -1,13 +1,36 @@
 # Canvas / Slack group number
 - 55090_03
 
+# Team Members
+| Member | EID | GitLab ID |
+| ------ | ------ | ------ |
+| **Nathan Tran** | ndt567 | @nathantr |
+| **Andy Nguyen** | abn677 | @abn677 |
+| **Thai Pham** | thp464 | @thp464 |
+| **Aaron Zhao** | yz28676 | @ybz777 |
 
-## Team Members
-- Nathan Tran
-- Thai Pham
-- Andy Nguyen
-- Aaron Zhao
+**Website Link:**
 
+# Phase 1
+
+**Git SHA:**
+
+**GitLab Pipeline:**
+
+**Phase Leader:** Nathan Tran
+
+# Completion Time
+| Member | Estimated (hours) | Actual (hours) |
+| ------ | ------ | ------ |
+| **Nathan Tran** | 8 |  |
+| **Andy Nguyen** | 10 |  |
+| **Thai Pham** | 7 |  |
+| **Aaron Zhao** | 8 |  |
+
+# Comments
+
+
+# Proposal
 
 ## Name of the Project (alphanumeric, no spaces, max 32 chars; this will also be your URL)
 Resonify
