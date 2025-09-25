@@ -1,0 +1,29 @@
+img {
+  width: 100%;       /* fill the width of the container */
+  height: auto;      /* maintain aspect ratio */
+  display: block;    /* remove extra space below image */
+}
+
+#landing_page {
+  background-image: url("https://images.pexels.com/photos/1587927/pexels-photo-1587927.jpeg?_gl=1*1hx8jta*_ga*MTQyOTg4NTk1Mi4xNzU4ODMwMDMz*_ga_8JE65Q40S6*czE3NTg4MzY5MDEkbzIkZzEkdDE3NTg4MzY5NDIkajE5JGwwJGgw");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  position: relative;     
+}
+
+#get_started_btn {
+  background-color: darkorange;
+  color: white;
+  border: black 1px solid;
+  width: 225px;
+  height: 60px;
+  text-align: left;
+  align-content: center;
+}
+
+#get_started_btn:hover {
+  background-color: orange;
+  color: white;
+  text-decoration: none;
+}
