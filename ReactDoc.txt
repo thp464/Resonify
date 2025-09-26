@@ -1,0 +1,12 @@
+Makefile:
+    MAKE SURE to run 'make install' to download the necessary packages to run
+    react on your environment.
+
+    Also, type in "make run" to run the website.
+
+React Structure:
+    . - root folder
+    ./src - a folder containing html, css, and html in react format
+    ./src/pages - a folder containing html files in react format
+    ./src/pages/components - a folder containing common reuseable html elements (i.e. NavBar)
+    ./src/pages/styles - a folder containing css

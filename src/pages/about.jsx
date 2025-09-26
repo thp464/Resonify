@@ -1,0 +1,119 @@
+import '../styles/about.css';
+import '../styles/global.css';
+
+function About() {
+  const cardStyle = {
+    border: 'none',
+    borderRadius: '15px',
+    boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
+    height: '100%',
+  };
+
+  return (
+    <>
+      <main className="flex-grow-1">
+        {/* Site Description Section */}
+        <section>
+          <div className="container">
+            <div className="row">
+              <div className="col-lg-8 mx-auto">
+                <h2 className="text-center mb-5">What We Do</h2>
+                <p className="lead text-center mb-4">Purpose</p>
+                <p className="text-muted text-center mb-4">Description of site</p>
+                <div className="text-center">
+                  <h5>Intended Users:</h5>
+                  <ul className="list-unstyled">
+                    {/* Add items here */}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Team Section */}
+        <section className="py-5 bg-light">
+          <div className="container">
+            <h2 className="text-center mb-4">Meet Our Team</h2>
+            <div className="row g-4">
+              {['Nathan Tran', 'Thai Pham', 'Andy Nguyen', 'Aaron Zhao', 'Mystery Man'].map((name, index) => (
+                <div className="col-lg-4 col-md-6" key={index}>
+                  <div className="card p-4 text-center" style={cardStyle}>
+                    <h5>{name}</h5>
+                    <p>Information</p>
+                    <div>
+                      <p>Responsibilities:</p>
+                      <p>Commits: | Issues: | Unit Tests:</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Project Statistics */}
+        <section className="py-5">
+          <div className="container">
+            <h2 className="text-center mb-5">Project Statistics</h2>
+            <div className="row text-center">
+              {['Total Commits', 'Total Issues', 'Total Unit Tests'].map((label, index) => (
+                <div className="col-md-4" key={index}>
+                  <div className="card p-4" style={cardStyle}>
+                    <p className="mb-0">{label}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Data Sources */}
+        <section className="py-5 bg-light">
+          <div className="container">
+            <h2 className="text-center mb-5">Data Sources</h2>
+            <div className="row">
+              <div className="col-lg-6 mb-4">
+                <div className="card p-4" style={cardStyle}>
+                  {/* Data source content here */}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Tools Used */}
+        <section className="py-5">
+          <div className="container">
+            <h2 className="text-center mb-5">Tools & Technologies</h2>
+            {/* Add tools list here */}
+          </div>
+        </section>
+
+        {/* Project Links */}
+        <section className="py-5 bg-light">
+          <div className="container">
+            <h2 className="text-center mb-5">Project Link</h2>
+            <div className="row justify-content-center">
+              <div className="col-lg-6">
+                <div className="card p-4 text-center" style={cardStyle}>
+                  <h5 className="mb-4">Repository & API</h5>
+                  <div className="d-grid gap-3">
+                    <a href="https://gitlab.com/your-repo-link" target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                      View GitLab Repository
+                    </a>
+                    <a href="https://postman.com/your-api-link" target="_blank" rel="noopener noreferrer" className="btn btn-outline-secondary">
+                      Explore Postman API
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </>
+  );
+}
+
+export default About;
