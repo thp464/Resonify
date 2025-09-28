@@ -2,40 +2,9 @@ import { useEffect, useState } from 'react';
 import '../styles/about.css';
 import '../styles/global.css';
 import teamMembers from '../data/teamInfo';
-import { getMemberStats, getAllIssues } from '../api/gitLab';
-import { useState, useEffect } from "react";
+import { getFullMemberStats, getAllProjectStats } from '../api/gitLab';
 
 function About() {
-
-  const [team, setTeamMember] = useState(teamMembers);
-
-  useEffect(() => {
-    async function fetchStats() {
-      try {
-        const commits = await getMemberStats();
-        const issues = await getAllIssues(teamMembers);
-
-        const updatedTeam = teamMembers.map(member => {
-          const commitStat = commits.find(s => s.email === member.gitlab.email);
-          const issueStat = issues.find(s => s.username === member.gitlab.username);
-
-          return {
-            ...member,
-            commits: commitStat?.commits ?? 0,
-            issues: issueStat?.issues ?? 0
-          };
-        });
-
-        setTeamMember(updatedTeam);
-      } catch (e) {
-        console.error("Failed to fetch member stats:", e);
-      }
-    }
-
-    fetchStats();
-  }, []);
-
-
   const cardStyle = {
     border: 'none',
     borderRadius: '15px',
@@ -46,40 +15,26 @@ function About() {
   const [stats, setStats] = useState({
     commits: 0,
     issues: 0,
-    merge_request: 0,
+    merge_requests: 0,
   });
 
-  const GITLAB_TOKEN = import.meta.env.VITE_GITLAB_TOKEN;
-  const PROJECT_PATH = import.meta.env.VITE_GITLAB_PROJECT;
+   const [team, setTeam] = useState([]);
+
   useEffect(() => {
-  if (!GITLAB_TOKEN || !PROJECT_PATH) {
-    console.warn('GitLab token or project path missing');
-    return;
-  }
+    async function fetchStats() {
+      const apiStats = await getAllProjectStats();
+      setStats(apiStats);
+    }
+    fetchStats();
+  }, []);
 
-  const encodedProject = encodeURIComponent(PROJECT_PATH);
-  const API_BASE = `https://gitlab.com/api/v4/projects/${encodedProject}`;
-
-  Promise.all([
-    fetch(`${API_BASE}/repository/commits`, {
-      headers: { "PRIVATE-TOKEN": GITLAB_TOKEN },
-    }).then(res => res.json()),
-    fetch(`${API_BASE}/issues`, {
-      headers: { "PRIVATE-TOKEN": GITLAB_TOKEN },
-    }).then(res => res.json()),
-    fetch(`${API_BASE}/merge_requests`, {
-      headers: { "PRIVATE-TOKEN": GITLAB_TOKEN },
-    }).then(res => res.json()),
-  ])
-    .then(([commits, issues, mergeRequests]) => {
-      setStats({
-        commits: commits.length,
-        issues: issues.length,
-        merge_requests: mergeRequests.length,
-      });
-    })
-    .catch(console.error);
-}, []);
+  useEffect(() => {
+    async function fetchMemberStats() {
+      const updatedTeam = await getFullMemberStats(teamMembers);
+      setTeam(updatedTeam);
+    }
+    fetchMemberStats();
+  }, []);
 
 
   return (
@@ -116,7 +71,9 @@ function About() {
                     <p>Information</p>
                     <div>
                       <p>Responsibilities: {member.responsibilities}</p>
-                      <p>Commits: {member.commits ?? 0} | Issues: {member.issues ?? 0} | Unit Tests: {member.unitTests ?? 0}</p>
+                      <p>
+                        Commits: {member.commits ?? 0} | Issues: {member.issues ?? 0} | Unit Tests: {member.unitTests ?? 0}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -131,9 +88,9 @@ function About() {
             <h2 className="text-center mb-5">Project Statistics</h2>
             <div className="row text-center">
               {[
-                { label: 'Total Commits', value: stats.commits },
-                { label: 'Total Issues', value: stats.issues },
-                { label: 'Total Merge Requests', value: stats.merge_requests },
+                { label: 'Total Commits', value: stats.commits ?? 0 },
+                { label: 'Total Issues', value: stats.issues ?? 0 },
+                { label: 'Total Merge Requests', value: stats.merge_requests ?? 0 },
               ].map((stat, index) => (
                 <div className="col-md-4" key={index}>
                   <div className="card p-4" style={cardStyle}>
