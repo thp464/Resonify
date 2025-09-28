@@ -2,6 +2,7 @@ const PROJECT_ID = 74701795;
 
 const TEMPLATE = `https://gitlab.com/api/v4/projects/${encodeURIComponent(PROJECT_ID)}`;
 
+// Gets the total number of commits done in the project/repo
 export async function getTotalCommits() {
   try {
     const response = await fetch(`${TEMPLATE}/repository/commits`);
@@ -14,6 +15,7 @@ export async function getTotalCommits() {
   }
 }
 
+// Get the total number of issues created in the project/repo
 export async function getTotalIssues() {
   try {
     const response = await fetch(`${TEMPLATE}/issues`);
@@ -26,6 +28,7 @@ export async function getTotalIssues() {
   }
 }
 
+// Gets the total number of merge requests in the project/repo
 export async function getTotalMergeRequests() {
   try {
     const response = await fetch(`${TEMPLATE}/merge_requests`);
@@ -38,6 +41,7 @@ export async function getTotalMergeRequests() {
   }
 }
 
+// Calls each "Total" function, for use for total project stats
 export async function getAllProjectStats() {
   const [commits, issues, mergeRequests] = await Promise.all([
     getTotalCommits(),
@@ -52,6 +56,7 @@ export async function getAllProjectStats() {
   };
 }
 
+// Fetches the json from the GitLab API for the number of commits
 export async function getMemberStats() {
   try {
     const response = await fetch(`${TEMPLATE}/repository/contributors`);
@@ -63,6 +68,7 @@ export async function getMemberStats() {
   }
 }
 
+// Gets the number of issues from a specific person
 async function getIssues(username) {
   try {
     const response = await fetch(`${TEMPLATE}/issues_statistics?author_username=${username}`);
@@ -70,36 +76,23 @@ async function getIssues(username) {
     const data = await response.json();
     return data.statistics?.counts?.all ?? 0;
   } catch (e) {
+    // Couldn't fetch
     console.error(`getIssues() Error for ${username}`, e);
     return 0;
   }
 }
 
-export async function getAllIssues(usernames) {
-  const promises = usernames.map(member =>
-    getIssues(member.gitlab.username)
-      .then(data => ({
-        username: member.gitlab.username,
-        issues: data.statistics?.counts?.all ?? 0
-      }))
-      .catch(error => {
-        console.error(`Couldn't fetch issues for ${member.username}`, error);
-        return {username: member.gitlab.username, issues: 0};
-      })
-  );  
-  return await Promise.all(promises);
-}
-
+// Get all stats of team members (commits, issues)
 export async function getFullMemberStats(teamMembers) {
   // Fetch all contributors once
   const contributors = await getMemberStats();
 
   const promises = teamMembers.map(async (member) => {
-    const username = member.gitlab.username;
+  const username = member.gitlab.username;
 
     // Match contributor by username OR email
     const contributor = contributors.find(
-      (c) => c.username === username || c.email === member.gitlab.email
+      (c) => c.email === member.gitlab.email || c.username === username
     );
 
     const commits = contributor?.commits ?? 0;
@@ -107,20 +100,13 @@ export async function getFullMemberStats(teamMembers) {
     // Fetch issues per user
     let issues = 0;
     if (username) {
-      try {
-        const data = await getIssues(username);
-        // Use optional chaining in case API response is missing
-        issues = data?.statistics?.counts?.all ?? 0;
-      } catch (e) {
-        issues = 0;
-      }
+      issues = await getIssues(username);
     }
 
     return {
       ...member,
       commits,
       issues,
-      unitTests: member.unitTests ?? 0,
     };
   });
 

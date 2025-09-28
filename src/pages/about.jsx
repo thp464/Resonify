@@ -15,10 +15,9 @@ function About() {
   const [stats, setStats] = useState({
     commits: 0,
     issues: 0,
-    merge_requests: 0,
   });
 
-   const [team, setTeam] = useState([]);
+  const [team, setTeam] = useState([]);
 
   useEffect(() => {
     async function fetchStats() {
