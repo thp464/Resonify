@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import '../styles/about.css';
 import '../styles/global.css';
 
@@ -8,6 +9,45 @@ function About() {
     boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
     height: '100%',
   };
+
+  const [stats, setStats] = useState({
+    commits: 0,
+    issues: 0,
+    merge_request: 0,
+  });
+
+  const GITLAB_TOKEN = import.meta.env.VITE_GITLAB_TOKEN;
+  const PROJECT_PATH = import.meta.env.VITE_GITLAB_PROJECT;
+  useEffect(() => {
+  if (!GITLAB_TOKEN || !PROJECT_PATH) {
+    console.warn('GitLab token or project path missing');
+    return;
+  }
+
+  const encodedProject = encodeURIComponent(PROJECT_PATH);
+  const API_BASE = `https://gitlab.com/api/v4/projects/${encodedProject}`;
+
+  Promise.all([
+    fetch(`${API_BASE}/repository/commits`, {
+      headers: { "PRIVATE-TOKEN": GITLAB_TOKEN },
+    }).then(res => res.json()),
+    fetch(`${API_BASE}/issues`, {
+      headers: { "PRIVATE-TOKEN": GITLAB_TOKEN },
+    }).then(res => res.json()),
+    fetch(`${API_BASE}/merge_requests`, {
+      headers: { "PRIVATE-TOKEN": GITLAB_TOKEN },
+    }).then(res => res.json()),
+  ])
+    .then(([commits, issues, mergeRequests]) => {
+      setStats({
+        commits: commits.length,
+        issues: issues.length,
+        merge_requests: mergeRequests.length,
+      });
+    })
+    .catch(console.error);
+}, []);
+
 
   return (
     <>
@@ -57,10 +97,15 @@ function About() {
           <div className="container">
             <h2 className="text-center mb-5">Project Statistics</h2>
             <div className="row text-center">
-              {['Total Commits', 'Total Issues', 'Total Unit Tests'].map((label, index) => (
+              {[
+                { label: 'Total Commits', value: stats.commits },
+                { label: 'Total Issues', value: stats.issues },
+                { label: 'Total Merge Requests', value: stats.merge_requests },
+              ].map((stat, index) => (
                 <div className="col-md-4" key={index}>
                   <div className="card p-4" style={cardStyle}>
-                    <p className="mb-0">{label}</p>
+                    <p className="mb-1">{stat.label}</p>
+                    <h3 className="mb-0">{stat.value}</h3>
                   </div>
                 </div>
               ))}
