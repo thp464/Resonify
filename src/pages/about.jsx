@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import '../styles/about.css';
 import '../styles/global.css';
 import teamMembers from '../data/teamInfo';
@@ -94,6 +95,8 @@ function About() {
               ].map((stat, index) => (
                 <div className="col-md-4" key={index}>
                   <div className="card p-4" style={cardStyle}>
+                    <p className="mb-1">{stat.label}</p>
+                    <h3 className="mb-0">{stat.value}</h3>
                     <p className="mb-1">{stat.label}</p>
                     <h3 className="mb-0">{stat.value}</h3>
                   </div>
