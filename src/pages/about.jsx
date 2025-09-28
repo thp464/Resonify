@@ -1,7 +1,40 @@
 import '../styles/about.css';
 import '../styles/global.css';
+import teamMembers from '../data/teamInfo';
+import { getMemberStats, getAllIssues } from '../api/gitLab';
+import { useState, useEffect } from "react";
 
 function About() {
+
+  const [team, setTeamMember] = useState(teamMembers);
+
+  useEffect(() => {
+    async function fetchStats() {
+      try {
+        const commits = await getMemberStats();
+        const issues = await getAllIssues(teamMembers);
+
+        const updatedTeam = teamMembers.map(member => {
+          const commitStat = commits.find(s => s.email === member.gitlab.email);
+          const issueStat = issues.find(s => s.username === member.gitlab.username);
+
+          return {
+            ...member,
+            commits: commitStat?.commits ?? 0,
+            issues: issueStat?.issues ?? 0
+          };
+        });
+
+        setTeamMember(updatedTeam);
+      } catch (e) {
+        console.error("Failed to fetch member stats:", e);
+      }
+    }
+
+    fetchStats();
+  }, []);
+
+
   const cardStyle = {
     border: 'none',
     borderRadius: '15px',
@@ -36,14 +69,14 @@ function About() {
           <div className="container">
             <h2 className="text-center mb-4">Meet Our Team</h2>
             <div className="row g-4">
-              {['Nathan Tran', 'Thai Pham', 'Andy Nguyen', 'Aaron Zhao', 'Mystery Man'].map((name, index) => (
+              {team.map((member, index) => (
                 <div className="col-lg-4 col-md-6" key={index}>
                   <div className="card p-4 text-center" style={cardStyle}>
-                    <h5>{name}</h5>
+                    <h5>{member.name}</h5>
                     <p>Information</p>
                     <div>
-                      <p>Responsibilities:</p>
-                      <p>Commits: | Issues: | Unit Tests:</p>
+                      <p>Responsibilities: {member.responsibilities}</p>
+                      <p>Commits: {member.commits ?? 0} | Issues: {member.issues ?? 0} | Unit Tests: {member.unitTests ?? 0}</p>
                     </div>
                   </div>
                 </div>
