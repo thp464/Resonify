@@ -8,6 +8,7 @@
 | **Andy Nguyen** | abn677 | @abn677 |
 | **Thai Pham** | thp464 | @thp464 |
 | **Aaron Zhao** | yz28676 | @ybz777 |
+| **Arnav Bhasin** | ab78845 | @arnav.b7
 
 **Website Link:**
 
@@ -26,6 +27,7 @@
 | **Andy Nguyen** | 10 |  |
 | **Thai Pham** | 7 |  |
 | **Aaron Zhao** | 8 |  |
+| **Arnav Bhasin** | 7 |  |
 
 # Comments
 

@@ -26,10 +26,10 @@ const teamMembers = [
     unitTests: 4
   },
   {
-    name: 'Mystery Man',
-    responsibilities: "not being here",
-    gitlab: { username: "", email: ""},
-    unitTests: 0
+    name: 'Arnav Bhasin',
+    responsibilities: "a",
+    gitlab: { username: "arnav.b7", email: "bhasin.arnav07@gmail.com"},
+    unitTests: 5
   }
 ];
 
