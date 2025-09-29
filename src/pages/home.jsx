@@ -1,5 +1,6 @@
 import '../styles/home.css'
 import '../styles/global.css'
+import { Link } from 'react-router-dom';
 
 function Home() {
   return (
@@ -11,9 +12,9 @@ function Home() {
           <h3 className="display-5 mb-5">
             Discover and connect with talented artists in your area.
           </h3>
-          <a href="#models" id="get_started_btn" className="btn btn-lg fs-2 fw-bold">
+          <Link to="/artist" id="get_started_btn" className="btn btn-lg fs-2 fw-bold">
             <pre> Get Started {">"}</pre>
-          </a>
+          </Link>
         </div>
       </section>
     </>

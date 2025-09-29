@@ -4,13 +4,22 @@ import Home from './pages/home';
 import About from './pages/about';
 import NavBar from './pages/components/navbar';
 
+// INSTANCES
+import Artist from './pages/artist';
+import Concert from './pages/concert';
+import Genre from './pages/genre';
+
 function App() {
   return (
     <Router>
-      {<NavBar />}
+      <NavBar />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
+        {/* Add your new routes */}
+        <Route path="/artist" element={<Artist />} />
+        <Route path="/concert" element={<Concert />} />
+        <Route path="/genre" element={<Genre />} />
       </Routes>
     </Router>
   );

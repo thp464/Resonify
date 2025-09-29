@@ -1,0 +1,212 @@
+:root {
+  --primary-gradient: linear-gradient(135deg, #F44336 0%, #FFC107 100%);
+  --secondary-gradient: linear-gradient(135deg, #FF5722 0%, #FFEB3B 100%);
+  --dark-gradient: linear-gradient(135deg, #D32F2F 0%, #FF8F00 100%);
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #F44336 0%, #FF5722 50%, #FFC107 100%);
+  color: #fff;
+  overflow-x: hidden;
+}
+
+.navbar-brand {
+  font-family: 'Times New Roman', serif;
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: #000000 !important;
+  text-shadow: none;
+  transition: all 0.3s ease;
+}
+
+.navbar-brand:hover {
+  transform: scale(1.05);
+  filter: brightness(1.2);
+}
+
+.navbar {
+  background: rgba(255, 255, 255, 0.15) !important;
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.nav-link {
+  font-weight: 500;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.nav-link:hover {
+  color: #F44336 !important;
+  transform: translateY(-2px);
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 2px;
+  bottom: 0;
+  left: 50%;
+  background: var(--primary-gradient);
+  transition: all 0.3s ease;
+  transform: translateX(-50%);
+}
+
+.nav-link:hover::after {
+  width: 80%;
+}
+
+.event-hero {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 8rem 0 4rem 0;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+}
+
+.event-hero::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+}
+
+.event-hero .container {
+  position: relative;
+  z-index: 2;
+}
+
+.event-name {
+  font-family: Arial, sans-serif;
+  font-size: 4rem;
+  font-weight: bold;
+  color: #000000;
+  text-shadow: none;
+  margin-bottom: 1rem;
+}
+
+.event-info {
+  font-size: 1.2rem;
+  opacity: 0.9;
+  margin-bottom: 2rem;
+}
+
+.event-hero img {
+  max-width: 500px;
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  border-radius: 20px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+  transition: all 0.3s ease;
+  margin-bottom: 2rem;
+}
+
+.event-hero img:hover {
+  transform: scale(1.05);
+  box-shadow: 0 25px 50px rgba(244, 67, 54, 0.3);
+}
+
+.section-title {
+  font-family: 'Times New Roman', serif;
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: #000000;
+  margin-bottom: 3rem;
+}
+
+.artists-section {
+  padding: 5rem 0;
+  background: rgba(255,255,255,0.08);
+}
+
+.genres-section {
+  padding: 5rem 0;
+  background: rgba(255,255,255,0.05);
+}
+
+.btn-primary {
+  background: var(--secondary-gradient);
+  border: none;
+  padding: 0.75rem 2rem;
+  border-radius: 50px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 1rem;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(255, 87, 34, 0.4);
+  filter: brightness(1.1);
+}
+
+.btn-outline-primary {
+  border: 2px solid rgba(244, 67, 54, 0.5);
+  color: #F44336;
+  padding: 0.75rem 1.5rem;
+  border-radius: 50px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  background: transparent;
+  margin: 0.5rem;
+}
+
+.btn-outline-primary:hover {
+  background: var(--primary-gradient);
+  border-color: transparent;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(244, 67, 54, 0.3);
+}
+
+.btn-outline-secondary {
+  border: 2px solid rgba(255, 193, 7, 0.5);
+  color: #FFC107;
+  padding: 0.75rem 1.5rem;
+  border-radius: 50px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  background: transparent;
+  margin: 0.5rem;
+}
+
+.btn-outline-secondary:hover {
+  background: var(--secondary-gradient);
+  border-color: transparent;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(255, 193, 7, 0.3);
+}
+
+footer {
+  background: rgba(255, 255, 255, 0.15) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(20px);
+}
+
+@media (max-width: 768px) {
+  .event-name {
+    font-size: 2.5rem;
+  }
+  
+  .navbar-brand {
+    font-size: 2rem;
+  }
+  
+  .section-title {
+    font-size: 2rem;
+  }
+  
+  .event-hero img {
+    max-width: 100%;
+    height: 250px;
+  }
+}
