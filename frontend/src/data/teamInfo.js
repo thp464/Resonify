@@ -1,35 +1,39 @@
 
-
 const teamMembers = [
   {
     name: "Nathan Tran",
     responsibilities: "a",
     gitlab: { username: "nathandktran", email: "nathandktran@gmail.com"},
-    unitTests: 1
+    unitTests: 1,
+    photo: "/images/NathanTran.png"
   },
   {
     name: 'Thai Pham',
     responsibilities: "a",
     gitlab: { username: "thp464", email: "hp.thai3@gmail.com"},
-    unitTests: 2
+    unitTests: 2,
+    photo: "/images/ThaiPham.png"
   },
   {
     name: 'Andy Nguyen',
     responsibilities: "a",
     gitlab: { username: "abn677", email: "9andyN@gmail.com"},
-    unitTests: 3
+    unitTests: 3,
+    photo: "/images/AndyNguyen.jpeg"
   },
   {
     name: 'Aaron Zhao',
     responsibilities: "a",
     gitlab: { username: "ybz777", email: "aaron.zhao.a.z@gmail.com"},
-    unitTests: 4
+    unitTests: 4,
+    photo: "/images/AndyNguyen.jpeg"
   },
   {
     name: 'Arnav Bhasin',
     responsibilities: "a",
     gitlab: { username: "arnav.b7", email: "bhasin.arnav07@gmail.com"},
-    unitTests: 5
+    unitTests: 5,
+    photo: "/images/AndyNguyen.jpeg"
   }
 ];
 

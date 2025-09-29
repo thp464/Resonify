@@ -15,9 +15,10 @@ function About() {
   const [stats, setStats] = useState({
     commits: 0,
     issues: 0,
+    merge_requests: 0,
   });
 
-  const [team, setTeam] = useState([]);
+   const [team, setTeam] = useState([]);
 
   useEffect(() => {
     async function fetchStats() {
@@ -66,6 +67,19 @@ function About() {
               {team.map((member, index) => (
                 <div className="col-lg-4 col-md-6" key={index}>
                   <div className="card p-4 text-center" style={cardStyle}>
+                    <div className="mb-3 d-flex justify-content-center">
+                      <img 
+                        src={member.photo || 'https://via.placeholder.com/150'} 
+                        alt={`${member.name}'s photo`}
+                        className="rounded-circle"
+                        style={{
+                          width: '150px',
+                          height: '150px',
+                          objectFit: 'cover',
+                          border: '3px solid #dee2e6'
+                        }}
+                      />
+                    </div>
                     <h5>{member.name}</h5>
                     <p>Information</p>
                     <div>
