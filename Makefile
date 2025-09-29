@@ -4,4 +4,4 @@ install:
 
 # run website
 run:
-	npm run dev
+	cd frontend && npm run dev

@@ -2,7 +2,7 @@ import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import React from 'react';
 import Home from './pages/home';
 import About from './pages/about';
-import NavBar from './pages/components/navbar';
+import NavBar from './components/navbar';
 
 // INSTANCES
 import Artist from './pages/artist';
