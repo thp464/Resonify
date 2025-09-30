@@ -30,9 +30,6 @@ function NavBar() {
                     <Link to="/about" className="nav-link px-4" >About Us</Link>
                 </li>
                 <li className="nav-item">
-                    <Link to="/models" className="nav-link px-4" >Models</Link>
-                </li>
-                <li className="nav-item">
                     <Link to="/artists" className="nav-link px-4" >Artists</Link>
                 </li>
                 <li className="nav-item">

@@ -3,6 +3,7 @@ import React from 'react';
 import Home from './pages/home';
 import About from './pages/about';
 import NavBar from './components/navbar';
+import Model_Template from './pages/model_template';
 
 // MODEL PAGES (grid/list views)
 import Artists from './pages/Artists';
