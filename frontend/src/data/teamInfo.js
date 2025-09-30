@@ -31,7 +31,7 @@ const teamMembers = [
   {
     name: 'Arnav Bhasin',
     responsibilities: "Being Le'Goat",
-    gitlab: { username: "arnav.b7", email: "bhasin.arnav07@gmail.com"},
+    gitlab: { username: "arnav.b7", email: "arnavbhasin@Arnavs-Mac2025.local"},
     unitTests: 5,
     photo: "/images/AndyNguyen.jpeg"
   }
