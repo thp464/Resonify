@@ -1,7 +1,8 @@
 import React from 'react';
-import "../styles/genre.css";
+import { Link } from 'react-router-dom';
+import '../styles/genre.css';
 
-function Genre() {
+function GenreInstance2() {
   return (
     <div className="d-flex flex-column min-vh-100">
       {/* Navbar */}
@@ -12,10 +13,7 @@ function Genre() {
             className="navbar-toggler" 
             type="button" 
             data-bs-toggle="collapse" 
-            data-bs-target="#navbarNav" 
-            aria-controls="navbarNav" 
-            aria-expanded="false" 
-            aria-label="Toggle navigation"
+            data-bs-target="#navbarNav"
           >
             <span className="navbar-toggler-icon"></span>
           </button>
@@ -23,7 +21,9 @@ function Genre() {
             <ul className="navbar-nav ms-auto">
               <li className="nav-item"><a className="nav-link px-4" href="/">Home</a></li>
               <li className="nav-item"><a className="nav-link px-4" href="/about">About Us</a></li>
-              <li className="nav-item"><a className="nav-link px-4" href="/models">Models</a></li>
+              <li className="nav-item"><a className="nav-link px-4" href="/genres">Genres</a></li>
+              <li className="nav-item"><a className="nav-link px-4" href="/artists">Artists</a></li>
+              <li className="nav-item"><a className="nav-link px-4" href="/concerts">Concerts</a></li>
             </ul>
           </div>
         </div>
@@ -32,26 +32,28 @@ function Genre() {
       {/* Genre Info */}
       <section className="genre-hero">
         <div className="container text-center">
-          <h1 className="genre-name">Rock</h1>
-          <p className="genre-info">Origin: 1950s | Mood: Energetic | Instruments: Electric guitar, drums</p>
+          <h1 className="genre-name">Cumbia/Electronic Fusion</h1>
+          <p className="genre-info">Origin: Colombia/Latin America | Mood: Energetic, Danceable | Instruments: Synthesizers, traditional percussion</p>
           <img 
-  src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" 
-  className="img-fluid my-3" 
-  alt="Rock Concert Stage with Guitars and Drums" 
-  style={{maxHeight: '300px', objectFit: 'cover', borderRadius: '15px'}}
-/>
+            src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800"
+            className="img-fluid my-3" 
+            alt="Colorful concert with electronic music setup" 
+            style={{maxHeight: '300px', objectFit: 'cover', borderRadius: '15px'}}
+          />
+          <p className="mt-3">
+            A modern fusion genre blending traditional Colombian cumbia rhythms with electronic 
+            production, synthesizers, and global pop influences. This genre celebrates Latin American 
+            cultural roots while pushing musical boundaries.
+          </p>
         </div>
       </section>
 
-      {/* Example Artists */}
+      {/* Artists in Genre */}
       <section className="artists-section">
         <div className="container">
           <h2 className="section-title text-center">Artists in this Genre</h2>
           <div className="d-flex justify-content-center flex-wrap gap-3">
-            <a href="/artist" className="btn btn-outline-primary">John Doe</a>
-            <a href="/artist" className="btn btn-outline-primary">Rock Legend</a>
-            <a href="/artist" className="btn btn-outline-primary">Guitar Hero</a>
-            <a href="/artist" className="btn btn-outline-primary">Electric Soul</a>
+            <Link to="/artist/2" className="btn btn-outline-primary">Bomba Estéreo</Link>
           </div>
         </div>
       </section>
@@ -59,11 +61,9 @@ function Genre() {
       {/* Related Events */}
       <section className="events-section">
         <div className="container">
-          <h2 className="section-title text-center">Concerts Featuring Rock</h2>
+          <h2 className="section-title text-center">Concerts Featuring Cumbia/Electronic</h2>
           <div className="d-flex justify-content-center flex-wrap gap-3">
-            <a href="/concert" className="btn btn-outline-success">Rock @ Austin</a>
-            <a href="/concert" className="btn btn-outline-success">Live @ NY</a>
-            <a href="/concert" className="btn btn-outline-success">Jam Together</a>
+            <Link to="/concert/2" className="btn btn-outline-success">Latinx Music Festival - Austin</Link>
           </div>
         </div>
       </section>
@@ -81,4 +81,4 @@ function Genre() {
   );
 }
 
-export default Genre;
+export default GenreInstance2;

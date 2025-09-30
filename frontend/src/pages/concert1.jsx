@@ -1,8 +1,8 @@
 import React from 'react';
-import "../styles/concert.css";
 import { Link } from 'react-router-dom';
+import '../styles/concert.css';
 
-function Concert() {
+function ConcertInstance1() {
   return (
     <div className="d-flex flex-column min-vh-100">
       {/* Navbar */}
@@ -13,10 +13,7 @@ function Concert() {
             className="navbar-toggler" 
             type="button" 
             data-bs-toggle="collapse" 
-            data-bs-target="#navbarNav" 
-            aria-controls="navbarNav" 
-            aria-expanded="false" 
-            aria-label="Toggle navigation"
+            data-bs-target="#navbarNav"
           >
             <span className="navbar-toggler-icon"></span>
           </button>
@@ -24,7 +21,9 @@ function Concert() {
             <ul className="navbar-nav ms-auto">
               <li className="nav-item"><a className="nav-link px-4" href="/">Home</a></li>
               <li className="nav-item"><a className="nav-link px-4" href="/about">About Us</a></li>
-              <li className="nav-item"><a className="nav-link px-4" href="/models">Models</a></li>
+              <li className="nav-item"><a className="nav-link px-4" href="/concerts">Concerts</a></li>
+              <li className="nav-item"><a className="nav-link px-4" href="/artists">Artists</a></li>
+              <li className="nav-item"><a className="nav-link px-4" href="/genres">Genres</a></li>
             </ul>
           </div>
         </div>
@@ -33,15 +32,19 @@ function Concert() {
       {/* Event Info */}
       <section className="event-hero">
         <div className="container text-center">
-          <h1 className="event-name">Rock @ Austin</h1>
-          <p className="event-info">📍 Austin, TX | 🗓 Oct 19, 2095 | 🎟 Capacity: 20,000</p>
+          <h1 className="event-name">Indigenous Voices Festival</h1>
+          <p className="event-info">📍 Toronto, ON | 🗓 November 15, 2025 | 🎟 Capacity: 500</p>
           <img 
-       src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" 
-       className="img-fluid my-3" 
-       alt="Rock Concert Stage with Guitars and Drums" 
-       style={{maxHeight: '300px', objectFit: 'cover', borderRadius: '15px'}}
-         />
-          <a href="#" className="btn btn-primary">Buy Tickets</a>
+            src="https://images.unsplash.com/photo-1506157786151-b8491531f063?w=800"
+            className="img-fluid my-3" 
+            alt="Outdoor music festival stage at sunset" 
+            style={{maxHeight: '300px', objectFit: 'cover', borderRadius: '15px'}}
+          />
+          <a href="https://www.ticketmaster.com" target="_blank" rel="noopener noreferrer" className="btn btn-primary">Buy Tickets</a>
+          <p className="mt-3">
+            A celebration of Indigenous music and culture featuring traditional and contemporary 
+            performances by Indigenous artists from across Canada.
+          </p>
         </div>
       </section>
 
@@ -50,10 +53,7 @@ function Concert() {
         <div className="container">
           <h2 className="section-title text-center">Performing Artists</h2>
           <div className="d-flex justify-content-center flex-wrap gap-3">
-            <a href="/artist" className="btn btn-outline-primary">John Doe</a>
-            <a href="/artist" className="btn btn-outline-primary">Rock Legend</a>
-            <a href="/artist" className="btn btn-outline-primary">Guitar Hero</a>
-            <a href="/artist" className="btn btn-outline-primary">Electric Soul</a>
+            <Link to="/artist/1" className="btn btn-outline-primary">Tanya Tagaq</Link>
           </div>
         </div>
       </section>
@@ -63,9 +63,7 @@ function Concert() {
         <div className="container">
           <h2 className="section-title text-center">Genres Featured</h2>
           <div className="d-flex justify-content-center flex-wrap gap-3">
-            <a href="/genre" className="btn btn-outline-secondary">Rock</a>
-            <a href="/genre" className="btn btn-outline-secondary">Alternative</a>
-            <a href="/genre" className="btn btn-outline-secondary">Indie</a>
+            <Link to="/genre/1" className="btn btn-outline-secondary">Inuit Throat Singing</Link>
           </div>
         </div>
       </section>
@@ -83,4 +81,4 @@ function Concert() {
   );
 }
 
-export default Concert;
+export default ConcertInstance1;
