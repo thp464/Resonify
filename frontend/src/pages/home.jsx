@@ -12,7 +12,7 @@ function Home() {
           <h3 className="display-5 mb-5">
             Discover and connect with talented artists in your area.
           </h3>
-          <Link to="/artist" id="get_started_btn" className="btn btn-lg fs-2 fw-bold">
+          <Link to="/artists" id="get_started_btn" className="btn btn-lg fs-2 fw-bold">
             <pre> Get Started {">"}</pre>
           </Link>
         </div>
