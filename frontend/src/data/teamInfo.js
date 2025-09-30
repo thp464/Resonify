@@ -2,35 +2,35 @@
 const teamMembers = [
   {
     name: "Nathan Tran",
-    responsibilities: "a",
+    responsibilities: "Backend & General API",
     gitlab: { username: "nathandktran", email: "nathandktran@gmail.com"},
     unitTests: 1,
     photo: "/images/NathanTran.png"
   },
   {
     name: 'Thai Pham',
-    responsibilities: "a",
+    responsibilities: "About Page, Github API & Frontend",
     gitlab: { username: "thp464", email: "hp.thai3@gmail.com"},
     unitTests: 2,
     photo: "/images/ThaiPham.png"
   },
   {
     name: 'Andy Nguyen',
-    responsibilities: "a",
+    responsibilities: "Models & Frontend",
     gitlab: { username: "abn677", email: "9andyN@gmail.com"},
     unitTests: 3,
     photo: "/images/AndyNguyen.jpeg"
   },
   {
     name: 'Aaron Zhao',
-    responsibilities: "a",
+    responsibilities: "Instances & Frontend",
     gitlab: { username: "ybz777", email: "aaron.zhao.a.z@gmail.com"},
     unitTests: 4,
-    photo: "/images/AndyNguyen.jpeg"
+    photo: "/images/AaronZhao.jpg"
   },
   {
     name: 'Arnav Bhasin',
-    responsibilities: "a",
+    responsibilities: "Being Le'Goat",
     gitlab: { username: "arnav.b7", email: "bhasin.arnav07@gmail.com"},
     unitTests: 5,
     photo: "/images/AndyNguyen.jpeg"

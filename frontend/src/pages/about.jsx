@@ -41,64 +41,137 @@ function About() {
       name: 'Spotify API',
       url: 'https://developer.spotify.com/documentation/web-api',
       description: 'Artist information, songs, albums, and popularity metrics',
+      scrapingMethod:"wow"
     },
     {
       name: 'SoundCloud API',
       url: 'https://developers.soundcloud.com/docs/api/guide',
       description: 'Independent artist tracks and profiles',
+      scrapingMethod:"wow"
     },
     {
       name: 'Ticketmaster Discovery API',
       url: 'https://developer.ticketmaster.com/products-and-docs/apis/discovery-api/v2/',
       description: 'Live event information, venues, and ticket availability',
+      scrapingMethod:"wow"
     },
     {
       name: 'Eventbrite API',
       url: 'https://www.eventbrite.com/platform/api',
       description: 'Community events and smaller venue concerts',
+      scrapingMethod:"wow"
     }
   ];
+
+  const tools = [
+    {
+      category: 'Frontend',
+      name: 'React',
+      description: 'JavaScript library for building dynamic user interfaces with reusable component architecture',
+      required: true
+    },
+    {
+      category: 'Frontend',
+      name: 'Bootstrap 5',
+      description: 'CSS framework providing responsive grid system and pre-styled components for consistent UI design',
+      required: true
+    },
+    {
+      category: 'API Tools',
+      name: 'Postman',
+      description: 'API development environment for testing endpoints, generating documentation, and sharing API collections',
+      required: true
+    },
+    {
+      category: 'DevOps',
+      name: 'GitLab CI/CD',
+      description: 'Version control and continuous integration pipeline for automated testing and deployment',
+      required: false
+    },
+  ];
+    
 
 
   return (
     <>
       <main className="flex-grow-1">
-        {/* Site Description Section */}
-        <section className="py-5">
-          <div className="container">
-            <div className="row">
-              <div className="col-lg-10 mx-auto">
-                <h2 className="text-center mb-5">About Resonify</h2>
-                <div className="card p-4 mb-4" style={cardStyle}>
-                  <h4 className="mb-3">Purpose</h4>
-                  <p className="lead">
+      {/* Site Description Section */}
+      <section className="py-5 bg-light">
+        <div className="container">
+          <div className="row">
+            <div className="col-lg-10 mx-auto">
+              <h2 className="text-center mb-5 fw-bold">About Resonify</h2>
+              <div className="card shadow-sm border-0 p-4 mb-4" style={cardStyle}>
+                <div className="mb-4">
+                  <h4 className="mb-3 text-primary">Purpose</h4>
+                  <p className="lead mb-0">
                     Resonify is a music discovery platform that connects you with emerging artists
                     and local live music events. By combining personalized recommendations with
                     concert listings, we help you find your next favorite artist while supporting
                     the independent music scene in your community.
                   </p>
-                  <h4 className="mb-3">Description</h4>
-                  <p className="lead text-center mb-4">Our platform uses your music preferences to
-                    recommend artists you'll love, then shows you when and where they're performing
-                    nearby. Whether you're into indie rock, jazz, hip-hop, or electronic music,
-                    Resonify helps you discover talented musicians before they hit the mainstream and
-                    experience their music live.</p>
-                  <h4 className="mt-4 mb-3">Intended Users</h4>
-                  <ul className="list-unstyled ps-3">
-                    <li className="mb-2"><strong>Music enthusiasts</strong> looking to discover new
-                    and underrepresented artists</li>
-                    <li className="mb-2"><strong>Local concert-goers</strong> seeking affordable
-                    live music events in their area</li>
-                    <li className="mb-2"><strong>Independent artist supporters</strong> who want to 
-                    support small and emerging musicians</li>
-                    <li className="mb-2"><strong>Genre explorers</strong> interested in discovering
-                    music by specific genres, popularity, and language</li>
-                  </ul>
+                </div>
+                
+                <hr className="my-4" />
+                
+                <div className="mb-4">
+                  <h4 className="mb-3 text-primary">Description</h4>
+                  <p className="lead mb-0">
+                    Our platform uses your music preferences to recommend artists you'll love, 
+                    then shows you when and where they're performing nearby. Whether you're into 
+                    indie rock, jazz, hip-hop, or electronic music, Resonify helps you discover 
+                    talented musicians before they hit the mainstream and experience their music live.
+                  </p>
+                </div>
+                
+                <hr className="my-4" />
+                
+                <div>
+                  <h4 className="mb-4 text-primary">Intended Users</h4>
+                  <div className="row g-3">
+                    <div className="col-md-6">
+                      <div className="d-flex">
+                        <span className="text-primary me-2">•</span>
+                        <div>
+                          <strong>Music enthusiasts</strong> looking to discover new
+                          and underrepresented artists
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-md-6">
+                      <div className="d-flex">
+                        <span className="text-primary me-2">•</span>
+                        <div>
+                          <strong>Local concert-goers</strong> seeking affordable
+                          live music events in their area
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-md-6">
+                      <div className="d-flex">
+                        <span className="text-primary me-2">•</span>
+                        <div>
+                          <strong>Independent artist supporters</strong> who want to
+                          support small and emerging musicians
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-md-6">
+                      <div className="d-flex">
+                        <span className="text-primary me-2">•</span>
+                        <div>
+                          <strong>Genre explorers</strong> interested in discovering
+                          music by specific genres, popularity, and language
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
         
         {/* Team Section */}
         <section className="py-5 bg-light">
@@ -110,19 +183,18 @@ function About() {
                   <div className="card p-4 text-center" style={cardStyle}>
                     <div className="mb-3 d-flex justify-content-center">
                       <img 
-                        src={member.photo || 'https://via.placeholder.com/150'} 
+                        src={member.photo} 
                         alt={`${member.name}'s photo`}
                         className="rounded-circle"
                         style={{
                           width: '150px',
                           height: '150px',
                           objectFit: 'cover',
-                          border: '3px solid #dee2e6'
+                          border: '3px solid #000000ff'
                         }}
                       />
                     </div>
                     <h5>{member.name}</h5>
-                    <p>Information</p>
                     <div>
                       <p>Responsibilities: {member.responsibilities}</p>
                       <p>
@@ -181,8 +253,52 @@ function About() {
         {/* Tools Used */}
         <section className="py-5">
           <div className="container">
-            <h2 className="text-center mb-5">Tools & Technologies</h2>
-            {/* Add tools list here */}
+            <h2 className="text-center mb-2 fw-bold">Tools & Technologies</h2>            
+            <div className="mb-5">
+              <h4 className="mb-4" style={{ color: '#667eea' }}>
+                <span className="badge bg-primary me-2">Required</span>
+              </h4>
+              <div className="row g-4">
+                {tools.filter(tool => tool.required).map((tool, index) => (
+                  <div className="col-lg-6" key={index}>
+                    <div className="card p-4 h-100" style={cardStyle}>
+                      <div className="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                          <h5 className="mb-1" style={{ color: '#667eea' }}>{tool.name}</h5>
+                          <span className="badge" style={{ background: '#000000ff', color: '#ffffffff', fontSize: '0.75rem' }}>
+                            {tool.category} Required
+                          </span>
+                        </div>
+                      </div>
+                      <p className="mb-0 mt-2">{tool.description}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h4 className="mb-4" style={{ color: '#28a745' }}>
+                <span className="badge bg-success me-2">Optional</span>
+              </h4>
+              <div className="row g-4">
+                {tools.filter(tool => !tool.required).map((tool, index) => (
+                  <div className="col-lg-6" key={index}>
+                    <div className="card p-4 h-100" style={cardStyle}>
+                      <div className="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                          <h5 className="mb-1" style={{ color: '#28a745' }}>{tool.name}</h5>
+                          <span className="badge" style={{ background: '#000000ff', color: '#ffffffff', fontSize: '0.75rem' }}>
+                            {tool.category} Not Required
+                          </span>
+                        </div>
+                      </div>
+                      <p className="mb-0 mt-2">{tool.description}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 
@@ -195,7 +311,8 @@ function About() {
                 <div className="card p-4 text-center" style={cardStyle}>
                   <h5 className="mb-4">Repository & API</h5>
                   <div className="d-grid gap-3">
-                    <a href="https://gitlab.com/your-repo-link" target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                    <a href="https://gitlab.com/cs373-group-55090_03/cs373-fall-2025-55090_03"
+                    target="_blank" rel="noopener noreferrer" className="btn btn-primary">
                       View GitLab Repository
                     </a>
                     <a href="https://postman.com/your-api-link" target="_blank" rel="noopener noreferrer" className="btn btn-outline-secondary">
