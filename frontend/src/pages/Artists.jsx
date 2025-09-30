@@ -32,19 +32,6 @@ function Artists() {
 
   return (
     <div className="container mt-5 pt-5">
-      <nav className="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
-        <div className="container-fluid">
-          <a className="navbar-brand" href="/">RESONIFY</a>
-          <div className="navbar-nav ms-auto">
-            <a className="nav-link" href="/">Home</a>
-            <a className="nav-link" href="/about">About</a>
-            <a className="nav-link active" href="/artists">Artists</a>
-            <a className="nav-link" href="/concerts">Concerts</a>
-            <a className="nav-link" href="/genres">Genres</a>
-          </div>
-        </div>
-      </nav>
-
       <h1 className="text-center mb-4 mt-5">Artists</h1>
       <p className="text-center text-muted mb-5">
         Total: {artists.length} underserved artists

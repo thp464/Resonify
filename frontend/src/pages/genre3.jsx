@@ -5,30 +5,6 @@ import '../styles/genre.css';
 function GenreInstance3() {
   return (
     <div className="d-flex flex-column min-vh-100">
-      {/* Navbar */}
-      <nav className="navbar navbar-expand-lg navbar-dark fixed-top">
-        <div className="container-fluid">
-          <a className="navbar-brand" href="/">RESONIFY</a>
-          <button 
-            className="navbar-toggler" 
-            type="button" 
-            data-bs-toggle="collapse" 
-            data-bs-target="#navbarNav"
-          >
-            <span className="navbar-toggler-icon"></span>
-          </button>
-          <div className="collapse navbar-collapse" id="navbarNav">
-            <ul className="navbar-nav ms-auto">
-              <li className="nav-item"><a className="nav-link px-4" href="/">Home</a></li>
-              <li className="nav-item"><a className="nav-link px-4" href="/about">About Us</a></li>
-              <li className="nav-item"><a className="nav-link px-4" href="/genres">Genres</a></li>
-              <li className="nav-item"><a className="nav-link px-4" href="/artists">Artists</a></li>
-              <li className="nav-item"><a className="nav-link px-4" href="/concerts">Concerts</a></li>
-            </ul>
-          </div>
-        </div>
-      </nav>
-
       {/* Genre Info */}
       <section className="genre-hero">
         <div className="container text-center">
