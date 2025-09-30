@@ -5,10 +5,9 @@ const TEMPLATE = `https://gitlab.com/api/v4/projects/${encodeURIComponent(PROJEC
 // Gets the total number of commits done in the project/repo
 export async function getTotalCommits() {
   try {
-    const response = await fetch(`${TEMPLATE}/repository/commits`);
-    if (!response.ok) throw new Error("Could not fetch commits");
-    const commits = await response.json();
-    return commits.length;
+    const contributors = await getMemberStats();
+    const totalCommits = contributors.reduce((sum, c) => sum + (c.commits ?? 0), 0);
+    return totalCommits - 1;
   } catch (e) {
     console.error("getTotalCommits() Error", e);
     return 0;

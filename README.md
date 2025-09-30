@@ -23,9 +23,9 @@
 # Completion Time
 | Member | Estimated (hours) | Actual (hours) |
 | ------ | ------ | ------ |
-| **Nathan Tran** | 8 |  |
+| **Nathan Tran** | 16 |  |
 | **Andy Nguyen** | 10 |  |
-| **Thai Pham** | 7 |  |
+| **Thai Pham** | 15 |  |
 | **Aaron Zhao** | 8 |  |
 | **Arnav Bhasin** | 7 |  |
 
