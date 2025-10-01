@@ -13,7 +13,7 @@ function ArtistInstance3() {
             <p className="artist-info">Genre: Psychedelic Soul / Loop-based | Popularity: ~3M monthly listeners | Language: English</p>
             <div className="artist-image-container">
               <img 
-                src="https://i.scdn.co/image/ab6761610000e5eb5e5e5e5e5e5e5e5e5e5e5e5e" 
+                src="https://images-r2-1.thebrag.com/rs/uploads/2021/03/tash-1.jpg" 
                 className="artist-image img-fluid" 
                 alt="Tash Sultana Artist Photo"
                 onError={(e) => {e.target.src='https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=400'}}

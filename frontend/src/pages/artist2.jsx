@@ -13,7 +13,7 @@ function ArtistInstance2() {
             <p className="artist-info">Genre: Colombian Cumbia / Electronic | Popularity: ~1.2M monthly listeners | Language: Spanish</p>
             <div className="artist-image-container">
               <img 
-                src="https://i.scdn.co/image/ab6761610000e5eb7f7f7f7f7f7f7f7f7f7f7f7f" 
+                src="https://apeconcerts.com/wp-content/uploads/2025/03/1024_Foto_-David-Giraldo.jpg" 
                 className="artist-image img-fluid" 
                 alt="Bomba Estéreo Artist Photo"
                 onError={(e) => {e.target.src='https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?w=400'}}

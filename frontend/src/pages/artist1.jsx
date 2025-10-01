@@ -13,11 +13,11 @@ function ArtistInstance1() {
             <p className="artist-info">Genre: Inuit Throat Singing | Popularity: ~500K monthly listeners | Language: Inuktitut/English</p>
             <div className="artist-image-container">
               <img 
-                src="https://i.scdn.co/image/ab6761610000e5eb8f8f8f8f8f8f8f8f8f8f8f8f" 
+               src="https://images.squarespace-cdn.com/content/v1/60ebe37a3e078c7aac3e85bf/1632953842682-4L9F8HUX889DQFIB6P05/Tanya+Hi-Res_web.jpg" 
                 className="artist-image img-fluid" 
-                alt="Tanya Tagaq Artist Photo"
-                onError={(e) => {e.target.src='https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400'}}
-              />
+                 alt="Tanya Tagaq Artist Photo"
+                 onError={(e) => {e.target.src='https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?w=400'}}
+/>
             </div>
           </div>
         </div>

@@ -76,6 +76,7 @@ body {
     transform: scale(1.1);
 }
 
+/* Primary definition - kept for clarity */
 .section-title {
     font-family: 'Times New Roman', serif;
     font-size: 2.5rem;
@@ -86,7 +87,7 @@ body {
 
 .media-section {
     padding: 5rem 0;
-    background: rgba(255,255,255,0.08);
+    background: rgba(5, 0, 0, 0.08);
 }
 
 .media-card {
@@ -106,11 +107,14 @@ body {
     background: rgba(255,255,255,0.2);
 }
 
-.media-card h5 {
-    font-weight: 600;
-    margin-bottom: 1.5rem;
-    color: #4CAF50;
+.event-card h5 {
+    font-size: 1.8rem;     
+    font-weight: 900;      
+    letter-spacing: 1px;  
+    margin-bottom: 1rem;
+    color: #000000;
 }
+
 
 .youtube-container {
     position: relative;
@@ -196,6 +200,36 @@ body {
 
 .genres-section {
     padding: 5rem 0;
+}
+
+/* Defensive overrides — put these at the VERY END of your file to ensure they win */
+.media-section h2.section-title,
+.events-section h2.section-title,
+.genres-section h2.section-title {
+    color: #000 !important;                    /* main fix */
+    -webkit-text-fill-color: #000 !important;  /* handles webkit text-fill cases */
+    background: none !important;               /* remove any gradient-clip backgrounds */
+    -webkit-background-clip: initial !important;
+    mix-blend-mode: normal !important;         /* prevent blend modes from altering appearance */
+    opacity: 1 !important;                     /* ensure not faded by parent */
+    text-shadow: none !important;
+    position: relative !important;
+    z-index: 5 !important;                     /* keep above overlays */
+}
+
+/* extra super-specific rule if any other stylesheet uses element-based selectors */
+body .media-section h2.section-title,
+body .events-section h2.section-title,
+body .genres-section h2.section-title {
+    color: #000 !important;
+}
+
+/* Small safety for non-h2 use */
+.media-section .section-title,
+.events-section .section-title,
+.genres-section .section-title {
+    color: #000 !important;
+    -webkit-text-fill-color: #000 !important;
 }
 
 footer {
