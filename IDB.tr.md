@@ -40,6 +40,6 @@
 
     1. UI/UX design is always the most tedious part of frontend design. For us, it requires patiences to get the correct style we want on our webpages. We also decide to keep follow a theme to keep the website consistent.
 
-    2. ALOT of code. There are many pages and will be many more pages in the future. For now, we are hardcode models and instances to get an idea. However, in the future, we will need templates for both models and instances to reduce bloat. In addition, try to find shortcuts and add React components when possible. For example, we knew that the navigation bar will be common asset throughout the website so we decide to add it a resuseable component.
+    2. ALOT of code. There are many pages and will be many more pages in the future. For now, we are hardcode models and instances to get an idea. However, in the future, we will need templates for both models and instances to reduce bloat. In addition, try to find shortcuts and add React components when possible. For example, we knew that the navigation bar will be common asset throughout the website so we decide to add it as a resuseable component.
 
     3. As more instance are added to website, we need a way to filter and search instances on the a particular model. This will require some extra backend logic.
