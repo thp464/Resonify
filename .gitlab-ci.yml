@@ -25,23 +25,19 @@ deploy:
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
   before_script:
+    # Install AWS CLI v2
     - apk add --no-cache aws-cli
     - aws --version
     - cd frontend/dist
   script:
-    # 1) Upload index.html
-    - aws s3 cp index.html "s3://$S3_BUCKET/index.html" \
-        --cache-control "no-store, max-age=0" \
-        --content-type text/html \
-        --metadata-directive REPLACE
+    # 1) Upload index.html with no caching
+    - aws s3 cp index.html "s3://$S3_BUCKET/index.html" --cache-control "no-store, max-age=0" --content-type "text/html" --metadata-directive REPLACE
 
-    # 2) Upload assets and images with long cache
-    - aws s3 sync assets "s3://$S3_BUCKET/assets" --delete \
-        --cache-control "public, max-age=31536000, immutable"
-    - aws s3 sync images "s3://$S3_BUCKET/images" --delete \
-        --cache-control "public, max-age=31536000, immutable"
+    # 2) Upload assets/ directory with long-term caching
+    - if [ -d assets ]; then aws s3 sync assets "s3://$S3_BUCKET/assets" --delete --cache-control "public, max-age=31536000, immutable"; fi
 
-    # 3) Invalidate CloudFront
-    - aws cloudfront create-invalidation \
-        --distribution-id "$CF_DISTRIBUTION_ID" \
-        --paths "/*"
+    # 3) Upload images/ directory with long-term caching
+    - if [ -d images ]; then aws s3 sync images "s3://$S3_BUCKET/images" --delete --cache-control "public, max-age=31536000, immutable"; fi
+
+    # 4) Invalidate CloudFront distribution
+    - aws cloudfront create-invalidation --distribution-id "$CF_DISTRIBUTION_ID" --paths "/*"
