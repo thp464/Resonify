@@ -23,11 +23,12 @@ build-website:
 # Deploy job
 deploy-to-s3:
   stage: deploy
-  needs:
-    -job: build-website\
-    artifacts: true
-  image: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:latest
+  image: amazon/aws-cli:2.13.6
+  dependencies:
+    - build-website
   script:
     - echo "Running deploy"
     - aws s3 sync ./frontend/dist s3://$S3_BUCKET/ --recursive
     - echo "Deployment successful"
+  only:
+    - main
