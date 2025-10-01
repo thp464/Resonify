@@ -10,7 +10,7 @@ function ArtistInstance1() {
         <div className="container">
           <div className="text-center">
             <h1 className="artist-name">Tanya Tagaq</h1>
-            <p className="artist-info">Genre: Inuit Throat Singing | Popularity: ~500K monthly listeners | Language: Inuktitut/English</p>
+            <p className="artist-info">Genre: Inuit Throat Singing | Popularity: ~45K monthly listeners | Language: Inuktitut/English</p>
             <div className="artist-image-container">
               <img 
                src="https://images.squarespace-cdn.com/content/v1/60ebe37a3e078c7aac3e85bf/1632953842682-4L9F8HUX889DQFIB6P05/Tanya+Hi-Res_web.jpg" 
