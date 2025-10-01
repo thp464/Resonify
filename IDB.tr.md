@@ -30,11 +30,16 @@
     Resonify is built using React and Bootstrap for the frontend, and Javascript for the backend and API. The website requires npm, vite bundler, and node.js to run. Look at the Makefile for install and run commands. We use GitLab to house and version control our codebase.
 
 # API & Documentation
-    TODO: Information regarding API and documentaion here
+    For the About page, we utilized GitLab's API and React's useEffect and useState hooks in order to
+    live update the page when it loads with data from the GitLab API, such as number of commits and 
+    number of issues per person/the entire project. We fetch the data nd store it in state, so the page
+    can update in real-time.
 
 
 # Hosting
-    TODO: How are we hosting this website?
+    The frontend is hosted on AWS S3 as a static website and we use CloudFront as our content delivery network.
+    Because of this, we often have to invalidate the CloudFront cache in order to update the public website
+    whenever we make changes.
 
 # Challenges and Future Challenges
 
