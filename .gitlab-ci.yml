@@ -4,7 +4,6 @@ stages:
 
 variables:
   AWS_DEFAULT_REGION: "us-east-2"
-  S3_BUCKET: "resonify.me"  
 
 # Build job
 build-website:
@@ -20,42 +19,28 @@ build-website:
       - frontend/dist
     expire_in: 1 hour
 
-# Deploy job
-deploy-to-s3:
+# Deploy job with optimized invalidation
+deploy-website:
   stage: deploy
-  image: amazon/aws-cli:2.13.6  # CLI v2 pre-installed
-  needs:
-    - job: build-website
-      artifacts: true
+  image: amazon/aws-cli:2.13.6
+  dependencies:
+    - build-website
+  before_script:
+    - echo "Deploying website to S3"
   script:
-    # Check required variables
+    - cd frontend/dist
+    # Sync build files to S3 and capture changes
+    - aws s3 sync . s3://$S3_BUCKET --acl public-read --exact-timestamps --delete --output json > sync.json
+    # Extract changed file paths from sync output
+    - CHANGED_FILES=$(jq -r '.[] | select(.status=="upload") | .key' sync.json)
     - |
-      if [ -z "$S3_BUCKET" ] || [ -z "$CF_DIST_ID" ]; then
-        echo "ERROR: S3_BUCKET or CF_DIST_ID not set"
-        exit 1
+      if [ -n "$CHANGED_FILES" ]; then
+        echo "Invalidating changed files in CloudFront..."
+        # Prepare paths for invalidation
+        INVALIDATION_PATHS=$(echo "$CHANGED_FILES" | sed 's|^|/|')
+        aws cloudfront create-invalidation --distribution-id $CF_DIST_ID --paths $INVALIDATION_PATHS
+      else
+        echo "No files changed. Skipping CloudFront invalidation."
       fi
-
-    # Verify AWS CLI version
-    - aws --version
-
-    # Verify build artifacts
-    - ls -la frontend/dist
-
-    # Sync static assets (cacheable files)
-    - aws s3 sync frontend/dist "s3://$S3_BUCKET" \
-        --exclude "index.html" \
-        --cache-control "public,max-age=31536000,immutable" \
-        --delete
-
-    # Upload index.html separately (short cache)
-    - aws s3 cp frontend/dist/index.html "s3://$S3_BUCKET/index.html" \
-        --cache-control "public,max-age=60" \
-        --content-type "text/html; charset=utf-8"
-
-    # Invalidate CloudFront distribution
-    - aws cloudfront create-invalidation \
-        --distribution-id "$CF_DIST_ID" \
-        --paths "/*"
-
   only:
     - main
