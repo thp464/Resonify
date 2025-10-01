@@ -31,7 +31,7 @@ function ArtistInstance1() {
             <div className="col-lg-6">
               <div className="media-card">
                 <h5>Sample Track</h5>
-                <p className="text-white">Traditional Inuit throat singing " by Tagaq</p>
+                <p className="text-white">Traditional Inuit throat singing "Sivulinvinivut" by Tanya Tagaq</p>
                 <div style={{maxWidth: '100%', margin: '0 auto'}}>
                   <iframe 
                     data-testid="embed-iframe" 
@@ -49,7 +49,7 @@ function ArtistInstance1() {
             </div>
             <div className="col-lg-6">
               <div className="media-card">
-                <h5>Music Video by Tagaq</h5>
+                <h5>Music Video "Sivulinvinivut" by Tagaq</h5>
                 <div className="youtube-container">
                   <iframe 
                     src="https://www.youtube.com/embed/qtAUoIbsTAQ?si=XbUTklRnctJkoR1Z" 
