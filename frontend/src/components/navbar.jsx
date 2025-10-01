@@ -23,21 +23,21 @@ function NavBar() {
             
             <div className="collapse navbar-collapse" id="navbarNav">
                 <ul className="navbar-nav ms-auto">
-                <li className="nav-item">
-                    <Link to="/" className="nav-link px-4" >Home</Link>
-                </li>
-                <li className="nav-item">
-                    <Link to="/about" className="nav-link px-4" >About Us</Link>
-                </li>
-                <li className="nav-item">
-                    <Link to="/artists" className="nav-link px-4" >Artists</Link>
-                </li>
-                <li className="nav-item">
-                    <Link to="/concerts" className="nav-link px-4" >Concerts</Link>
-                </li>
-                <li className="nav-item">
-                <Link to="/genres" className="nav-link px-4" >Genres</Link>
-                </li>
+                    <li className="nav-item">
+                        <Link to="/" className="nav-link px-4" >Home</Link>
+                    </li>
+                    <li className="nav-item">
+                        <Link to="/about" className="nav-link px-4" >About Us</Link>
+                    </li>
+                    <li className="nav-item">
+                        <Link to="/artists" className="nav-link px-4" >Artists</Link>
+                    </li>
+                    <li className="nav-item">
+                        <Link to="/concerts" className="nav-link px-4" >Concerts</Link>
+                    </li>
+                    <li className="nav-item">
+                        <Link to="/genres" className="nav-link px-4" >Genres</Link>
+                    </li>
                 </ul>
             </div>
             </div>
