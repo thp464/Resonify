@@ -8,7 +8,7 @@
 | **Andy Nguyen** | abn677 | @abn677 |
 | **Thai Pham** | thp464 | @thp464 |
 | **Aaron Zhao** | yz28676 | @ybz777 |
-| **Arnav Bhasin** | ab78845 | @arnav.b7
+| **Arnav Bhasin** | ab78845 | @arnav.b7 |
 
 **Website Link:**
  www.resonify.me
@@ -19,7 +19,7 @@
 
 **GitLab Pipeline:**
 
-**Phase Leader:** Nathan Tran
+**Phase Leader:** Nathan Tran  
 *Responsibilities:*
 - Organizing meetings and responsibilities
 - Creating issues and keeping track of features
@@ -34,7 +34,11 @@
 | **Andy Nguyen** | 10 |  |
 | **Thai Pham** | 9 |  |
 | **Aaron Zhao** | 8 |  |
-| **Arnav Bhasin** | 7 |  |
+| **Arnav Bhasin** | 7 |  |  
+
+**User Stories**  
+- Expected time: 3 hours
+- Actual time:
 
 # Comments
 

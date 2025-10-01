@@ -23,14 +23,10 @@ build-website:
 # Deploy job
 deploy-to-s3:
   stage: deploy
-  image: amazonlinux:2023
+  image: amazon/aws-cli:2.13.6  # CLI v2 pre-installed
   needs:
     - job: build-website
       artifacts: true
-  before_script:
-    # Install Python3, pip, and AWS CLI v2
-    - yum install -y python3-pip unzip
-    - pip3 install --upgrade awscli
   script:
     # Check required variables
     - |
@@ -39,23 +35,27 @@ deploy-to-s3:
         exit 1
       fi
 
+    # Verify AWS CLI version
     - aws --version
+
+    # Verify build artifacts
     - ls -la frontend/dist
 
-    # Sync static files except index.html
+    # Sync static assets (cacheable files)
     - aws s3 sync frontend/dist "s3://$S3_BUCKET" \
         --exclude "index.html" \
         --cache-control "public,max-age=31536000,immutable" \
         --delete
 
-    # Upload index.html separately
+    # Upload index.html separately (short cache)
     - aws s3 cp frontend/dist/index.html "s3://$S3_BUCKET/index.html" \
         --cache-control "public,max-age=60" \
         --content-type "text/html; charset=utf-8"
 
-    # Invalidate CloudFront
+    # Invalidate CloudFront distribution
     - aws cloudfront create-invalidation \
         --distribution-id "$CF_DIST_ID" \
         --paths "/*"
+
   only:
     - main
