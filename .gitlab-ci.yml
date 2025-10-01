@@ -19,7 +19,7 @@ build-website:
       - frontend/dist
     expire_in: 1 hour
 
-# Deploy job with optimized invalidation
+# Deploy job
 deploy-website:
   stage: deploy
   image: amazon/aws-cli:2.13.6
@@ -28,19 +28,9 @@ deploy-website:
   before_script:
     - echo "Deploying website to S3"
   script:
-    - cd frontend/dist
-    # Sync build files to S3 and capture changes
-    - aws s3 sync . s3://$S3_BUCKET --acl public-read --exact-timestamps --delete --output json > sync.json
-    # Extract changed file paths from sync output
-    - CHANGED_FILES=$(jq -r '.[] | select(.status=="upload") | .key' sync.json)
-    - |
-      if [ -n "$CHANGED_FILES" ]; then
-        echo "Invalidating changed files in CloudFront..."
-        # Prepare paths for invalidation
-        INVALIDATION_PATHS=$(echo "$CHANGED_FILES" | sed 's|^|/|')
-        aws cloudfront create-invalidation --distribution-id $CF_DIST_ID --paths $INVALIDATION_PATHS
-      else
-        echo "No files changed. Skipping CloudFront invalidation."
-      fi
+    # Sync build files to S3
+    - aws s3 sync frontend/dist s3://$S3_BUCKET --delete --acl public-read
+    # Invalidate CloudFront cache so the website is updated
+    - aws cloudfront create-invalidation --distribution-id $CF_DIST_ID --paths "/*"
   only:
-    - main
+    - main   # deploy only from main branch
