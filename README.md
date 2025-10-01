@@ -11,6 +11,7 @@
 | **Arnav Bhasin** | ab78845 | @arnav.b7
 
 **Website Link:**
+ www.resonify.me
 
 # Phase 1
 
