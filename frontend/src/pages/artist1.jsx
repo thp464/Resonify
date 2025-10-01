@@ -30,13 +30,13 @@ function ArtistInstance1() {
           <div className="row g-4">
             <div className="col-lg-6">
               <div className="media-card">
-                <h5>Sample Track - Uja</h5>
-                <p className="text-white">Traditional Inuit throat singing combined with experimental soundscapes</p>
+                <h5>Sample Track</h5>
+                <p className="text-white">Traditional Inuit throat singing " by Tagaq</p>
                 <div style={{maxWidth: '100%', margin: '0 auto'}}>
                   <iframe 
                     data-testid="embed-iframe" 
                     style={{borderRadius: '12px'}} 
-                    src="https://open.spotify.com/embed/track/4DM8haA5Sxt9R1FFmmMoPV?utm_source=generator" 
+                    src="https://open.spotify.com/embed/track/3AsHyBsw5zJ3x4ptf0nUKe?utm_source=generator" 
                     width="100%" 
                     height="352" 
                     frameBorder="0" 
@@ -49,10 +49,10 @@ function ArtistInstance1() {
             </div>
             <div className="col-lg-6">
               <div className="media-card">
-                <h5>Performance Video</h5>
+                <h5>Music Video by Tagaq</h5>
                 <div className="youtube-container">
                   <iframe 
-                    src="https://www.youtube.com/embed/qnGM0BlA95I" 
+                    src="https://www.youtube.com/embed/qtAUoIbsTAQ?si=XbUTklRnctJkoR1Z" 
                     title="Tanya Tagaq Performance" 
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
                     allowFullScreen

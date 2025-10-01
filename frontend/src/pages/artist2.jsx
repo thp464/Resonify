@@ -30,7 +30,7 @@ function ArtistInstance2() {
           <div className="row g-4">
             <div className="col-lg-6">
               <div className="media-card">
-                <h5>Sample Track - Soy Yo</h5>
+                <h5>Sample Track "Soy Yo" by Bomba Estéreo</h5>
                 <p className="text-white">Afro-Colombian cumbia rhythms blended with modern electronic production</p>
                 <div style={{maxWidth: '100%', margin: '0 auto'}}>
                   <iframe 
