@@ -20,6 +20,12 @@
 **GitLab Pipeline:**
 
 **Phase Leader:** Nathan Tran
+*Responsibilities:*
+- Organizing meetings and responsibilities
+- Creating issues and keeping track of features
+- Facilitating communication within group
+- Specifically responsible for AWS deployment and hosting, GitLab API integration, and GitLab CI/CD
+
 
 # Completion Time
 | Member | Estimated (hours) | Actual (hours) |

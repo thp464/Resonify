@@ -23,12 +23,16 @@ build-website:
 # Deploy job
 deploy-to-s3:
   stage: deploy
-  image: amazon/aws-cli:2.13.6
+  image: amazonlinux:2023
   needs:
     - job: build-website
       artifacts: true
+  before_script:
+    # Install Python3, pip, and AWS CLI v2
+    - yum install -y python3-pip unzip
+    - pip3 install --upgrade awscli
   script:
-    # check required variables
+    # Check required variables
     - |
       if [ -z "$S3_BUCKET" ] || [ -z "$CF_DIST_ID" ]; then
         echo "ERROR: S3_BUCKET or CF_DIST_ID not set"
@@ -38,18 +42,18 @@ deploy-to-s3:
     - aws --version
     - ls -la frontend/dist
 
-    # sync static files
+    # Sync static files except index.html
     - aws s3 sync frontend/dist "s3://$S3_BUCKET" \
         --exclude "index.html" \
         --cache-control "public,max-age=31536000,immutable" \
         --delete
 
-    # upload index.html separately
+    # Upload index.html separately
     - aws s3 cp frontend/dist/index.html "s3://$S3_BUCKET/index.html" \
         --cache-control "public,max-age=60" \
         --content-type "text/html; charset=utf-8"
 
-    # invalidate CloudFront
+    # Invalidate CloudFront
     - aws cloudfront create-invalidation \
         --distribution-id "$CF_DIST_ID" \
         --paths "/*"
