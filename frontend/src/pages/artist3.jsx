@@ -32,11 +32,19 @@ function ArtistInstance3() {
               <div className="media-card">
                 <h5>Sample Track - Jungle</h5>
                 <p className="text-white">One-person band using loop pedals, playing 20+ instruments live</p>
-                <audio controls>
-                  <source src="sample-audio.mp3" type="audio/mpeg" />
-                  Your browser does not support the audio element.
-                </audio>
-                <p className="mt-2 small text-white-50">Spotify: search "Tash Sultana Jungle"</p>
+                <div style={{maxWidth: '100%', margin: '0 auto'}}>
+                  <iframe 
+                    data-testid="embed-iframe" 
+                    style={{borderRadius: '12px'}} 
+                    src="https://open.spotify.com/embed/track/1EWV6b4gxl2MBiZK81HDpv?utm_source=generator" 
+                    width="100%" 
+                    height="352" 
+                    frameBorder="0" 
+                    allowFullScreen="" 
+                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
+                    loading="lazy"
+                  ></iframe>
+                </div>
               </div>
             </div>
             <div className="col-lg-6">
@@ -44,11 +52,11 @@ function ArtistInstance3() {
                 <h5>Live Performance - Notion</h5>
                 <div className="youtube-container">
                   <iframe 
-                    src="https://www.youtube.com/embed/GVDJ8O3lPBA" 
-                    title="Tash Sultana Live Performance" 
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                    allowFullScreen
-                  ></iframe>
+  src="https://www.youtube.com/embed/HFSbutwb3ow" 
+  title="YouTube video"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+  allowFullScreen
+></iframe>
                 </div>
               </div>
             </div>
