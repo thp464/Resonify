@@ -1,6 +1,6 @@
 # install necessary packages
 install:
-	npm install
+	cd frontend && npm install
 
 # run website
 run:
