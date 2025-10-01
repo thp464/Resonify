@@ -19,7 +19,7 @@ build-website:
       - frontend/dist
     expire_in: 1 hour
 
-Deploy job
+# Deploy job
 deploy-to-s3:
   stage: deploy
   image: amazon/aws-cli:2.13.6
