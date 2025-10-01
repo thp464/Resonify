@@ -11,6 +11,7 @@ build-website:
   stage: build
   image: node:20
   before_script:
+    - cd frontend
     - npm ci
   script:
     - npm run build
