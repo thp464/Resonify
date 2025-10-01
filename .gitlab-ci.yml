@@ -27,8 +27,6 @@ deploy-to-s3:
   needs:
     - job: build-website
       artifacts: true
-  before_script:
-    - cd frontend
   script:
     # check required variables
     - |
