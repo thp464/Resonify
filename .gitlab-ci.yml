@@ -27,6 +27,6 @@ deploy-to-s3:
     - job: build-website
       artifacts: true
   script:
-    - aws s3 sync dist/ s3://$S3_BUCKET/ --delete
+    - aws s3 sync frontend/dist/ s3://$S3_BUCKET/ --delete
   only:
     - main
