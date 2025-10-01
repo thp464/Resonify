@@ -4,9 +4,8 @@ stages:
 
 variables:
   AWS_DEFAULT_REGION: "us-east-2"
-  S3_BUCKET: "resonify.me"  
+  S3_BUCKET: "resonify.me"
 
-# Build job
 build-website:
   stage: build
   image: node:20
@@ -20,35 +19,28 @@ build-website:
       - frontend/dist
     expire_in: 1 hour
 
-# Deploy job
 deploy-to-s3:
   stage: deploy
   image: amazon/aws-cli:2.13.6
-  needs:
-    - job: build-website
-      artifacts: true
+  dependencies:
+    - build-website
   script:
-    - aws --version
-    - test -n "$S3_BUCKET" -a -n "$CF_DIST_ID" || (echo "S3_BUCKET/CF_DIST_ID not set"; exit 1)
+    - echo "AWS CLI version: $(aws --version)"
+    - test -n "$S3_BUCKET" -a -n "$CF_DIST_ID" || (echo "S3_BUCKET or CF_DIST_ID not set"; exit 1)
     - ls -la frontend/dist
 
-    #1. Sync assets (except index.html)
-    - >
-      aws s3 sync frontend/dist "s3://$S3_BUCKET"
-      --exclude "index.html"
-      --cache-control "public,max-age=31536000,immutable"
+    # 1. Sync assets except index.html
+    - aws s3 sync frontend/dist/ "s3://$S3_BUCKET" \
+      --exclude "index.html" \
+      --cache-control "public,max-age=31536000,immutable" \
       --delete
 
-    #2. Upload index.html separately
-    - >
-      aws s3 cp frontend/dist/index.html "s3://$S3_BUCKET/index.html"
-      --cache-control "public,max-age=60"
+    # 2. Upload index.html separately with short cache
+    - aws s3 cp frontend/dist/index.html "s3://$S3_BUCKET/index.html" \
+      --cache-control "public,max-age=60" \
       --content-type "text/html; charset=utf-8"
 
-    #3. Invalidate CloudFront cache
-    - >
-      aws cloudfront create-invalidation
-      --distribution-id "$CF_DIST_ID"
-      --paths "/index.html" "/"
+    # 3. Invalidate CloudFront cache
+    - aws cloudfront create-invalidation --distribution-id "$CF_DIST_ID" --paths "/index.html" "/"
   only:
     - main
