@@ -1,6 +1,5 @@
 stages:
   - build
-  - deploy
 
 variables:
   AWS_DEFAULT_REGION: "us-east-2"
@@ -29,16 +28,26 @@ deploy-to-s3:
       artifacts: true
   script:
     - aws --version
-    - test -n "$AWS_ACCESS_KEY_ID" -a -n "$AWS_SECRET_ACCESS_KEY" -a -n "$S3_BUCKET" -a -n "$CF_DIST_ID" || (echo "AWS credentials or variables missing"; exit 1)
-    - echo "Current working directory: $(pwd)"
-    - echo "Listing frontend folder:"
-    - ls -la frontend
-    - echo "Listing dist folder:"
+    - test -n "$S3_BUCKET" -a -n "$CF_DIST_ID" || (echo "S3_BUCKET/CF_DIST_ID not set"; exit 1)
     - ls -la frontend/dist
-    - echo "Testing AWS credentials:"
-    - aws sts get-caller-identity
-    - aws s3 sync frontend/dist "s3://$S3_BUCKET" --exclude "index.html" --cache-control "public,max-age=31536000,immutable" --delete
-    - aws s3 cp frontend/dist/index.html "s3://$S3_BUCKET/index.html" --cache-control "public,max-age=60" --content-type "text/html; charset=utf-8"
-    - aws cloudfront create-invalidation --distribution-id "$CF_DIST_ID" --paths "/index.html" "/"
+
+    #1. Sync assets (except index.html)
+    - >
+      aws s3 sync frontend/dist "s3://$S3_BUCKET"
+      --exclude "index.html"
+      --cache-control "public,max-age=31536000,immutable"
+      --delete
+
+    #2. Upload index.html separately
+    - >
+      aws s3 cp frontend/dist/index.html "s3://$S3_BUCKET/index.html"
+      --cache-control "public,max-age=60"
+      --content-type "text/html; charset=utf-8"
+
+    #3. Invalidate CloudFront cache
+    - >
+      aws cloudfront create-invalidation
+      --distribution-id "$CF_DIST_ID"
+      --paths "/index.html" "/"
   only:
     - main
