@@ -10,7 +10,7 @@ function ArtistInstance3() {
         <div className="container">
           <div className="text-center">
             <h1 className="artist-name">Tash Sultana</h1>
-            <p className="artist-info">Genre: Psychedelic Soul / Loop-based | Popularity: ~1.2M monthly listeners | Language: English</p>
+            <p className="artist-info">Genre: R&B + Soul / Loop-based | Popularity: ~1.2M monthly listeners | Language: English</p>
             <div className="artist-image-container">
               <img 
                 src="https://images-r2-1.thebrag.com/rs/uploads/2021/03/tash-1.jpg" 
@@ -30,8 +30,8 @@ function ArtistInstance3() {
           <div className="row g-4">
             <div className="col-lg-6">
               <div className="media-card">
-                <h5>Sample Track - Jungle</h5>
-                <p className="text-white">One-person band using loop pedals, playing 20+ instruments live</p>
+                <h5>Sample Track</h5>
+                <p className="text-white">"Synergy" by Tash Sultana</p>
                 <div style={{maxWidth: '100%', margin: '0 auto'}}>
                   <iframe 
                     data-testid="embed-iframe" 
@@ -49,7 +49,7 @@ function ArtistInstance3() {
             </div>
             <div className="col-lg-6">
               <div className="media-card">
-                <h5>Live Performance - Notion</h5>
+                <h5>Music Video - "Synergy" by Tash Sultana</h5>
                 <div className="youtube-container">
                   <iframe 
   src="https://www.youtube.com/embed/HFSbutwb3ow" 
@@ -86,7 +86,7 @@ function ArtistInstance3() {
         <div className="container">
           <h2 className="section-title text-center">Related Genres</h2>
           <div className="d-flex justify-content-center flex-wrap gap-3">
-            <Link to="/genre/3" className="btn btn-outline-secondary">Psychedelic Soul</Link>
+            <Link to="/genre/3" className="btn btn-outline-secondary">R&B + Soul</Link>
             <Link to="/genre/1" className="btn btn-outline-secondary">Loop-based Performance</Link>
           </div>
         </div>

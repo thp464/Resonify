@@ -10,7 +10,7 @@ function ArtistInstance2() {
         <div className="container">
           <div className="text-center">
             <h1 className="artist-name">Bomba Estéreo</h1>
-            <p className="artist-info">Genre: Colombian Cumbia / Electronic | Popularity: ~850k monthly listeners | Language: Spanish</p>
+            <p className="artist-info">Genre: Colombian Cumbia / Electronic | Popularity: ~850K monthly listeners | Language: Spanish</p>
             <div className="artist-image-container">
               <img 
                 src="https://apeconcerts.com/wp-content/uploads/2025/03/1024_Foto_-David-Giraldo.jpg" 
@@ -30,8 +30,8 @@ function ArtistInstance2() {
           <div className="row g-4">
             <div className="col-lg-6">
               <div className="media-card">
-                <h5>Sample Track - Soy Yo</h5>
-                <p className="text-white">Afro-Colombian cumbia rhythms blended with modern electronic production</p>
+                <h5>Sample Track "Soy Yo" by Bomba Estéreo</h5>
+                <p className="text-white">Afro-Colombian cumbia rhythms by Bomba Estéreo</p>
                 <div style={{maxWidth: '100%', margin: '0 auto'}}>
                   <iframe 
   data-testid="embed-iframe" 
