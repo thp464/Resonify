@@ -10,7 +10,7 @@ function ArtistInstance2() {
         <div className="container">
           <div className="text-center">
             <h1 className="artist-name">Bomba Estéreo</h1>
-            <p className="artist-info">Genre: Colombian Cumbia / Electronic | Popularity: ~1.2M monthly listeners | Language: Spanish</p>
+            <p className="artist-info">Genre: Colombian Cumbia / Electronic | Popularity: ~850K monthly listeners | Language: Spanish</p>
             <div className="artist-image-container">
               <img 
                 src="https://apeconcerts.com/wp-content/uploads/2025/03/1024_Foto_-David-Giraldo.jpg" 

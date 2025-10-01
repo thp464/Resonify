@@ -10,7 +10,7 @@ function ArtistInstance3() {
         <div className="container">
           <div className="text-center">
             <h1 className="artist-name">Tash Sultana</h1>
-            <p className="artist-info">Genre: R&B + Soul / Loop-based | Popularity: ~3M monthly listeners | Language: English</p>
+            <p className="artist-info">Genre: R&B + Soul / Loop-based | Popularity: ~1.2M monthly listeners | Language: English</p>
             <div className="artist-image-container">
               <img 
                 src="https://images-r2-1.thebrag.com/rs/uploads/2021/03/tash-1.jpg" 
