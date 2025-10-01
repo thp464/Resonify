@@ -2,7 +2,7 @@
 const teamMembers = [
   {
     name: "Nathan Tran",
-    responsibilities: "Backend & General API",
+    responsibilities: "Backend, General API & GitLab CI/CD",
     gitlab: { username: "nathandktran", email: "nathandktran@gmail.com"},
     unitTests: 0,
     photo: "/images/NathanTran.png"
