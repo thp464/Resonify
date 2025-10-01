@@ -1,6 +1,6 @@
 stages:
   - build
-  - deplot
+  - deploy
 
 variables:
   AWS_DEFAULT_REGION: "us-east-2"
