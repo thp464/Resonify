@@ -17,7 +17,7 @@
 
 **Git SHA:**
 
-**GitLab Pipeline:**
+**GitLab Pipeline:** https://gitlab.com/cs373-group-55090_03/cs373-fall-2025-55090_03/pipelines
 
 **Phase Leader:** Nathan Tran  
 *Responsibilities:*
@@ -30,7 +30,7 @@
 # Completion Time
 | Member | Estimated (hours) | Actual (hours) |
 | ------ | ------ | ------ |
-| **Nathan Tran** | 8 |  |
+| **Nathan Tran** | 8 | 10 |
 | **Andy Nguyen** | 10 |  |
 | **Thai Pham** | 9 |  |
 | **Aaron Zhao** | 8 |  |
