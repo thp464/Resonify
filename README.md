@@ -31,7 +31,7 @@
 | Member | Estimated (hours) | Actual (hours) |
 | ------ | ------ | ------ |
 | **Nathan Tran** | 8 | 10 |
-| **Andy Nguyen** | 10 |  |
+| **Andy Nguyen** | 10 | 11 |
 | **Thai Pham** | 9 |  |
 | **Aaron Zhao** | 8 |  |
 | **Arnav Bhasin** | 7 |  |  
@@ -41,7 +41,7 @@
 - Actual time: 2 hours
 
 # Comments
-
+Learning React and Bootstrap on the go was signifcant a time consumer. The most sigificnat time consumer was definetly styling pages and debugging.
 
 # Proposal
 
