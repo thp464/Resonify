@@ -2,6 +2,7 @@
 const teamMembers = [
   {
     name: "Nathan Tran",
+    bio: "Junior at UT Austin, Computer Science Major",
     responsibilities: "Backend, General API & GitLab CI/CD",
     gitlab: { username: "nathandktran", email: "nathandktran@gmail.com"},
     unitTests: 0,
@@ -9,13 +10,15 @@ const teamMembers = [
   },
   {
     name: 'Thai Pham',
-    responsibilities: "About Page, GitLab API & Frontend",
+    bio: "Junior at UT Austin, Computer Science Major",
+    responsibilities: "About Page, Github API & Frontend",
     gitlab: { username: "thp464", email: "hp.thai3@gmail.com"},
     unitTests: 0,
     photo: "/images/ThaiPham.png"
   },
   {
     name: 'Andy Nguyen',
+    bio: "Junior at UT Austin, Computer Science Major",
     responsibilities: "Models & Frontend",
     gitlab: { username: "abn677", email: "9andyN@gmail.com"},
     unitTests: 0,
@@ -23,6 +26,7 @@ const teamMembers = [
   },
   {
     name: 'Aaron Zhao',
+    bio: "Junior at UT Austin, Computer Science Major",
     responsibilities: "Instances & Frontend",
     gitlab: { username: "ybz777", email: "aaron.zhao.a.z@gmail.com"},
     unitTests: 0,
@@ -30,6 +34,7 @@ const teamMembers = [
   },
   {
     name: 'Arnav Bhasin',
+    bio: "Junior at UT Austin, Computer Science Major",
     responsibilities: "Being Le'Goat",
     gitlab: { username: "arnav.b7", email: "arnavbhasin@Arnavs-Mac2025.local"},
     unitTests: 0,

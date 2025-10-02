@@ -10,7 +10,7 @@ function ConcertInstance1() {
       <section className="event-hero">
         <div className="container text-center">
           <h1 className="event-name">Indigenous Voices Festival</h1>
-          <p className="event-info">📍 Toronto, ON | 🗓 November 15, 2025 | 🎟 Capacity: 500</p>
+          <p className="event-info">📍 Toronto, ON | 🗓 November 15, 2025 | 🎟 Capacity: 500 |  🎟 Tickets starting at $25!</p>
           <img 
             src="https://images.unsplash.com/photo-1506157786151-b8491531f063?w=800"
             className="img-fluid my-3" 

@@ -9,7 +9,7 @@ function ConcertInstance2() {
       <section className="event-hero">
         <div className="container text-center">
           <h1 className="event-name">Latinx Music Festival</h1>
-          <p className="event-info">📍 Austin, TX | 🗓 December 10, 2025 | 🎟 Capacity: 2,500</p>
+          <p className="event-info">📍 Austin, TX | 🗓 December 10, 2025 | 🎟 Capacity: 2,500 |  🎟 Tickets starting at $75!</p>
           <img 
             src="https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=800"
             className="img-fluid my-3" 

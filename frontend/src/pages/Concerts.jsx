@@ -10,7 +10,8 @@ function Concerts() {
       location: 'Toronto, ON',
       date: 'November 15, 2025',
       capacity: 500,
-      ticketAvailable: true
+      ticketAvailable: true,
+      startingPrice: 25
     },
     {
       id: 2,
@@ -18,7 +19,8 @@ function Concerts() {
       location: 'Austin, TX',
       date: 'December 10, 2025',
       capacity: 2500,
-      ticketAvailable: true
+      ticketAvailable: true,
+      startingPrice: 75
     },
     {
       id: 3,
@@ -26,7 +28,8 @@ function Concerts() {
       location: 'Melbourne, Australia',
       date: 'January 22, 2026',
       capacity: 300,
-      ticketAvailable: true
+      ticketAvailable: true,
+      startingPrice: 45
     }
   ];
 
@@ -52,6 +55,9 @@ function Concerts() {
                 </p>
                 <p className="mb-2">
                   <strong>Capacity:</strong> {concert.capacity.toLocaleString()} attendees
+                </p>
+                <p className="mb-2">
+                  <strong>Price:</strong> <span className="text-success fw-bold">Starting at ${concert.startingPrice}</span>
                 </p>
                 <p className="mb-3">
                   <strong>Tickets:</strong>{' '}

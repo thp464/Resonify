@@ -10,7 +10,7 @@ function ConcertInstance3() {
       <section className="event-hero">
         <div className="container text-center">
           <h1 className="event-name">Intimate Sessions</h1>
-          <p className="event-info">📍 Melbourne, Australia | 🗓 January 22, 2026 | 🎟 Capacity: 300</p>
+          <p className="event-info">📍 Melbourne, Australia | 🗓 January 22, 2026 | 🎟 Capacity: 300 |  🎟 Tickets starting at $45</p>
           <img 
             src="https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=800"
             className="img-fluid my-3" 
