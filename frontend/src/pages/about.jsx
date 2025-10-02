@@ -316,7 +316,7 @@ function About() {
                     target="_blank" rel="noopener noreferrer" className="btn btn-primary">
                       View GitLab Repository
                     </a>
-                    <a href="https://postman.com/your-api-link" target="_blank" rel="noopener noreferrer" className="btn btn-outline-secondary">
+                    <a href="https://documenter.getpostman.com/view/47081287/2sB3QFSD4m" target="_blank" rel="noopener noreferrer" className="btn btn-outline-secondary">
                       Explore Postman API
                     </a>
                   </div>

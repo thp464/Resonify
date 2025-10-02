@@ -33,7 +33,11 @@
     For the About page, we utilized GitLab's API and React's useEffect and useState hooks in order to
     live update the page when it loads with data from the GitLab API, such as number of commits and 
     number of issues per person/the entire project. We fetch the data nd store it in state, so the page
-    can update in real-time.
+    can update in real-time. The Resonify API is RESTful and returns JSON data, providing three main
+    endpoints: GET /artist (fetch artists, with optional filters by genre or language), POST /artist
+    (add a new artist with details like name, genre, and popularity), and GET /concerts (retrieve
+    concerts filtered by city, date, or genre). These endpoints support building features like artist
+    discovery, event listings, and personalized recommendations.
 
 
 # Hosting
