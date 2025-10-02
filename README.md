@@ -38,7 +38,7 @@
 
 **User Stories**  
 - Expected time: 3 hours
-- Actual time:
+- Actual time: 2 hours
 
 # Comments
 
