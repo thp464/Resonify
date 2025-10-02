@@ -33,7 +33,7 @@
 | **Nathan Tran** | 8 | 10 |
 | **Andy Nguyen** | 10 | 11 |
 | **Thai Pham** | 9 |  |
-| **Aaron Zhao** | 8 |  |
+| **Aaron Zhao** | 8 | 10 |
 | **Arnav Bhasin** | 7 |  |  
 
 **User Stories**  
