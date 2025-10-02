@@ -32,9 +32,9 @@
 | ------ | ------ | ------ |
 | **Nathan Tran** | 8 | 10 |
 | **Andy Nguyen** | 10 | 11 |
-| **Thai Pham** | 9 |  |
+| **Thai Pham** | 9 | 11 |
 | **Aaron Zhao** | 8 | 10 |
-| **Arnav Bhasin** | 7 |  |  
+| **Arnav Bhasin** | 7 | 1 |  
 
 **User Stories**  
 - Expected time: 3 hours
