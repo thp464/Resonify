@@ -9,7 +9,7 @@ const teamMembers = [
   },
   {
     name: 'Thai Pham',
-    responsibilities: "About Page, Github API & Frontend",
+    responsibilities: "About Page, GitLab API & Frontend",
     gitlab: { username: "thp464", email: "hp.thai3@gmail.com"},
     unitTests: 0,
     photo: "/images/ThaiPham.png"
