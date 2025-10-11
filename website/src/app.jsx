@@ -25,6 +25,8 @@ import GenreInstance1 from './pages/genre1';
 import GenreInstance2 from './pages/genre2';
 import GenreInstance3 from './pages/genre3';
 
+import ModelTemplate from './pages/model_template'
+
 function App() {
   return (
     <Router>
@@ -52,6 +54,8 @@ function App() {
         <Route path="/genre/1" element={<GenreInstance1 />} />
         <Route path="/genre/2" element={<GenreInstance2 />} />
         <Route path="/genre/3" element={<GenreInstance3 />} />
+
+        <Route path="/model" element={<ModelTemplate />} />
       </Routes>
     </Router>
   );
