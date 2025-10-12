@@ -9,13 +9,13 @@ build:
   stage: build
   image: node:18-alpine
   before_script:
-    - cd frontend
+    - cd website
     - npm ci
   script:
     - CI=false npm run build     # <— this is the key change
   artifacts:
     paths:
-      - frontend/dist
+      - website/dist
     expire_in: 1 week
 
 deploy:
@@ -28,7 +28,7 @@ deploy:
     # Install AWS CLI v2
     - apk add --no-cache aws-cli
     - aws --version
-    - cd frontend/dist
+    - cd website/dist
   script:
     # 1) Upload index.html with no caching
     - aws s3 cp index.html "s3://$S3_BUCKET/index.html" --cache-control "no-store, max-age=0" --content-type "text/html" --metadata-directive REPLACE
