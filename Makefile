@@ -1,9 +1,9 @@
 # install necessary packages
 install:
-	cd frontend && npm install
+	cd website && npm install
 
 # run website
 run:
-	cd frontend && npm run dev
+	cd website && npm run dev
 
 # Test Pipeline
