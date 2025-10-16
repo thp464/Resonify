@@ -1,26 +1,29 @@
 import { Link } from "react-router-dom";
 
-function Instance_Card({ keyNames, values, links }) {
+function Instance_Card({data}) {
   return (
     <>
-        <div className="card model-cell h-100 shadow-sm" style ={{ backgroundImage: `url(${values[5]})`}}>
+        <div className="card model-cell h-100 shadow-sm">
             <div className="card-body model-cell-body  text-start">
-                <h5 className="card-title text-primary"><Link to={`${links?.[0] || ""}`} className="text-decoration-none"> {values[0]} </Link></h5>
+                <h5 className="card-title text-primary"><Link to={`${""}`} className="text-decoration-none"> {data['Name']} </Link></h5>
                 <hr />
                 <p className="mb-2">
-                  <strong>{keyNames[1].charAt(0).toUpperCase() + keyNames[1].slice(1)}:</strong>{' '}
-                  <Link to={`/genre/${values[1]}`} className="text-decoration-none">
-                    {values[1]}
+                  <strong>Genre: </strong> {' '}
+                  <Link to={`/genre/${""}`} className="text-decoration-none">
+                    {data['Genre']}
                   </Link>
                 </p>
                 <p className="mb-2">
-                  <strong>{keyNames[2].charAt(0).toUpperCase() + keyNames[2].slice(1)}:</strong> {values[2]}
+                  <strong>Popularity:</strong> {data['Popularity']}
                 </p>
                 <p className="mb-2">
-                  <strong>{keyNames[3].charAt(0).toUpperCase() + keyNames[3].slice(1)}:</strong> {values[3]}
+                  <strong>Language:</strong> {data['Language']}
                 </p>
                 <p className="mb-3">
-                  <strong>{keyNames[4].charAt(0).toUpperCase() + keyNames[4].slice(1)}:</strong> {values[4]}
+                  <strong>Upcoming Event:</strong> {' '}
+                  <Link to={`/genre/${""}`} className="text-decoration-none">
+                    {data['Upcoming Event'] === 0 ? "No" : "Yes"}
+                  </Link>
                 </p>
             </div>
         </div>
