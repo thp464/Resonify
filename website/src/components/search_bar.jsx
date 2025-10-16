@@ -10,7 +10,7 @@ function SearchBar() {
           placeholder="Search..."
           aria-label="Search"
         />
-        <span 
+        <span
           className="input-group-text bg-primary text-white"
           style={{ cursor: "pointer"}}
         >
