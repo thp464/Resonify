@@ -9,4 +9,5 @@ run:
 clean:
 	rm -rf website/src/__pycache__
 	rm -rf website/src/data/__pycache__
+
 # Test Pipeline
