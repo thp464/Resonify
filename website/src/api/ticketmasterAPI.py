@@ -22,7 +22,6 @@ def search_events(city=None, state_code=None, country_code="US", keyword=None,
         sort: Sort order
     """
     url = f"{BASE_URL}/events.json"
-    
     params = {
         "apikey": TICKETMASTER_API_KEY,
         "size": size,
@@ -47,6 +46,54 @@ def search_events(city=None, state_code=None, country_code="US", keyword=None,
 def get_event_details(event_id):
     url = f"{BASE_URL}/events/{event_id}.json"
     params = {"apikey": TICKETMASTER_API_KEY}
+
+    result = get(url, params=params)
+    json_result = json.loads(result.content)
+    return json_result
+
+def get_event_images(event_id):
+    url = f"{BASE_URL}/events/{event_id}/images.json"
+    params = {"apikey": TICKETMASTER_API_KEY}
+    
+    result = get(url, params=params)
+    json_result = json.loads(result.content)
+    return json_result
+
+def search_venues(city=None, state_code=None, country_code="US", 
+                  keyword=None, size=20, page=0):
+    """
+    Args:
+        city: Filter by city name
+        state_code: Filter by state code (e.g., "TX")
+        country_code: Filter by country code (default: "US")
+        keyword: Search keyword
+        size: Number of results per page (default: 20)
+        page: Page number (default: 0)
+    """
+    url = f"{BASE_URL}/venues.json"
+    params = {
+        "apikey": TICKETMASTER_API_KEY,
+        "size": size,
+        "page": page,
+        "countryCode": country_code
+    }
+    
+    if city:
+        params["city"] = city
+    if state_code:
+        params["stateCode"] = state_code
+    if keyword:
+        params["keyword"] = keyword
+    
+    result = get(url, params=params)
+    json_result = json.loads(result.content)
+    return json_result
+
+
+def get_venue_details(venue_id):
+    url = f"{BASE_URL}/venues/{venue_id}.json"
+    params = {"apikey": TICKETMASTER_API_KEY}
+    
     result = get(url, params=params)
     json_result = json.loads(result.content)
     return json_result

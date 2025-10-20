@@ -33,3 +33,18 @@ events_table = Table(
     Column('max_price', Float),
     Column('image_url', String(500))
 )
+
+venues_table = Table(
+    'venues',
+    metadata,
+    Column('venue_id', String(100), primary_key=True),
+    Column('name', String(255), nullable=False),
+    Column('city', String(100)),
+    Column('state', String(50)),
+    Column('country', String(50)),
+    Column('address', String(255)),
+    Column('postal_code', String(20)),
+    Column('latitude', Float),
+    Column('longitude', Float),
+    Column('url', String(500))
+)
