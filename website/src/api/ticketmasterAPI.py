@@ -22,6 +22,7 @@ def search_events(city=None, state_code=None, country_code="US", keyword=None,
         sort: Sort order
     """
     url = f"{BASE_URL}/events.json"
+    
     params = {
         "apikey": TICKETMASTER_API_KEY,
         "size": size,
