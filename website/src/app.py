@@ -38,5 +38,93 @@ def test_connection():
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
 
+
+# NEW Artist Endpoints
+# ENDPOINT 1: Get ALL artists (for Artists grid page)
+@app.route("/api/artists")
+def get_all_artists():
+    """
+    Returns all artists from database
+    Used by: Artists.jsx grid page
+    """
+    try:
+        with engine.connect() as conn:
+            # Query all artists, limit to 50 for now
+            result = conn.execute(text("SELECT * FROM artist LIMIT 50"))
+            # Convert rows to list of dictionaries
+            artists = [dict(row._mapping) for row in result]
+            return jsonify(artists)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+# ENDPOINT 2: fetch a specific artist by ID (for instance pages)
+@app.route("/api/artists/<int:artist_id>")
+def get_artist(artist_id):
+    """
+    Returns single artist by ID
+    Used by: ArtistPage.jsx when viewing /artists/5
+    """
+    try:
+        with engine.connect() as conn:
+            # Query for specific artist
+            result = conn.execute(
+                text("SELECT * FROM artist WHERE artist_id = :id"),
+                {"id": artist_id}
+            )
+            artist = result.mappings().first()
+            if artist:
+                return jsonify(dict(artist))
+            else:
+                return jsonify({"error": "Artist not found"}), 404
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+
+# PLACEHOLDER ENDPOINTS - Concert/Genre
+# ENDPOINT 3: Get ALL concerts (placeholder)
+@app.route("/api/concerts")
+def get_all_concerts():
+    """
+    TODO: Implement after Ticketmaster scraping
+    For now, returns empty array
+    """
+    return jsonify([])
+
+# ENDPOINT 4: Get ONE concert by ID (placeholder)
+@app.route("/api/concerts/<int:concert_id>")
+def get_concert(concert_id):
+    """
+    TODO: Implement after Ticketmaster scraping
+    For now, returns 404
+    """
+    return jsonify({"error": "Concert data not yet available"}), 404
+
+# ENDPOINT 5: Get ALL genres (placeholder)
+@app.route("/api/genres")
+def get_all_genres():
+    """
+    TODO: Implement after structuring genre data
+    For now, returns empty array
+    """
+    return jsonify([])
+
+# ENDPOINT 6: Get ONE genre by ID (placeholder)
+@app.route("/api/genres/<int:genre_id>")
+def get_genre(genre_id):
+    """
+    TODO: Implement after structuring genre data
+    For now, returns 404
+    """
+    return jsonify({"error": "Genre data not yet available"}), 404
+
+
+
+
+
+
+
+
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
