@@ -97,34 +97,58 @@ export async function fetchConcertById(id) {
 }
 
 // ========================================
-// GENRE API CALLS
+// GENRE API CALLS (UPDATED FOR PHASE 2)
 // ========================================
 
 /**
- * Fetch all genres from backend
+ * Fetch all genres from backend WITH PAGINATION
  * Used by: Genres.jsx (grid page)
- * @returns {Promise<Array>} Array of genre objects
+ * @param {number} page - Page number (default: 1)
+ * @param {number} perPage - Items per page (default: 9)
+ * @returns {Promise<Object>} Object with genres, total_pages, current_page, total_items
  */
-export async function fetchAllGenres() {
+export async function fetchAllGenres(page = 1, perPage = 9) {
   try {
-    const response = await fetch(`${API_BASE_URL}/genres`);
+    const response = await fetch(`${API_BASE_URL}/genres?page=${page}&per_page=${perPage}`);
     if (!response.ok) throw new Error('Failed to fetch genres');
     return await response.json();
   } catch (error) {
     console.error('Error fetching genres:', error);
-    return [];
+    return {
+      genres: [],
+      total_pages: 0,
+      current_page: 1,
+      total_items: 0
+    };
   }
 }
 
 /**
- * Fetch single genre by name
+ * Fetch single genre by ID
  * Used by: GenrePage.jsx (instance page)
- * @param {string} genreName - Genre name (e.g., "pop", "rock")
- * @returns {Promise<Object|null>} Object with genre name and associated artists
+ * @param {number} id - Genre ID
+ * @returns {Promise<Object|null>} Genre object with name, stats, and description
+ */
+export async function fetchGenreById(id) {
+  try {
+    const response = await fetch(`${API_BASE_URL}/genres/${id}`);
+    if (!response.ok) throw new Error('Genre not found');
+    return await response.json();
+  } catch (error) {
+    console.error(`Error fetching genre ${id}:`, error);
+    return null;
+  }
+}
+
+/**
+ * Fetch genre by name (alternative method)
+ * Used by: GenrePage.jsx when accessing via genre name instead of ID
+ * @param {string} genreName - Genre name (e.g., "rock", "pop")
+ * @returns {Promise<Object|null>} Genre object with artists in that genre
  */
 export async function fetchGenreByName(genreName) {
   try {
-    const response = await fetch(`${API_BASE_URL}/genres/${genreName}`);
+    const response = await fetch(`${API_BASE_URL}/genres/name/${genreName}`);
     if (!response.ok) throw new Error('Genre not found');
     return await response.json();
   } catch (error) {
