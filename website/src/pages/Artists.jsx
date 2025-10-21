@@ -4,32 +4,57 @@ import { fetchAllArtists } from '../services/api';
 import '../styles/model.css';
 
 function Artists() {
-  // ========================================
-  // NEW: Use state to store API data
-  // ========================================
   const [artists, setArtists] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  
+  // ========================================
+  // Pagination state
+  // ========================================
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalArtists, setTotalArtists] = useState(0);
+  const ITEMS_PER_PAGE = 9; // At least 9 per rubric
 
   // ========================================
-  // NEW: Fetch artists from backend when page loads
+  // Fetch artists with pagination
   // ========================================
   useEffect(() => {
     async function loadArtists() {
       setLoading(true);
-      const data = await fetchAllArtists();
-      if (data && data.length > 0) {
-        setArtists(data);
-      } else {
-        setError("No artists found");
+      setError(null);
+      
+      try {
+        const data = await fetchAllArtists(currentPage, ITEMS_PER_PAGE);
+        
+        if (data && data.artists && data.artists.length > 0) {
+          setArtists(data.artists);
+          setTotalPages(data.total_pages);
+          setTotalArtists(data.total_items);
+        } else {
+          setError("No artists found");
+        }
+      } catch (err) {
+        setError("Failed to load artists");
+        console.error(err);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     }
+    
     loadArtists();
-  }, []);
+  }, [currentPage]); // Re-fetch when page changes
 
   // ========================================
-  // Show loading spinner while fetching
+  // Pagination handlers
+  // ========================================
+  const goToFirstPage = () => setCurrentPage(1);
+  const goToPreviousPage = () => setCurrentPage(prev => Math.max(1, prev - 1));
+  const goToNextPage = () => setCurrentPage(prev => Math.min(totalPages, prev + 1));
+  const goToLastPage = () => setCurrentPage(totalPages);
+
+  // ========================================
+  // Loading state
   // ========================================
   if (loading) {
     return (
@@ -43,7 +68,7 @@ function Artists() {
   }
 
   // ========================================
-  // Show error if fetch failed
+  // Error state
   // ========================================
   if (error) {
     return (
@@ -64,10 +89,19 @@ function Artists() {
   return (
     <div className="container mt-5 pt-5">
       <h1 className="text-center mb-4 mt-5">Artists</h1>
+      
+      {/* ========================================
+          PHASE II REQUIREMENT: Show total instances and pages
+          ======================================== */}
       <p className="text-center text-muted mb-5">
-        Total: {artists.length} underserved artists
+        Showing {artists.length} of {totalArtists} underserved artists
+        <br />
+        <small>Page {currentPage} of {totalPages}</small>
       </p>
 
+      {/* ========================================
+          ARTIST GRID (at least 9 instances visible)
+          ======================================== */}
       <div className="row g-4">
         {artists.map(artist => (
           <div key={artist.artist_id} className="col-md-4">
@@ -75,6 +109,10 @@ function Artists() {
               <div className="card-body">
                 <h5 className="card-title text-primary">{artist.Name}</h5>
                 <hr />
+                
+                {/* ========================================
+                    5+ ATTRIBUTES (Phase II requirement)
+                    ======================================== */}
                 <p className="mb-2">
                   <strong>Genre:</strong>{' '}
                   <Link to={`/genres/${artist.Genre}`} className="text-decoration-none">
@@ -87,17 +125,15 @@ function Artists() {
                 <p className="mb-2">
                   <strong>Language:</strong> {artist.Language}
                 </p>
+                {/* FIXED: Changed from artist['Upcoming Event'] to artist.Upcoming_Event */}
                 <p className="mb-3">
                   <strong>Upcoming Events:</strong>{' '}
-                  <span className={artist['Upcoming Event'] ? 'text-success' : 'text-muted'}>
-                    {artist['Upcoming Event'] ? 'Yes' : 'No'}
+                  <span className={artist.Upcoming_Event ? 'text-success' : 'text-muted'}>
+                    {artist.Upcoming_Event ? 'Yes' : 'No'}
                   </span>
                 </p>
                 
-                {/* ========================================
-                    FIXED: Changed from /artist/1 to /artists/1
-                    This now matches the route in app.jsx!
-                    ======================================== */}
+                {/* Link to instance page */}
                 <Link to={`/artists/${artist.artist_id}`} className="btn btn-primary w-100">
                   View Details
                 </Link>
@@ -105,6 +141,67 @@ function Artists() {
             </div>
           </div>
         ))}
+      </div>
+
+      {/* ========================================
+          PAGINATION CONTROLS (Phase II requirement)
+          Include: first, previous, next, last, page numbers
+          ======================================== */}
+      <div className="d-flex justify-content-center mt-5 mb-5">
+        <nav aria-label="Artist pagination">
+          <ul className="pagination">
+            {/* First Page */}
+            <li className={`page-item ${currentPage === 1 ? 'disabled' : ''}`}>
+              <button 
+                className="page-link" 
+                onClick={goToFirstPage}
+                disabled={currentPage === 1}
+              >
+                First
+              </button>
+            </li>
+            
+            {/* Previous Page */}
+            <li className={`page-item ${currentPage === 1 ? 'disabled' : ''}`}>
+              <button 
+                className="page-link" 
+                onClick={goToPreviousPage}
+                disabled={currentPage === 1}
+              >
+                Previous
+              </button>
+            </li>
+            
+            {/* Current Page Indicator */}
+            <li className="page-item active">
+              <span className="page-link">
+                Page {currentPage} of {totalPages}
+              </span>
+            </li>
+            
+            {/* Next Page */}
+            <li className={`page-item ${currentPage === totalPages ? 'disabled' : ''}`}>
+              <button 
+                className="page-link" 
+                onClick={goToNextPage}
+                disabled={currentPage === totalPages}
+              >
+                Next
+              </button>
+            </li>
+            
+            {/* Last Page */}
+            <li className={`page-item ${currentPage === totalPages ? 'disabled' : ''}`}>
+              <button 
+                className="page-link" 
+                onClick={goToLastPage}
+                disabled={currentPage === totalPages}
+              >
+                Last
+              </button>
+            </li>
+          </ul>
+        </nav>
       </div>
     </div>
   );

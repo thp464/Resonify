@@ -13,31 +13,33 @@ function ArtistPage() {
   
   const { id } = useParams();
   
- 
-  const [artist, setArtist] = useState(null);      // Stores artist data
-  const [loading, setLoading] = useState(true);    
-  const [error, setError] = useState(null);        
+  const [artist, setArtist] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  
   useEffect(() => {
     async function loadArtist() {
       setLoading(true);
+      setError(null);
       
-     
-      const data = await fetchArtistById(id);
-      
-      if (data) {
-        setArtist(data);  
-      } else {
-        setError("Artist not found"); 
+      try {
+        const data = await fetchArtistById(id);
+        
+        if (data) {
+          setArtist(data);
+        } else {
+          setError("Artist not found");
+        }
+      } catch (err) {
+        setError("Failed to load artist data");
+        console.error(err);
+      } finally {
+        setLoading(false);
       }
-      
-      setLoading(false);
     }
     
     loadArtist();
-  }, [id]); 
-
+  }, [id]);
 
   if (loading) {
     return (
@@ -49,7 +51,6 @@ function ArtistPage() {
     );
   }
 
-
   if (error || !artist) {
     return (
       <Container className="my-5">
@@ -59,7 +60,6 @@ function ArtistPage() {
     );
   }
 
-
   return (
     <Container className="my-5">
       
@@ -68,7 +68,6 @@ function ArtistPage() {
           ======================================== */}
       <Row>
         <Col>
-          {/* Back button to Artists grid page */}
           <Link to="/artists" className="btn btn-outline-secondary mb-3">
             ← Back to Artists
           </Link>
@@ -78,7 +77,7 @@ function ArtistPage() {
       </Row>
 
       {/* ========================================
-          ARTIST DETAILS 
+          ARTIST DETAILS (5+ ATTRIBUTES)
           ======================================== */}
       <Row className="mb-4">
         <Col md={6}>
@@ -116,14 +115,23 @@ function ArtistPage() {
               </tr>
               
               {/* ATTRIBUTE 5: Upcoming Events */}
+              {/* FIXED: Changed from artist["Upcoming Event"] to artist.Upcoming_Event */}
               <tr>
                 <th>Upcoming Events</th>
                 <td>
-                  {artist["Upcoming Event"] ? (
+                  {artist.Upcoming_Event ? (
                     <span className="badge bg-success">Yes</span>
                   ) : (
                     <span className="badge bg-secondary">No</span>
                   )}
+                </td>
+              </tr>
+              
+              {/* ATTRIBUTE 6: Spotify ID (bonus) */}
+              <tr>
+                <th>Spotify ID</th>
+                <td>
+                  <code className="text-muted">{artist.spotify_id || "N/A"}</code>
                 </td>
               </tr>
             </tbody>
@@ -131,14 +139,14 @@ function ArtistPage() {
         </Col>
 
         {/* ========================================
-            MEDIA TYPE 1: Artist Image (RUBRIC REQUIREMENT)
-            Currently using placeholder - you'll replace with real Spotify images
+            MEDIA TYPE 1: Real Spotify Artist Image
+            FIXED: Now uses artist.image_url from database
             ======================================== */}
         <Col md={6}>
           <div className="mb-3">
             <h5>Artist Image</h5>
             <img 
-              src={`https://via.placeholder.com/400x400?text=${encodeURIComponent(artist.Name)}`}
+              src={artist.image_url || `https://via.placeholder.com/400x400?text=${encodeURIComponent(artist.Name)}`}
               alt={artist.Name}
               className="img-fluid rounded shadow"
             />
@@ -147,18 +155,19 @@ function ArtistPage() {
       </Row>
 
       {/* ========================================
-          MEDIA TYPE 2: External Link to Spotify (RUBRIC REQUIREMENT)
+          MEDIA TYPE 2: External Link to Spotify
+          FIXED: Now uses artist.spotify_url for direct link
           ======================================== */}
       <Row className="mb-4">
         <Col>
           <h5>Listen on Spotify</h5>
           <a 
-            href={`https://open.spotify.com/search/${encodeURIComponent(artist.Name)}`}
+            href={artist.spotify_url || `https://open.spotify.com/search/${encodeURIComponent(artist.Name)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-success"
           >
-            Search on Spotify
+            Open in Spotify
           </a>
         </Col>
       </Row>
