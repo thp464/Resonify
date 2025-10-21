@@ -94,6 +94,7 @@ function Concerts() {
     );
   }
 
+
   return (
     <div className="container mt-5 pt-5">
       <h1 className="text-center mb-4 mt-5">Concerts</h1>
@@ -107,6 +108,7 @@ function Concerts() {
         <small>Page {currentPage} of {totalPages}</small>
       </p>
 
+
       <SearchBar />
       <Filters onOpen={() => setShowFilter(true)} />
       <FilterOverlay show={showFilter} onClose={() => setShowFilter(false)} />
@@ -114,6 +116,8 @@ function Concerts() {
       {/* ========================================
           CONCERT GRID (at least 9 instances visible)
           ======================================== */}
+
+
       <div className="row g-4">
         {concerts.map(concert => (
           <div key={concert.event_id} className="col-md-4">
