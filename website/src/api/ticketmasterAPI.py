@@ -99,3 +99,60 @@ def get_venue_details(venue_id):
     result = get(url, params=params)
     json_result = json.loads(result.content)
     return json_result
+
+def search_attractions_by_name(artist_name):
+    url = f"{BASE_URL}/attractions.json"
+    
+    params = {
+        "apikey": TICKETMASTER_API_KEY,
+        "keyword": artist_name,
+        "size": 10
+    }
+    
+    result = get(url, params=params)
+    json_result = json.loads(result.content)
+    
+    if "_embedded" in json_result and "attractions" in json_result["_embedded"]:
+        return json_result["_embedded"]["attractions"]
+    return []
+
+
+def search_events_by_artist(artist_name, city=None, state_code=None, country_code="US", size=20, page=0):
+    """
+    Args:
+        artist_name: Name of the artist ("Adele")
+        city: Filter by city name
+        state_code: Filter by state code ("TX")
+        country_code: Filter by country code ("US")
+        size: Number of results per page
+        page: Page number
+    
+    """
+    attractions = search_attractions_by_name(artist_name)
+    
+    if not attractions:
+        return {"_embedded": {"events": []}, "page": {"totalElements": 0}}
+    
+    # Use the first match's ID
+    attraction_id = attractions[0]["id"]
+    
+    # Step 2: Search events with that attraction ID
+    url = f"{BASE_URL}/events.json"
+    
+    params = {
+        "apikey": TICKETMASTER_API_KEY,
+        "attractionId": attraction_id,
+        "size": size,
+        "page": page,
+        "sort": "date,asc",
+        "countryCode": country_code
+    }
+    
+    if city:
+        params["city"] = city
+    if state_code:
+        params["stateCode"] = state_code
+    
+    result = get(url, params=params)
+    json_result = json.loads(result.content)
+    return json_result
