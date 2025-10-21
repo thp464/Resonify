@@ -13,25 +13,33 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
 // ========================================
 
 /**
- * Fetch all artists from backend
+ * Fetch all artists from backend WITH PAGINATION
  * Used by: Artists.jsx (grid page)
- * Returns: Array of artist objects
+ * @param {number} page - Page number (default: 1)
+ * @param {number} perPage - Items per page (default: 9)
+ * @returns {Promise<Object>} Object with artists, total_pages, current_page, total_items
  */
-export async function fetchAllArtists() {
+export async function fetchAllArtists(page = 1, perPage = 9) {
   try {
-    const response = await fetch(`${API_BASE_URL}/artists`);
+    const response = await fetch(`${API_BASE_URL}/artists?page=${page}&per_page=${perPage}`);
     if (!response.ok) throw new Error('Failed to fetch artists');
     return await response.json();
   } catch (error) {
     console.error('Error fetching artists:', error);
-    return [];
+    return {
+      artists: [],
+      total_pages: 0,
+      current_page: 1,
+      total_items: 0
+    };
   }
 }
 
 /**
  * Fetch single artist by ID
  * Used by: ArtistPage.jsx (instance page)
- * Returns: Single artist object or null if not found
+ * @param {number} id - Artist ID
+ * @returns {Promise<Object|null>} Single artist object or null if not found
  */
 export async function fetchArtistById(id) {
   try {
@@ -45,30 +53,37 @@ export async function fetchArtistById(id) {
 }
 
 // ========================================
-// CONCERT API CALLS (Placeholders)
-// TODO: Implement after Ticketmaster integration
+// CONCERT API CALLS
 // ========================================
 
 /**
- * Fetch all concerts from backend
+ * Fetch all concerts from backend WITH PAGINATION
  * Used by: Concerts.jsx (grid page)
- * Returns: Array of concert objects
+ * @param {number} page - Page number (default: 1)
+ * @param {number} perPage - Items per page (default: 9)
+ * @returns {Promise<Object>} Object with concerts, total_pages, current_page, total_items
  */
-export async function fetchAllConcerts() {
+export async function fetchAllConcerts(page = 1, perPage = 9) {
   try {
-    const response = await fetch(`${API_BASE_URL}/concerts`);
+    const response = await fetch(`${API_BASE_URL}/concerts?page=${page}&per_page=${perPage}`);
     if (!response.ok) throw new Error('Failed to fetch concerts');
     return await response.json();
   } catch (error) {
     console.error('Error fetching concerts:', error);
-    return [];
+    return {
+      concerts: [],
+      total_pages: 0,
+      current_page: 1,
+      total_items: 0
+    };
   }
 }
 
 /**
  * Fetch single concert by ID
  * Used by: ConcertPage.jsx (instance page)
- * Returns: Single concert object or null if not found
+ * @param {string} id - Concert/Event ID (Ticketmaster uses strings)
+ * @returns {Promise<Object|null>} Single concert object or null if not found
  */
 export async function fetchConcertById(id) {
   try {
@@ -82,14 +97,13 @@ export async function fetchConcertById(id) {
 }
 
 // ========================================
-// GENRE API CALLS (Placeholders)
-// TODO: Implement after genre data structuring
+// GENRE API CALLS
 // ========================================
 
 /**
  * Fetch all genres from backend
  * Used by: Genres.jsx (grid page)
- * Returns: Array of genre objects
+ * @returns {Promise<Array>} Array of genre objects
  */
 export async function fetchAllGenres() {
   try {
@@ -103,17 +117,18 @@ export async function fetchAllGenres() {
 }
 
 /**
- * Fetch single genre by ID
+ * Fetch single genre by name
  * Used by: GenrePage.jsx (instance page)
- * Returns: Single genre object or null if not found
+ * @param {string} genreName - Genre name (e.g., "pop", "rock")
+ * @returns {Promise<Object|null>} Object with genre name and associated artists
  */
-export async function fetchGenreById(id) {
+export async function fetchGenreByName(genreName) {
   try {
-    const response = await fetch(`${API_BASE_URL}/genres/${id}`);
+    const response = await fetch(`${API_BASE_URL}/genres/${genreName}`);
     if (!response.ok) throw new Error('Genre not found');
     return await response.json();
   } catch (error) {
-    console.error(`Error fetching genre ${id}:`, error);
+    console.error(`Error fetching genre ${genreName}:`, error);
     return null;
   }
 }
