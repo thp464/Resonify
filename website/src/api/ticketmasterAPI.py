@@ -8,17 +8,24 @@ load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env"))
 TICKETMASTER_API_KEY = os.environ["TICKETMASTER_API_KEY"]
 BASE_URL = "https://app.ticketmaster.com/discovery/v2"
 
-def search_events(city=None, state_code=None, country_code="US", keyword=None, 
-                  classification_name=None, size=20, page=0, sort="date,asc"):
+def search_events(city=None, state_code=None, country_code="US", keyword=None,
+                  classification_name=None, attraction_id=None, 
+                  min_price=None, max_price=None,
+                  size=20, page=0, sort="date,asc"):
     """
+    Search for events with optional filters including price
+    
     Args:
         city: Filter by city name
         state_code: Filter by state code ("TX")
-        country_code: Filter by country code ()"US")
+        country_code: Filter by country code ("US")
         keyword: Search keyword
         classification_name: Filter by classification ("music" or "sports")
-        size: Number of results per page 
-        page: Page number 
+        attraction_id: Filter by specific artist/attraction ID
+        min_price: Minimum ticket price
+        max_price: Maximum ticket price
+        size: Number of results per page
+        page: Page number
         sort: Sort order
     """
     url = f"{BASE_URL}/events.json"
@@ -39,6 +46,12 @@ def search_events(city=None, state_code=None, country_code="US", keyword=None,
         params["keyword"] = keyword
     if classification_name:
         params["classificationName"] = classification_name
+    if attraction_id:
+        params["attractionId"] = attraction_id
+    if min_price:
+        params["priceMin"] = min_price
+    if max_price:
+        params["priceMax"] = max_price
     
     result = get(url, params=params)
     json_result = json.loads(result.content)
