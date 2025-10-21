@@ -4,7 +4,7 @@ install:
 
 # run website
 run:
-	cd website && npm run dev
+	cd website && npm run start
 
 clean:
 	rm -rf website/src/__pycache__

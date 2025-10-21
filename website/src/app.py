@@ -69,15 +69,7 @@ def get_all_artists():
             # SELECT ALL COLUMNS including new image_url, spotify_url, spotify_id
             query = text("""
                 SELECT 
-                    artist_id,
-                    spotify_id,
-                    Name,
-                    Popularity,
-                    Language,
-                    Genre,
-                    Upcoming_Event,
-                    image_url,
-                    spotify_url
+                    *
                 FROM artist 
                 ORDER BY Popularity DESC
                 LIMIT :limit OFFSET :offset

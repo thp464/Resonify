@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchAllArtists } from '../services/api';
+import Filters from '../components/filters.jsx';
+import FilterOverlay from '../components/filter_overlay.jsx'
+import SearchBar from "../components/search_bar.jsx";
 import '../styles/model.css';
 
 function Artists() {
@@ -15,6 +18,11 @@ function Artists() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalArtists, setTotalArtists] = useState(0);
   const ITEMS_PER_PAGE = 9; // At least 9 per rubric
+
+  // ========================================
+  // Filter
+  // ========================================
+  const [showFilter, setShowFilter] = useState(false);
 
   // ========================================
   // Fetch artists with pagination
@@ -98,6 +106,10 @@ function Artists() {
         <br />
         <small>Page {currentPage} of {totalPages}</small>
       </p>
+
+        <SearchBar />
+        <Filters onOpen={() => setShowFilter(true)}/>
+        <FilterOverlay show={showFilter} onClose={() => setShowFilter(false)} />
 
       {/* ========================================
           ARTIST GRID (at least 9 instances visible)
