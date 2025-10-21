@@ -3,43 +3,12 @@ import { Link } from 'react-router-dom';
 import '../styles/model.css';
 
 function Concerts() {
-  const concerts = [
-    {
-      id: 1,
-      name: 'Indigenous Voices Festival',
-      location: 'Toronto, ON',
-      date: 'November 15, 2025',
-      capacity: 500,
-      ticketAvailable: true,
-      startingPrice: 25
-    },
-    {
-      id: 2,
-      name: 'Latinx Music Festival',
-      location: 'Austin, TX',
-      date: 'December 10, 2025',
-      capacity: 2500,
-      ticketAvailable: true,
-      startingPrice: 75
-    },
-    {
-      id: 3,
-      name: 'Intimate Sessions',
-      location: 'Melbourne, Australia',
-      date: 'January 22, 2026',
-      capacity: 300,
-      ticketAvailable: true,
-      startingPrice: 45
-    }
-  ];
-
   return (
     <div className="container mt-5 pt-5">
       <h1 className="text-center mb-4 mt-5">Concerts</h1>
       <p className="text-center text-muted mb-5">
         Total: {concerts.length} upcoming events
       </p>
-
       <div className="row g-4">
         {concerts.map(concert => (
           <div key={concert.id} className="col-md-4">

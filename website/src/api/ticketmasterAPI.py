@@ -35,11 +35,12 @@ def search_events(city=None, state_code=None, country_code="US", keyword=None,
         "size": size,
         "page": page,
         "sort": sort,
-        "countryCode": country_code
     }
     
-    if city:
-        params["city"] = city
+    if city_code:
+        params["city"] = city_code
+    if country_code:
+        params["country"] = country_code
     if state_code:
         params["stateCode"] = state_code
     if keyword:
