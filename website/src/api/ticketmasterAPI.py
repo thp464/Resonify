@@ -8,7 +8,7 @@ load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env"))
 TICKETMASTER_API_KEY = os.environ["TICKETMASTER_API_KEY"]
 BASE_URL = "https://app.ticketmaster.com/discovery/v2"
 
-def search_events(city=None, state_code=None, country_code="US", keyword=None, 
+def search_events(city_code=None, state_code=None, country_code=None, keyword=None, 
                   classification_name=None, size=20, page=0, sort="date,asc"):
     """
     Args:
@@ -28,11 +28,12 @@ def search_events(city=None, state_code=None, country_code="US", keyword=None,
         "size": size,
         "page": page,
         "sort": sort,
-        "countryCode": country_code
     }
     
-    if city:
-        params["city"] = city
+    if city_code:
+        params["city"] = city_code
+    if country_code:
+        params["country"] = country_code
     if state_code:
         params["stateCode"] = state_code
     if keyword:

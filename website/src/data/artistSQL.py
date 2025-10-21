@@ -167,14 +167,7 @@ print(f" Total artists scraped: {len(filter_artists)}")
 # ========================================
 if filter_artists:
     print("\n Preparing to insert into database...")
-    
-    # Statistics
-    with_images = sum(1 for a in filter_artists if a['image_url'])
-    with_spotify_url = sum(1 for a in filter_artists if a['spotify_url'])
-    
     print(f"   • Total artists: {len(filter_artists)}")
-    print(f"   • With images: {with_images} ({with_images/len(filter_artists)*100:.1f}%)")
-    print(f"   • With Spotify URLs: {with_spotify_url} ({with_spotify_url/len(filter_artists)*100:.1f}%)")
     
     try:
         with engine.connect() as conn:
