@@ -72,7 +72,7 @@ metadata = MetaData()
 DATABASE_URL = f"mysql+pymysql://{db_user}:{db_pass}@{db_host}:{db_port}/{db_name}"
 engine = create_engine(DATABASE_URL, echo=False, future=True)
 
-print("🔑 Getting Spotify access token...")
+print("Getting Spotify access token...")
 try:
     artist_token = get_access_token()
     print(" Spotify token obtained!")
@@ -98,22 +98,11 @@ artist_table = Table(
     Column('spotify_url', String(500))
 )
 
-print("\n📊 Creating/verifying database table...")
-try:
-    metadata.create_all(engine)
-    print(" Table 'artist' is ready!")
-except Exception as e:
-    print(f" Database error: {e}")
-    sys.exit(1)
-
 # ========================================
 # SCRAPE ARTISTS FROM SPOTIFY
 # ========================================
 filter_artists = []
 seen_spotify_ids = set()
-
-print("\n🎵 Starting Spotify artist scraping...")
-print("=" * 70)
 
 for i in range(26):
     ascii_char = chr(97 + i) 
@@ -156,7 +145,7 @@ for i in range(26):
                 seen_spotify_ids.add(artist['id'])
                 
                 if len(filter_artists) >= 200:
-                    print(f"found {len(filter_artists) - count_before} ⚠️ LIMIT REACHED")
+                    print(f"found {len(filter_artists) - count_before} LIMIT REACHED")
                     break
         
         new_count = len(filter_artists) - count_before
@@ -171,13 +160,13 @@ for i in range(26):
         break
 
 print("=" * 70)
-print(f"✅ Total artists scraped: {len(filter_artists)}")
+print(f" Total artists scraped: {len(filter_artists)}")
 
 # ========================================
 # INSERT INTO DATABASE
 # ========================================
 if filter_artists:
-    print("\n📦 Preparing to insert into database...")
+    print("\n Preparing to insert into database...")
     
     # Statistics
     with_images = sum(1 for a in filter_artists if a['image_url'])
@@ -192,32 +181,6 @@ if filter_artists:
             # Insert data
             conn.execute(insert(artist_table), filter_artists)
             conn.commit()
-            
-            print(f"\n✅ Successfully inserted {len(filter_artists)} artists into database!")
-            
-            # Show sample of what was inserted
-            result = conn.execute(text("""
-                SELECT Name, Popularity, Genre, 
-                       CASE WHEN image_url IS NOT NULL THEN '✓' ELSE '✗' END as has_img,
-                       CASE WHEN spotify_url IS NOT NULL THEN '✓' ELSE '✗' END as has_url
-                FROM artist 
-                ORDER BY Popularity DESC
-                LIMIT 5
-            """))
-            
-            print("\nTop 5 most popular artists inserted:")
-            print("-" * 85)
-            print(f"{'Artist Name':<40} | Pop | {'Genre':<18} | Img | URL")
-            print("-" * 85)
-            for row in result:
-                print(f"{row[0]:<40} | {row[1]:>3} | {row[2] or 'N/A':<18} | {row[3]:>3} | {row[4]:>3}")
-            print("-" * 85)
-            
-            print("\n🎉 SUCCESS! Database is ready!")
-            print("\nNext steps:")
-            print("  1. Start backend:  python app.py")
-            print("  2. Start frontend: cd website && npm run dev")
-            print("  3. Visit: http://localhost:5173/artists")
             
     except Exception as e:
         print(f"\nError inserting data into database: {str(e)}")

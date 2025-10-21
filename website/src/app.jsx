@@ -34,19 +34,6 @@ function App() {
         <Route path="/genres" element={<Genres />} />
         
         {/* ========================================
-            DELETED OLD CODE: (Remove these lines)
-            <Route path="/artist/1" element={<ArtistInstance1 />} />
-            <Route path="/artist/2" element={<ArtistInstance2 />} />
-            <Route path="/artist/3" element={<ArtistInstance3 />} />
-            <Route path="/concert/1" element={<ConcertInstance1 />} />
-            <Route path="/concert/2" element={<ConcertInstance2 />} />
-            <Route path="/concert/3" element={<ConcertInstance3 />} />
-            <Route path="/genre/1" element={<GenreInstance1 />} />
-            <Route path="/genre/2" element={<GenreInstance2 />} />
-            <Route path="/genre/3" element={<GenreInstance3 />} />
-            ======================================== */}
-        
-        {/* ========================================
             NEW CODE: Dynamic instance page routes
             :id is a parameter that captures any number
             /artists/1 → id=1
