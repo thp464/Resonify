@@ -13,41 +13,11 @@ def get_auth_header():
     return {"Authorization": f"Bearer {EVENTBRITE_TOKEN}"}
 
 
-def search_events(location_address=None, location_within=None,
-                  categories=None, q=None, sort_by="date", page=1,
-                  price_filter=None, expand=None):
-    """
-    Args:
-        location_address: Location to search ("Austin, TX")
-        location_within: Radius to search ("10km" or "5mi")
-        categories: Category ID (103 = Music)
-        q: Search query/keyword
-        sort_by: Sort order ("date", "distance", "best")
-        page: Page number
-        price_filter: Filter by price ("free" or "paid")
-        expand: Additional data to include ("venue,ticket_availability")
-    """
-    url = f"{BASE_URL}/events/search/"
-    
+def search_events_by_organization(organization_id, **kwargs):
+    url = f"{BASE_URL}/organizations/{organization_id}/events/"
     headers = get_auth_header()
     
-    params = {
-        "sort_by": sort_by,
-        "page": page
-    }
-    
-    if location_address:
-        params["location.address"] = location_address
-    if location_within:
-        params["location.within"] = location_within
-    if categories:
-        params["categories"] = categories
-    if q:
-        params["q"] = q
-    if price_filter:
-        params["price"] = price_filter
-    if expand:
-        params["expand"] = expand
+    params = kwargs
     
     result = get(url, headers=headers, params=params)
     json_result = json.loads(result.content)
@@ -71,14 +41,15 @@ def get_event_ticket_classes(event_id):
     url = f"{BASE_URL}/events/{event_id}/ticket_classes/"
     headers = get_auth_header()
     
-    result = get(url, headers=headers)
-    json_result = json.loads(result.content)
-    return json_result
+    try:
+        result = get(url, headers=headers)
+        result.raise_for_status()  # Raise exception for 4xx/5xx status codes
+        json_result = json.loads(result.content)
+        return json_result
+    except Exception as e:
+        print(f"Error fetching ticket classes for event {event_id}: {e}")
+        return {"ticket_classes": []}
 
-"""
-Returns:
-Dict with min_price, max_price, currency, is_free, ticket_types
-"""
 def get_event_price_info(event_id):
     tickets = get_event_ticket_classes(event_id)
     
@@ -94,6 +65,7 @@ def get_event_price_info(event_id):
     prices = []
     ticket_types = []
     has_free = False
+    currency = "USD"  
     
     for ticket in tickets["ticket_classes"]:
         ticket_info = {
@@ -109,16 +81,16 @@ def get_event_price_info(event_id):
             has_free = True
             ticket_info["price"] = 0.0
         elif "cost" in ticket and ticket["cost"]:
+            # Extract currency from first paid ticket
+            if currency == "USD" and "currency" in ticket["cost"]:
+                currency = ticket["cost"]["currency"]
+            
             # Convert cents to dollars
             price = ticket["cost"]["value"] / 100
             prices.append(price)
             ticket_info["price"] = price
         
         ticket_types.append(ticket_info)
-    
-    currency = "USD"
-    if tickets["ticket_classes"] and "cost" in tickets["ticket_classes"][0]:
-        currency = tickets["ticket_classes"][0]["cost"].get("currency", "USD")
     
     return {
         "min_price": min(prices) if prices else (0.0 if has_free else None),
