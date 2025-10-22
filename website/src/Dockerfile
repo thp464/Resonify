@@ -14,6 +14,3 @@ COPY . .
 
 # Expose port 8080 (matching the tutorial)
 EXPOSE 8080
-
-# Run with gunicorn for production
-CMD ["gunicorn", "-w", "2", "-b", "0.0.0.0:8080", "endpoints:app"]
