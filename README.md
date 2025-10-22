@@ -19,7 +19,7 @@
 
 **GitLab Pipeline:** 
 
-**Phase Leader:** Andy Nguyen 
+**Phase Leader:** Andy Nguyen  
 *Responsibilities:*
 -
 -
