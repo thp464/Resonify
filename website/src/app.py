@@ -28,17 +28,6 @@ engine = create_engine(DATABASE_URL)
 def home():
     return jsonify({"message": "Flask + MySQL API is running!"})
 
-@app.route("/model")
-def test_connection():
-    """Test endpoint to verify database connection"""
-    try:
-        with engine.connect() as conn:
-            result = conn.execute(text("SELECT * FROM artist LIMIT 5"))
-            data = [dict(row._mapping) for row in result]
-            return jsonify(data)
-    except Exception as e:
-        return jsonify({"status": "error", "message": str(e)}), 500
-
 
 # ========================================
 # ARTIST ENDPOINTS
@@ -99,15 +88,7 @@ def get_artist(artist_id):
             # Query for specific artist with ALL columns
             query = text("""
                 SELECT 
-                    artist_id,
-                    spotify_id,
-                    Name,
-                    Popularity,
-                    Language,
-                    Genre,
-                    Upcoming_Event,
-                    image_url,
-                    spotify_url
+                    *
                 FROM artist 
                 WHERE artist_id = :id
             """)
@@ -140,7 +121,7 @@ def get_all_concerts():
         
         with engine.connect() as conn:
             # Get total count
-            count_result = conn.execute(text("SELECT COUNT(*) as count FROM events"))
+            count_result = conn.execute(text("SELECT COUNT(*) as count FROM event"))
             total_items = count_result.scalar()
             
             # Calculate pagination
@@ -150,19 +131,8 @@ def get_all_concerts():
             # Get paginated concerts
             query = text("""
                 SELECT 
-                    event_id,
-                    name,
-                    date,
-                    venue_name,
-                    city,
-                    state,
-                    country,
-                    genre,
-                    url,
-                    min_price,
-                    max_price,
-                    image_url
-                FROM events 
+                *
+                FROM event
                 ORDER BY date ASC
                 LIMIT :limit OFFSET :offset
             """)
@@ -196,18 +166,7 @@ def get_concert(event_id):
         with engine.connect() as conn:
             query = text("""
                 SELECT 
-                    event_id,
-                    name,
-                    date,
-                    venue_name,
-                    city,
-                    state,
-                    country,
-                    genre,
-                    url,
-                    min_price,
-                    max_price,
-                    image_url
+                    *
                 FROM events 
                 WHERE event_id = :id
             """)

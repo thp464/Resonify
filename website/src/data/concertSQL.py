@@ -10,6 +10,7 @@ parent_dir = os.path.abspath(os.path.join(current_dir, ".."))   # website/src/
 sys.path.insert(0, parent_dir)
 
 from api.ticketmasterAPI import search_events, get_event_details
+from api.eventbriteAPI import search_events as eb_search_events, get_event_details as eb_get_event_details
 from sqlalchemy import create_engine, text, Table, Column, Integer, String, Boolean, MetaData, insert, DateTime, Float
 from artistName import artist_names
 
@@ -63,6 +64,8 @@ filter_events = []
 for artist in artist_names:
     event = search_events(keyword=artist, classification_name="music", size=1)
     if "_embedded" in event and not event['_embedded']['events'][0]['id'] in artist_with_events:
+        price = eb_search_events(q=artist)
+        print(price)
         print(f"Found events for artist: {artist}")
         dict_event = {
             'event_id': event['_embedded']['events'][0]['id'],
@@ -81,21 +84,22 @@ for artist in artist_names:
         filter_events.append(dict_event)
         artist_with_events.add(event['_embedded']['events'][0]['id'])
 
-    
-if filter_events:
-    print("\n Preparing to insert into database...")
-    print(f"   • Total artists: {len(filter_events)}")
 
-    try:
-        with engine.connect() as conn:
-            # Insert data
-            conn.execute(insert(event_table), filter_events)
-            conn.commit()
+    
+# if filter_events:
+#     print("\n Preparing to insert into database...")
+#     print(f"   • Total artists: {len(filter_events)}")
+
+#     try:
+#         with engine.connect() as conn:
+#             # Insert data
+#             conn.execute(insert(event_table), filter_events)
+#             conn.commit()
             
-    except Exception as e:
-        print(f"\nError inserting data into database: {str(e)}")
-        import traceback
-        traceback.print_exc()
-else:
-    print("\n No artists found to insert.")
-    print("Check your Spotify API credentials in .env")
+#     except Exception as e:
+#         print(f"\nError inserting data into database: {str(e)}")
+#         import traceback
+#         traceback.print_exc()
+# else:
+#     print("\n No artists found to insert.")
+#     print("Check your Spotify API credentials in .env")
