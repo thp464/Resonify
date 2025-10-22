@@ -57,15 +57,7 @@ def get_all_artists():
             # Get paginated artists
             query = text("""
                 SELECT 
-                    artist_id,
-                    spotify_id,
-                    Name,
-                    Popularity,
-                    Language,
-                    Genre,
-                    Upcoming_Event,
-                    image_url,
-                    spotify_url
+                    *
                 FROM artist 
                 ORDER BY Popularity DESC
                 LIMIT :limit OFFSET :offset

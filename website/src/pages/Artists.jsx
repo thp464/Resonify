@@ -135,9 +135,8 @@ function Artists() {
                   <strong>Popularity:</strong> {artist.Popularity}
                 </p>
                 <p className="mb-2">
-                  <strong>Language:</strong> {artist.Language}
+                  <strong>Followers:</strong> {artist.Followers}
                 </p>
-                {/* FIXED: Changed from artist['Upcoming Event'] to artist.Upcoming_Event */}
                 <p className="mb-3">
                   <strong>Upcoming Events:</strong>{' '}
                   <span className={artist.Upcoming_Event ? 'text-success' : 'text-muted'}>

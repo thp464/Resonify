@@ -56,3 +56,32 @@ def get_random_artists(token, sample_size=50, q="a"):
     result = get(url, headers=headers, params=params)
     json_result = json.loads(result.content)
     return json_result
+
+def get_artists_followers(token, artist_name):
+    url = f"https://api.spotify.com/v1/search?q={artist_name}"
+
+    headers = get_auth_header(token)
+    params = {
+        "q": artist_name,
+        "type": "artist",
+        "limit": 1
+    }
+
+    result = get(url, headers=headers, params=params)
+    json_result = json.loads(result.content)
+    followers = json_result.get('artists', {}).get('items', [])[0].get('followers', {}).get('total', 0)
+    return followers
+
+def get_artist_details(token, artist_name):
+    url = f"https://api.spotify.com/v1/search?q={artist_name}"
+
+    headers = get_auth_header(token)
+    params = {
+        "q": artist_name,
+        "type": "artist",
+        "limit": 1
+    }
+
+    result = get(url, headers=headers, params=params)
+    json_result = json.loads(result.content)
+    return json_result

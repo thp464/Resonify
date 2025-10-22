@@ -45,7 +45,9 @@ if not env_loaded:
 parent_dir = os.path.abspath(os.path.join(current_dir, ".."))  # website/src/
 sys.path.insert(0, parent_dir)
 
-from api.spotifyAPI import get_random_artists, get_access_token
+from artistName import artist_names
+from api.spotifyAPI import get_random_artists, get_access_token, get_artists_followers, get_artist_details
+from api.ticketmasterAPI import search_events
 from sqlalchemy import create_engine, Table, Column, Integer, String, Boolean, MetaData, insert, text
 
 # .env already loaded above, now just get the variables
@@ -95,61 +97,56 @@ artist_table = Table(
     Column('Genre', String(100)),
     Column('Upcoming_Event', Boolean),
     Column('image_url', String(500)),
-    Column('spotify_url', String(500))
+    Column('spotify_url', String(500)),
+    Column('Followers', Integer)
 )
 
 # ========================================
 # SCRAPE ARTISTS FROM SPOTIFY
 # ========================================
 filter_artists = []
-seen_spotify_ids = set()
 
-for i in range(26):
-    ascii_char = chr(97 + i) 
-    print(f"[{i+1:>2}/26] Searching '{ascii_char}'... ", end='', flush=True)
-    
+for artist in artist_names:
     try:
-        random_artists = get_random_artists(artist_token, 50, ascii_char)
-        items = random_artists.get('artists', {}).get('items', [])
-        
+        artist_details = get_artist_details(artist_token, artist)
+        item = artist_details['artists']['items'][0]
+
+        if item['popularity'] > MAX_POPULARITY:
+            continue
+
         count_before = len(filter_artists)
         
-        for artist in items:
-            if artist['id'] in seen_spotify_ids:
-                continue
-                
-            if artist['popularity'] > 0 and artist['popularity'] <= MAX_POPULARITY and artist['name']:
-                
-                # Get image URL
-                image_url = None
-                if artist.get('images') and len(artist['images']) > 0:
-                    image_url = artist['images'][0]['url']
-                
-                # Get Spotify URL
-                spotify_url = None
-                if artist.get('external_urls') and 'spotify' in artist['external_urls']:
-                    spotify_url = artist['external_urls']['spotify']
-                
-                dict_artist = {
-                    'spotify_id': artist['id'],
-                    'Name': artist['name'],
-                    'Popularity': artist['popularity'],
-                    'Language': 'English' if any('english' in genre.lower() for genre in artist.get('genres', [])) else 'Non-English',
-                    'Genre': artist['genres'][0] if artist.get('genres') else None,
-                    'Upcoming_Event': False,
-                    'image_url': image_url,
-                    'spotify_url': spotify_url
-                }
-                
-                filter_artists.append(dict_artist)
-                seen_spotify_ids.add(artist['id'])
-                
-                if len(filter_artists) >= 200:
-                    print(f"found {len(filter_artists) - count_before} LIMIT REACHED")
-                    break
+        # Get image URL
+        image_url = None
+        if item.get('images') and len(item['images']) > 0:
+            image_url = item['images'][0]['url']
         
-        new_count = len(filter_artists) - count_before
-        print(f"found {new_count}")
+        # Get Spotify URL
+        spotify_url = None
+        if item.get('external_urls') and 'spotify' in item['external_urls']:
+            spotify_url = item['external_urls']['spotify']
+
+        is_upcoming_events = False
+        event_id = None
+        event = search_events(keyword=item['name'], classification_name="music", size=1)
+        if "_embedded" in event:
+            is_upcoming_events = True
+            event_id = event['_embedded']['events'][0]['id']
+        dict_artist = {
+            'spotify_id': item['id'],
+            'Name': item['name'],
+            'Popularity': item['popularity'],
+            'Language': 'English' if any('english' in genre.lower() for genre in item.get('genres', [])) else 'Non-English',
+            'Genre': item['genres'][0] if item.get('genres') else None,
+            'Upcoming_Event': is_upcoming_events,
+            'image_url': image_url,
+            'spotify_url': spotify_url,
+            'event_id': event_id,
+            'Followers': item['followers']['total']
+        }
+        filter_artists.append(dict_artist)
+        print(f"Added artist: {item['name']}")
+
         
     except Exception as e:
         print(f"ERROR: {str(e)}")
