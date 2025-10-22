@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchAllConcerts } from '../services/api';
 import Filters from '../components/filters.jsx';
@@ -120,8 +119,7 @@ function Concerts() {
           ARTIST GRID (at least 9 instances visible)
           ======================================== */}
       <div className="row g-4">
-        {concerts.map(concert => (
-          <div key={concert.event_id} className="col-md-4">
+        {concerts.map(concert => ( 
           <div key={concert.event_id} className="col-md-4">
             <div className="card h-100 shadow-sm">
               <div className="card-body">
@@ -132,9 +130,6 @@ function Concerts() {
                     5+ ATTRIBUTES (Phase II requirement)
                     ======================================== */}
                 
-                {/* ========================================
-                    5+ ATTRIBUTES (Phase II requirement)
-                    ======================================== */}
                 <p className="mb-2">
                   <strong>Genre:</strong>{' '}
                   <Link to={`/genres/${concert.Genre}`} className="text-decoration-none">
