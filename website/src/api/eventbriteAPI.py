@@ -23,6 +23,26 @@ def search_events_by_organization(organization_id, **kwargs):
     json_result = json.loads(result.content)
     return json_result
 
+def search_events_by_artist(artist_name, location=None, radius=None, page=1):
+    url = f"{BASE_URL}/events/search/"
+    headers = get_auth_header()
+    
+    params = {
+        "q": artist_name,
+        "expand": "venue,ticket_availability",
+        "sort_by": "date",
+        "page": page
+    }
+    
+    if location:
+        params["location.address"] = location
+    if radius:
+        params["location.within"] = radius
+    
+    response = get(url, headers=headers, params=params)
+    response.raise_for_status()
+    return response.json()
+
 
 def get_event_details(event_id, expand=None):
     url = f"{BASE_URL}/events/{event_id}/"
