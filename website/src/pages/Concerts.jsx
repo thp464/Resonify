@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchAllConcerts } from '../services/api';
 import Filters from '../components/filters.jsx';
@@ -101,6 +102,10 @@ function Concerts() {
       {/* ========================================
           PHASE II REQUIREMENT: Show total instances and pages
           ======================================== */}
+      
+      {/* ========================================
+          PHASE II REQUIREMENT: Show total instances and pages
+          ======================================== */}
       <p className="text-center text-muted mb-5">
         Showing {concerts.length} of {totalConcerts} underserved concerts
         <br />
@@ -117,10 +122,15 @@ function Concerts() {
       <div className="row g-4">
         {concerts.map(concert => (
           <div key={concert.event_id} className="col-md-4">
+          <div key={concert.event_id} className="col-md-4">
             <div className="card h-100 shadow-sm">
               <div className="card-body">
                 <h5 className="card-title text-primary">{concert.Name}</h5>
                 <hr />
+                
+                {/* ========================================
+                    5+ ATTRIBUTES (Phase II requirement)
+                    ======================================== */}
                 
                 {/* ========================================
                     5+ ATTRIBUTES (Phase II requirement)

@@ -2,7 +2,7 @@ import os
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 from dotenv import load_dotenv
-from sqlalchemy import create_engine, text, func
+from sqlalchemy import create_engine, text
 
 # Load environment variables from .env file
 load_dotenv()
@@ -26,7 +26,7 @@ engine = create_engine(DATABASE_URL)
 
 @app.route("/")
 def home():
-    return jsonify({"message": "Flask + MySQL API is running!"})
+    return jsonify({"message": "Resonify API is running!"})
 
 
 # ========================================
@@ -55,10 +55,17 @@ def get_all_artists():
             total_pages = (total_items + per_page - 1) // per_page
             
             # Get paginated artists
-            # SELECT ALL COLUMNS including new image_url, spotify_url, spotify_id
             query = text("""
                 SELECT 
-                    *
+                    artist_id,
+                    spotify_id,
+                    Name,
+                    Popularity,
+                    Language,
+                    Genre,
+                    Upcoming_Event,
+                    image_url,
+                    spotify_url
                 FROM artist 
                 ORDER BY Popularity DESC
                 LIMIT :limit OFFSET :offset
@@ -85,7 +92,6 @@ def get_artist(artist_id):
     """
     try:
         with engine.connect() as conn:
-            # Query for specific artist with ALL columns
             query = text("""
                 SELECT 
                     *
@@ -113,7 +119,7 @@ def get_all_concerts():
     """
     Returns all concerts with PAGINATION
     Query params: ?page=1&per_page=9
-    TODO: Implement after Ticketmaster scraping
+    Used by: Concerts.jsx grid page
     """
     try:
         page = request.args.get('page', 1, type=int)
@@ -175,40 +181,7 @@ def get_concert(event_id):
             concert = result.mappings().first()
             
             if concert:
-                # Format response to match Ticketmaster structure
-                concert_dict = dict(concert)
-                
-                # Convert to Ticketmaster-like format for frontend
-                formatted = {
-                    'id': concert_dict['event_id'],
-                    'name': concert_dict['name'],
-                    'dates': {
-                        'start': {
-                            'localDate': concert_dict['date'].date().isoformat() if concert_dict['date'] else None,
-                            'localTime': concert_dict['date'].time().isoformat() if concert_dict['date'] else None
-                        }
-                    },
-                    '_embedded': {
-                        'venues': [{
-                            'name': concert_dict['venue_name'],
-                            'city': {'name': concert_dict['city']},
-                            'state': {'stateCode': concert_dict['state']},
-                            'country': {'countryCode': concert_dict['country']}
-                        }]
-                    },
-                    'priceRanges': [{
-                        'min': concert_dict['min_price'],
-                        'max': concert_dict['max_price'],
-                        'currency': 'USD'
-                    }] if concert_dict['min_price'] else None,
-                    'images': [{'url': concert_dict['image_url']}] if concert_dict['image_url'] else [],
-                    'classifications': [{
-                        'genre': {'name': concert_dict['genre']}
-                    }] if concert_dict['genre'] else [],
-                    'url': concert_dict['url']
-                }
-                
-                return jsonify(formatted)
+                return jsonify(dict(concert))
             else:
                 return jsonify({"error": "Concert not found"}), 404
     except Exception as e:
@@ -216,38 +189,94 @@ def get_concert(event_id):
 
 
 # ========================================
-# GENRE ENDPOINTS (Placeholder)
+# GENRE ENDPOINTS (UPDATED FOR PHASE 2)
 # ========================================
 
 @app.route("/api/genres")
 def get_all_genres():
     """
-    TODO: Implement after structuring genre data
-    For now, returns unique genres from artists
+    Returns all genres with PAGINATION from Last.fm genres table
+    Query params: ?page=1&per_page=9
+    Used by: Genres.jsx grid page
     """
     try:
+        page = request.args.get('page', 1, type=int)
+        per_page = request.args.get('per_page', 9, type=int)
+        
         with engine.connect() as conn:
-            result = conn.execute(text("""
-                SELECT DISTINCT Genre 
-                FROM artist 
-                WHERE Genre IS NOT NULL
-                ORDER BY Genre
-            """))
-            genres = [{"name": row[0]} for row in result]
-            return jsonify(genres)
-    except Exception as e:
-        return jsonify([])
-
-
-@app.route("/api/genres/<genre_name>")
-def get_genre(genre_name):
-    """
-    Returns artists in a specific genre
-    Used by: GenrePage.jsx
-    """
-    try:
-        with engine.connect() as conn:
+            # Get total count of genres
+            count_result = conn.execute(text("SELECT COUNT(*) as count FROM genres"))
+            total_items = count_result.scalar()
+            
+            # Calculate pagination
+            offset = (page - 1) * per_page
+            total_pages = (total_items + per_page - 1) // per_page
+            
+            # Get paginated genres
             query = text("""
+                SELECT 
+                    genre_id,
+                    name,
+                    reach,
+                    total,
+                    wiki_summary,
+                    wiki_content
+                FROM genres 
+                ORDER BY reach DESC
+                LIMIT :limit OFFSET :offset
+            """)
+            
+            result = conn.execute(query, {"limit": per_page, "offset": offset})
+            genres = [dict(row._mapping) for row in result]
+            
+            return jsonify({
+                'genres': genres,
+                'total_pages': total_pages,
+                'current_page': page,
+                'total_items': total_items
+            })
+    except Exception as e:
+        # If genres table doesn't exist yet, return empty
+        print(f"Error fetching genres: {e}")
+        return jsonify({
+            'genres': [],
+            'total_pages': 0,
+            'current_page': 1,
+            'total_items': 0
+        })
+
+
+@app.route("/api/genres/<int:genre_id>")
+def get_genre_by_id(genre_id):
+    """
+    Returns single genre by ID from Last.fm genres table
+    Used by: GenrePage.jsx when viewing /genres/5
+    """
+    try:
+        with engine.connect() as conn:
+            # Get genre details
+            genre_query = text("""
+                SELECT 
+                    genre_id,
+                    name,
+                    reach,
+                    total,
+                    wiki_summary,
+                    wiki_content
+                FROM genres 
+                WHERE genre_id = :id
+            """)
+            
+            result = conn.execute(genre_query, {"id": genre_id})
+            genre = result.mappings().first()
+            
+            if not genre:
+                return jsonify({"error": "Genre not found"}), 404
+            
+            genre_dict = dict(genre)
+            
+            # Get artists in this genre (matching by name)
+            artists_query = text("""
                 SELECT 
                     artist_id,
                     spotify_id,
@@ -255,21 +284,97 @@ def get_genre(genre_name):
                     Popularity,
                     Language,
                     Genre,
-                    Upcoming_Event,
+                    image_url,
+                    spotify_url
+                FROM artist 
+                WHERE Genre LIKE :genre_name
+                ORDER BY Popularity DESC
+                LIMIT 20
+            """)
+            
+            artist_result = conn.execute(artists_query, {"genre_name": f"%{genre_dict['name']}%"})
+            artists = [dict(row._mapping) for row in artist_result]
+            
+            # Combine genre info with related artists
+            response = {
+                **genre_dict,
+                'related_artists': artists,
+                'artist_count': len(artists)
+            }
+            
+            return jsonify(response)
+            
+    except Exception as e:
+        return jsonify({"error": str(e)}), 404
+
+
+@app.route("/api/genres/name/<genre_name>")
+def get_genre_by_name(genre_name):
+    """
+    Returns genre by name with related artists
+    Alternative endpoint for accessing genres by name
+    Used by: Links from artist pages that use genre names
+    """
+    try:
+        with engine.connect() as conn:
+            # Get genre details by name
+            genre_query = text("""
+                SELECT 
+                    genre_id,
+                    name,
+                    reach,
+                    total,
+                    wiki_summary,
+                    wiki_content
+                FROM genres 
+                WHERE name = :genre_name
+            """)
+            
+            result = conn.execute(genre_query, {"genre_name": genre_name})
+            genre = result.mappings().first()
+            
+            if not genre:
+                # If genre not in Last.fm table, return basic info
+                return jsonify({
+                    "name": genre_name,
+                    "reach": 0,
+                    "total": 0,
+                    "wiki_summary": None,
+                    "wiki_content": None,
+                    "related_artists": [],
+                    "artist_count": 0
+                })
+            
+            genre_dict = dict(genre)
+            
+            # Get artists in this genre
+            artists_query = text("""
+                SELECT 
+                    artist_id,
+                    spotify_id,
+                    Name,
+                    Popularity,
+                    Language,
+                    Genre,
                     image_url,
                     spotify_url
                 FROM artist 
                 WHERE Genre = :genre_name
                 ORDER BY Popularity DESC
+                LIMIT 20
             """)
             
-            result = conn.execute(query, {"genre_name": genre_name})
-            artists = [dict(row._mapping) for row in result]
+            artist_result = conn.execute(artists_query, {"genre_name": genre_name})
+            artists = [dict(row._mapping) for row in artist_result]
             
-            return jsonify({
-                "genre": genre_name,
-                "artists": artists
-            })
+            response = {
+                **genre_dict,
+                'related_artists': artists,
+                'artist_count': len(artists)
+            }
+            
+            return jsonify(response)
+            
     except Exception as e:
         return jsonify({"error": str(e)}), 404
 
