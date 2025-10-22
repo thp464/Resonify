@@ -13,6 +13,36 @@
 **Website Link:**
  www.resonify.me
 
+# Phase 2
+
+**Git SHA:** 
+
+**GitLab Pipeline:** 
+
+**Phase Leader:** Andy Nguyen 
+*Responsibilities:*
+-
+-
+-
+-
+
+
+# Completion Time
+| Member | Estimated (hours) | Actual (hours) |
+| ------ | ------ | ------ |
+| **Nathan Tran** | 10 |  |
+| **Andy Nguyen** | 10 |  |
+| **Thai Pham** | 9 |  |
+| **Aaron Zhao** | 8 |  |
+| **Arnav Bhasin** | 7 |  |  
+
+**User Stories**  
+- Expected time: 4 hours
+- Actual time:  hours
+
+# Comments
+Learning React and Bootstrap on the go was signifcant a time consumer. The most sigificnat time consumer was definetly styling pages and debugging.
+
 # Phase 1
 
 **Git SHA:** 0b611e596d7701abdc9724876b8b5d4abb8ad0ff
