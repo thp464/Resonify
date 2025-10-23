@@ -21,10 +21,10 @@
 
 **Phase Leader:** Andy Nguyen  
 *Responsibilities:*
--
--
--
--
+- Organizing meetings and managing team tasks
+- Creating issues and tracking project features
+- Facilitating communication within the group
+- Specifically responsible for integrating the database, designing and managing instance pages, and ensuring smooth data flow between backend and frontend systems
 
 
 # Completion Time
@@ -87,7 +87,7 @@ Resonify (resonate and amplify) is a project that enables users to discover musi
 - Spotify API (Artists, songs, albums): https://developer.spotify.com/documentation/web-api
 - SoundCloud API (Artists, songs): https://developers.soundcloud.com/docs/api/guide
 - Ticketmaster API (Local events): https://developer.ticketmaster.com/products-and-docs/apis/discovery-api/v2/
-- Eventbrite API (Local events): https://www.eventbrite.com/platform/api
+- Last.fm API (Genres and Tags): https://www.last.fm/api
 
 
 ## At least three models
@@ -115,7 +115,7 @@ Resonify (resonate and amplify) is a project that enables users to discover musi
 - Name
 - Genre
 - Upcoming Events (existence of upcoming events)
-- Language
+- Followers
 - Popularity
 
 ### Concerts/Event
