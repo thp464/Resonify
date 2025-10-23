@@ -8,7 +8,7 @@ variables:
 
 build:
   stage: build
-  image: node:18-alpine
+  image: node:20-alpine
   before_script:
     - cd website
     - npm ci
@@ -30,7 +30,7 @@ postman_tests:
 
 selenium_tests:
   stage: test
-  image: node:18
+  image: node:20
   services:
     - name: selenium/standalone-chrome:latest
       alias: selenium
@@ -42,7 +42,7 @@ selenium_tests:
     - cd website
     - npm ci
   script:
-    - npm test -- --testPathPattern=acceptance_tests/selenium
+    - npm test -- --testPathPatterns=acceptance_tests/selenium
   artifacts:
     when: always
     reports:
