@@ -14,19 +14,6 @@ DB_HOST = os.getenv("DB_HOST", "127.0.0.1")
 DB_PORT = os.getenv("DB_PORT", "3306")
 DB_NAME = os.getenv("DB_NAME")
 
-env_vars = {
-    "DB_USER": DB_USER,
-    "DB_PASS": DB_PASS,
-    "DB_HOST": DB_HOST,
-    "DB_PORT": DB_PORT,
-    "DB_NAME": DB_NAME,
-}
-
-print("Environment variables loaded from .env:")
-for key, value in env_vars.items():
-    status = "✓" if value else "✗ (missing)"
-    print(f"{status} {key}: {value}")
-
 # Create SQLAlchemy connection URL
 DATABASE_URL = f"mysql+pymysql://{DB_USER}:{DB_PASS}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
 
