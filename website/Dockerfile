@@ -1,20 +1,12 @@
-# Use Node.js 18 LTS as base image
-FROM node:18-alpine
+FROM node:20-alpine
 
-# Set working directory
 WORKDIR /app
 
-# Copy package files
 COPY package*.json ./
-
-# Install dependencies
 RUN npm install
 
-# Copy source code
-COPY . .
+COPY . ./
 
-# Expose port 3000 (default React dev server port)
-EXPOSE 3000
+EXPOSE 5173
 
-# Start development server
-CMD ["npm", "start"]
+CMD ["npm", "run", "dev"]

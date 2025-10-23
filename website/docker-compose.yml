@@ -1,19 +1,37 @@
-version: '3.8'
+version: '3.9'
 
 services:
+  backend:
+    build:
+      context: ./src       # src is inside website
+      dockerfile: Dockerfile
+    container_name: src-backend
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    networks:
+      - resonify-network
+
   frontend:
     build:
-      context: .
+      context: .           # current folder (website/)
       dockerfile: Dockerfile
-    container_name: resonify_frontend
+    container_name: website-frontend
     ports:
-      - "3000:3000"
-    volumes:
-      - .:/app
-      - /app/node_modules
+      - "5173:5173"
     environment:
       - NODE_ENV=development
-      - CHOKIDAR_USEPOLLING=true
       - REACT_APP_API_URL=http://localhost:8080
+      - HOST=0.0.0.0
+    volumes:
+      - .:/app             # map current folder to /app
+      - /app/node_modules
     stdin_open: true
     tty: true
+    networks:
+      - resonify-network
+
+networks:
+  resonify-network:
+    driver: bridge

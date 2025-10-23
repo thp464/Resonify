@@ -1,4 +1,4 @@
-FROM public.ecr.aws/docker/library/python:3.12-slim
+FROM python:3.12-slim
 
 # Set working directory
 WORKDIR /app
@@ -14,3 +14,5 @@ COPY . .
 
 # Expose port 8080 (matching the tutorial)
 EXPOSE 8080
+
+CMD ["gunicorn", "-w", "2", "-b", "0.0.0.0:8080", "app:app"]
