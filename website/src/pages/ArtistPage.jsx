@@ -95,7 +95,7 @@ function ArtistPage() {
                 <th>Genre</th>
                 <td>
                   {artist.Genre ? (
-                    <Link to={`/genres/${artist.Genre}`} className="text-decoration-none">
+                    <Link to={`/genres/${artist.genre_id}`} className="text-decoration-none">
                       {artist.Genre}
                     </Link>
                   ) : "N/A"}
@@ -198,7 +198,7 @@ function ArtistPage() {
         <Col>
           <h3>Related Genres</h3>
           {artist.Genre ? (
-            <Link to={`/genres/${artist.Genre}`} className="btn btn-outline-primary">
+            <Link to={`/genres/${artist.genre_id}`} className="btn btn-outline-primary">
               View {artist.Genre} Genre
             </Link>
           ) : (
