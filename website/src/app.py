@@ -30,6 +30,10 @@ engine = create_engine(DATABASE_URL)
 def home():
     return jsonify({"message": "Resonify API is running!"})
 
+@app.route("/api")
+def homeAPI():
+    return jsonify({"message": "Resonify API is running!"})
+
 
 # ========================================
 # ARTIST ENDPOINTS
