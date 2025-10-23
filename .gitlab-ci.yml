@@ -1,5 +1,6 @@
 stages:
   - build
+  - test
   - deploy
 
 variables:
@@ -17,6 +18,15 @@ build:
     paths:
       - website/dist
     expire_in: 1 week
+
+postman_tests:
+  stage: test
+  image:
+    name: postman/newman:alpine
+    entrypoint: [""]   
+  needs: [postman_tests]       
+  script:
+  - newman run "ResonifyAPI.postman_tests.json"
 
 deploy:
   stage: deploy
