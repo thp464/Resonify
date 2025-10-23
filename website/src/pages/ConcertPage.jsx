@@ -17,7 +17,7 @@ function ConcertPage() {
       
       try {
         const data = await fetchConcertById(id);
-        
+        console.log(data);
         if (data) {
           setConcert(data);
         } else {
@@ -88,19 +88,14 @@ function ConcertPage() {
               {/* ATTRIBUTE 1: Event Name */}
               <tr>
                 <th>Event Name</th>
-                <td>{concert.name}</td>
+                <td>{concert.Name}</td>
               </tr>
               
               {/* ATTRIBUTE 2: Date */}
               <tr>
                 <th>Date</th>
                 <td>
-                  {eventDate ? new Date(eventDate).toLocaleDateString('en-US', {
-                    weekday: 'long',
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric'
-                  }) : "TBA"}
+                  {concert.Date}
                 </td>
               </tr>
               
@@ -120,7 +115,7 @@ function ConcertPage() {
               <tr>
                 <th>Venue</th>
                 <td>
-                  {venue?.name || "N/A"}
+                  {concert.Venue_name|| "N/A"}
                 </td>
               </tr>
               
@@ -128,17 +123,7 @@ function ConcertPage() {
               <tr>
                 <th>Location</th>
                 <td>
-                  {venue ? (
-                    <>
-                      {venue.city?.name}, {venue.state?.stateCode}
-                      {venue.country?.countryCode && (
-                        <>
-                          <br />
-                          <small className="text-muted">{venue.country.countryCode}</small>
-                        </>
-                      )}
-                    </>
-                  ) : "N/A"}
+                  {concert.City}{`${concert.State ? ', ' + concert.State : ''}, ${concert.Country == 'United States Of America' ? 'USA' : concert.Country}`  || "N/A"}
                 </td>
               </tr>
               
@@ -178,7 +163,7 @@ function ConcertPage() {
           <div className="mb-3">
             <h5>Event Poster</h5>
             <img 
-              src={eventImage || `https://via.placeholder.com/400x400?text=${encodeURIComponent(concert.name)}`}
+              src={concert.image_url || `https://via.placeholder.com/400x400?text=${encodeURIComponent(concert.name)}`}
               alt={concert.name}
               className="img-fluid rounded shadow"
             />

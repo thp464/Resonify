@@ -3,10 +3,6 @@ from flask import Flask, jsonify, request
 from flask_cors import CORS
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
-from flask_cors import CORS
-from api.ticketmasterAPI import get_event_details as tm_get_event_details
-from api.eventbriteAPI import get_event_price_info as eb_get_price_info
-
 
 # Load environment variables from .env file
 load_dotenv()
@@ -158,35 +154,31 @@ def get_all_concerts():
         })
 
 
-# ========================================
-# FIXED CONCERT INSTANCE ENDPOINT
-# ========================================
-
-
 @app.route("/api/concerts/<event_id>")
 def get_concert(event_id):
     """
-    Returns a single concert by ID from Ticketmaster API,
-    optionally enriched with Eventbrite price info.
-    Used by: ConcertPage.jsx when viewing /concerts/<id>
+    Returns single concert by ID
+    Used by: ConcertPage.jsx when viewing /concerts/abc123
     """
     try:
-        # Fetch event from Ticketmaster API
-        event = tm_get_event_details(event_id)
-
-        if not event or "id" not in event:
-            return jsonify({"error": "Concert not found"}), 404
-
-        # OPTIONAL: Enrich with Eventbrite ticket price info
-        try:
-            event["eventbrite_price_info"] = eb_get_price_info(event_id)
-        except Exception:
-            event["eventbrite_price_info"] = None
-
-        return jsonify(event), 200
-
+        with engine.connect() as conn:
+            query = text("""
+                SELECT 
+                    *
+                FROM event 
+                WHERE event_id = :id
+            """)
+            
+            result = conn.execute(query, {"id": event_id})
+            concert = result.mappings().first()
+            
+            if concert:
+                return jsonify(dict(concert))
+            else:
+                return jsonify({"error": "Concert not found"}), 404
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return jsonify({"error": str(e)}), 404
+
 
 # ========================================
 # GENRE ENDPOINTS (UPDATED FOR PHASE 2)
@@ -195,7 +187,7 @@ def get_concert(event_id):
 @app.route("/api/genres")
 def get_all_genres():
     """
-    Returns all genres with PAGINATION from Last.fm genres table
+    Returns all genres with PAGINATION
     Query params: ?page=1&per_page=9
     Used by: Genres.jsx grid page
     """
@@ -205,7 +197,7 @@ def get_all_genres():
         
         with engine.connect() as conn:
             # Get total count of genres
-            count_result = conn.execute(text("SELECT COUNT(*) as count FROM genres"))
+            count_result = conn.execute(text("SELECT COUNT(*) as count FROM genre"))
             total_items = count_result.scalar()
             
             # Calculate pagination
@@ -215,14 +207,9 @@ def get_all_genres():
             # Get paginated genres
             query = text("""
                 SELECT 
-                    genre_id,
-                    name,
-                    reach,
-                    total,
-                    wiki_summary,
-                    wiki_content
-                FROM genres 
-                ORDER BY reach DESC
+                    *
+                FROM genre
+                ORDER BY genre_id ASC
                 LIMIT :limit OFFSET :offset
             """)
             
