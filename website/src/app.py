@@ -22,7 +22,7 @@ app = Flask(__name__)
 CORS(app)
 
 # Create SQLAlchemy engine
-engine = create_engine(DATABASE_URL)
+engine = create_engine(DATABAS    E_URL)
 
 @app.route("/")
 def home():
