@@ -1,6 +1,6 @@
 import { By, until } from 'selenium-webdriver';
 
-const WEBSITE_URL_HOME = 'http://localhost:5173/';
+const WEBSITE_URL_HOME = 'http://resonify.me/';
 
 export async function NavTabsTest(driver, tabName) {
     try {

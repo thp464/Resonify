@@ -6,8 +6,6 @@ module.exports = {
   testPathIgnorePatterns: [
     '/node_modules/'
   ],
-  transform: {},  // Disable transformation
-  extensionsToTreatAsEsm: ['.js'],  // Treat .js as ES modules
   testTimeout: 60000,
   verbose: true
 };

@@ -1,6 +1,6 @@
 import { By, until } from 'selenium-webdriver';
 
-const WEBSITE_URL_HOME = 'http://localhost:5173/genres';
+const WEBSITE_URL_HOME = 'http://resonify.me/genres';
 
 export async function ClickFirstGenre(driver) {
     try {
