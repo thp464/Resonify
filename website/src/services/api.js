@@ -156,3 +156,4 @@ export async function fetchGenreByName(genreName) {
     return null;
   }
 }
+

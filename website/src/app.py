@@ -236,33 +236,31 @@ def get_all_genres():
 @app.route("/api/genres/<int:genre_id>")
 def get_genre_by_id(genre_id):
     """
-    Returns single genre by ID from Last.fm genres table
-    Used by: GenrePage.jsx when viewing /genres/5
+    Returns single genre by ID from your 'genre' table and includes matching artists
     """
     try:
         with engine.connect() as conn:
-            # Get genre details
+            # 1) Get the genre row by ID (NOTE: table name is singular: genre)
             genre_query = text("""
                 SELECT 
                     genre_id,
                     name,
-                    reach,
-                    total,
-                    wiki_summary,
-                    wiki_content
-                FROM genres 
+                    Mood,
+                    Instrumentation,
+                    Subtag,
+                    Origin
+                FROM genre
                 WHERE genre_id = :id
             """)
-            
             result = conn.execute(genre_query, {"id": genre_id})
             genre = result.mappings().first()
-            
+
             if not genre:
                 return jsonify({"error": "Genre not found"}), 404
-            
+
             genre_dict = dict(genre)
-            
-            # Get artists in this genre (matching by name)
+
+            # 2) Get artists whose Genre field mentions this genre name
             artists_query = text("""
                 SELECT 
                     artist_id,
@@ -273,26 +271,28 @@ def get_genre_by_id(genre_id):
                     Genre,
                     image_url,
                     spotify_url
-                FROM artist 
-                WHERE Genre LIKE :genre_name
+                FROM artist
+                WHERE LOWER(Genre) LIKE CONCAT('%', LOWER(:genre_name), '%')
                 ORDER BY Popularity DESC
                 LIMIT 20
             """)
-            
-            artist_result = conn.execute(artists_query, {"genre_name": f"%{genre_dict['name']}%"})
+            artist_result = conn.execute(artists_query, {"genre_name": genre_dict["name"]})
             artists = [dict(row._mapping) for row in artist_result]
-            
-            # Combine genre info with related artists
+
+            # 3) Match the shape the frontend expects: 'artists'
             response = {
                 **genre_dict,
-                'related_artists': artists,
-                'artist_count': len(artists)
+                "artists": artists,
+                "artist_count": len(artists)
             }
-            
             return jsonify(response)
-            
+
     except Exception as e:
-        return jsonify({"error": str(e)}), 404
+        print("🔥 ERROR in get_genre_by_id:", e)
+        import traceback
+        traceback.print_exc()
+        return jsonify({"error": str(e)}), 500
+
 
 
 @app.route("/api/genres/name/<genre_name>")
@@ -313,7 +313,7 @@ def get_genre_by_name(genre_name):
                     total,
                     wiki_summary,
                     wiki_content
-                FROM genres 
+                FROM genre 
                 WHERE name = :genre_name
             """)
             

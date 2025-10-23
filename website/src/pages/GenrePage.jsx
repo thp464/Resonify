@@ -1,7 +1,8 @@
 import { useParams, Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { Container, Row, Col, Spinner, Alert, Card } from 'react-bootstrap';
-import { fetchGenreByName } from '../services/api';
+import { fetchGenreById } from '../services/api';
+
 
 function GenrePage() {
   const { id } = useParams();
@@ -11,28 +12,28 @@ function GenrePage() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    async function loadGenre() {
-      setLoading(true);
-      setError(null);
-      
-      try {
-        const data = await fetchGenreByName(id);
-        
-        if (data) {
-          setGenre(data);
-        } else {
-          setError("Genre not found");
-        }
-      } catch (err) {
-        setError("Failed to load genre data");
-        console.error(err);
-      } finally {
-        setLoading(false);
+  async function loadGenre() {
+    setLoading(true);
+    setError(null);
+
+    try {
+     const data = await fetchGenreById(id);
+      if (data) {
+        setGenre(data);
+      } else {
+        setError("Genre not found");
       }
+    } catch (err) {
+      console.error("Error loading genre:", err);
+      setError("Failed to load genre data");
+    } finally {
+      setLoading(false);
     }
-    
-    loadGenre();
-  }, [id]);
+  }
+
+  loadGenre();
+}, [id]);
+
 
   if (loading) {
     return (
@@ -70,55 +71,46 @@ function GenrePage() {
 
       <Row className="mb-4">
         <Col md={6}>
-          <h3>Genre Information</h3>
-          <table className="table table-bordered">
-            <tbody>
-              <tr>
-                <th>Name</th>
-                <td>{genre.name}</td>
-              </tr>
-              
-              <tr>
-                <th>Popularity</th>
-                <td>{genre.total?.toLocaleString() || "N/A"} tagged items</td>
-              </tr>
-              
-              <tr>
-                <th>Reach</th>
-                <td>{genre.reach?.toLocaleString() || "N/A"} listeners</td>
-              </tr>
-              
-              <tr>
-                <th>Description</th>
-                <td>
-                  {cleanSummary || "No description available"}
-                </td>
-              </tr>
-              
-              <tr>
-                <th>Genre ID</th>
-                <td>
-                  <code className="text-muted">{genre.genre_id || "N/A"}</code>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+         <h3>Genre Information</h3>
+<table className="table table-bordered">
+  <tbody>
+    {/* <tr>
+      <th>Name</th>
+      <td>{genre.Name}</td>
+    </tr> */}
+
+    <tr>
+      <th>Mood</th>
+      <td>{genre.Mood || "N/A"}</td>
+    </tr>
+
+    <tr>
+      <th>Instrumentation</th>
+      <td>{genre.Instrumentation || "N/A"}</td>
+    </tr>
+
+    <tr>
+      <th>Subtag</th>
+      <td>{genre.Subtag || "N/A"}</td>
+    </tr>
+
+    <tr>
+      <th>Origin</th>
+      <td>{genre.Origin || "N/A"}</td>
+    </tr>
+
+    <tr>
+      <th>Genre ID</th>
+      <td>
+        <code className="text-muted">{genre.genre_id || "N/A"}</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+ 
         </Col>
 
         <Col md={6}>
-          <div className="mb-3">
-            <h5>Listen on Spotify</h5>
-            <div className="ratio ratio-1x1">
-              <iframe
-                src={`https://open.spotify.com/embed/search/${encodeURIComponent(genre.name)}%20top%20tracks`}
-                allowFullScreen
-                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                loading="lazy"
-                title={`${genre.name} Spotify Playlist`}
-                style={{ borderRadius: '12px' }}
-              ></iframe>
-            </div>
-          </div>
         </Col>
       </Row>
 
@@ -126,7 +118,7 @@ function GenrePage() {
         <Col>
           <h5>Explore on Spotify</h5>
           <a 
-            href={`https://open.spotify.com/search/${encodeURIComponent(genre.name)}`}
+            href={`https://open.spotify.com/search/${encodeURIComponent(genre.Name)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-success"
@@ -138,7 +130,7 @@ function GenrePage() {
 
       <Row className="mt-5">
         <Col>
-          <h3>Artists in {genre.name}</h3>
+          <h3>Artists in {genre.Name}</h3>
           {genre.artists && genre.artists.length > 0 ? (
             <Row>
               {genre.artists.slice(0, 6).map((artist) => (
