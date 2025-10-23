@@ -24,7 +24,6 @@ function ArtistPage() {
       
       try {
         const data = await fetchArtistById(id);
-        
         if (data) {
           setArtist(data);
         } else {
@@ -146,7 +145,7 @@ function ArtistPage() {
           <div className="mb-3">
             <h5>Artist Image</h5>
             <img 
-              src={artist.image_url || `https://via.placeholder.com/400x400?text=${encodeURIComponent(artist.Name)}`}
+              src={artist.artist_image || `https://via.placeholder.com/400x400?text=${encodeURIComponent(artist.Name)}`}
               alt={artist.Name}
               className="img-fluid rounded shadow"
             />
@@ -179,14 +178,19 @@ function ArtistPage() {
       <Row className="mt-5">
         <Col>
           <h3>Upcoming Concerts</h3>
-          <Alert variant="info">
-            Concert data will be available once Ticketmaster API is integrated.
-          </Alert>
-          {/* TODO: When you have concert data, show concert cards here:
-              {relatedConcerts.map(concert => (
-                <Instance_Card data={concert} type="concert" />
-              ))}
-          */}
+            <div className="d-flex flex-wrap gap-2">
+              { artist.Upcoming_Event ?
+                <Link 
+                  to={`/concerts/${artist.event_id}`}
+                  className="btn btn-outline-primary"
+                >
+                  {artist.Event_name}
+                  {console.log(artist)}
+                </Link> :
+                <span>No upcoming concerts available.</span>
+              }
+              
+            </div>          
         </Col>
       </Row>
 
@@ -197,9 +201,9 @@ function ArtistPage() {
       <Row className="mt-4">
         <Col>
           <h3>Related Genres</h3>
-          {artist.Genre ? (
+          {artist.genre_id != null? (
             <Link to={`/genres/${artist.genre_id}`} className="btn btn-outline-primary">
-              View {artist.Genre} Genre
+             {artist.Genre}
             </Link>
           ) : (
             <Alert variant="info">No genre information available.</Alert>

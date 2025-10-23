@@ -6,7 +6,8 @@
 
 // Base URL for backend API
 // Reads from .env file, falls back to localhost
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://resonify.us-east-2.elasticbeanstalk.com/api' ||'http://localhost:5000/api';
+// || 'http://resonify.us-east-2.elasticbeanstalk.com/api' 
+const API_BASE_URL = import.meta.env.VITE_API_URL ||'http://localhost:5000/api';
 
 // ========================================
 // ARTIST API CALLS

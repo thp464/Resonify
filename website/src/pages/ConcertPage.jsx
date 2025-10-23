@@ -17,7 +17,6 @@ function ConcertPage() {
       
       try {
         const data = await fetchConcertById(id);
-        console.log(data);
         if (data) {
           setConcert(data);
         } else {
@@ -88,7 +87,7 @@ function ConcertPage() {
               {/* ATTRIBUTE 1: Event Name */}
               <tr>
                 <th>Event Name</th>
-                <td>{concert.Name}</td>
+                <td>{concert.Event_name}</td>
               </tr>
               
               {/* ATTRIBUTE 2: Date */}
@@ -154,6 +153,14 @@ function ConcertPage() {
                   )}
                 </td>
               </tr>
+
+              {/* ATTRIBUTE 7: Status */}
+              <tr>
+                <th>Genre</th>
+                <td>
+                  {concert.Genre}
+                </td>
+              </tr>
             </tbody>
           </table>
         </Col>
@@ -163,8 +170,8 @@ function ConcertPage() {
           <div className="mb-3">
             <h5>Event Poster</h5>
             <img 
-              src={concert.image_url || `https://via.placeholder.com/400x400?text=${encodeURIComponent(concert.name)}`}
-              alt={concert.name}
+              src={concert.event_image || `https://via.placeholder.com/400x400?text=${encodeURIComponent(concert.name)}`}
+              alt={concert.Event_name}
               className="img-fluid rounded shadow"
             />
           </div>
@@ -234,23 +241,14 @@ function ConcertPage() {
       <Row className="mt-5">
         <Col>
           <h3>Performing Artists</h3>
-          {attractions.length > 0 ? (
             <div className="d-flex flex-wrap gap-2">
-              {attractions.map((artist) => (
-                <Link 
-                  key={artist.id}
-                  to={`/artists/${artist.id}`}
-                  className="btn btn-outline-primary"
-                >
-                  {artist.name}
-                </Link>
-              ))}
+              <Link 
+                to={`/artists/${concert.artist_id}`}
+                className="btn btn-outline-primary"
+              >
+                {concert.artist_name}
+              </Link>
             </div>
-          ) : (
-            <Alert variant="info">
-              Artist information will be available after implementing concert-artist relationships.
-            </Alert>
-          )}
         </Col>
       </Row>
 
@@ -258,9 +256,9 @@ function ConcertPage() {
       <Row className="mt-4">
         <Col>
           <h3>Genre</h3>
-          {genre ? (
-            <Link to={`/genres/${encodeURIComponent(genre)}`} className="btn btn-outline-secondary">
-              View {genre} Genre
+          {concert.genre_id != null ? (
+            <Link to={`/genres/${concert.genre_id}`} className="btn btn-outline-secondary">
+              {concert.Genre}
             </Link>
           ) : (
             <Alert variant="info">No genre information available.</Alert>

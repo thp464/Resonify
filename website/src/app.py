@@ -88,14 +88,14 @@ def get_artist(artist_id):
         with engine.connect() as conn:
             query = text("""
                 SELECT 
-                    *
+                    *, artist.image_url as artist_image, event.image_url as event_image
                 FROM artist 
-                WHERE artist_id = :id
+                LEFT JOIN event ON artist.event_id = event.event_id
+                WHERE artist.artist_id = :id
             """)
             
             result = conn.execute(query, {"id": artist_id})
             artist = result.mappings().first()
-            
             if artist:
                 return jsonify(dict(artist))
             else:
@@ -131,8 +131,9 @@ def get_all_concerts():
             # Get paginated concerts
             query = text("""
                 SELECT 
-                *
+                *, artist.Name as artist_name, artist.image_url as artist_image, event.image_url as event_image
                 FROM event
+                LEFT JOIN artist ON event.artist_id = artist.artist_id
                 ORDER BY date ASC
                 LIMIT :limit OFFSET :offset
             """)
@@ -166,9 +167,10 @@ def get_concert(event_id):
         with engine.connect() as conn:
             query = text("""
                 SELECT 
-                    *
+                    *, artist.Name as artist_name, artist.image_url as artist_image, event.image_url as event_image
                 FROM event 
-                WHERE event_id = :id
+                LEFT JOIN artist ON event.artist_id = artist.artist_id
+                WHERE event.event_id = :id
             """)
             
             result = conn.execute(query, {"id": event_id})

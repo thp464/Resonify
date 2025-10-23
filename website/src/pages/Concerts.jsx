@@ -123,7 +123,7 @@ function Concerts() {
           <div key={concert.event_id} className="col-md-4">
             <div className="card h-100 shadow-sm">
               <div className="card-body">
-                <h5 className="card-title text-primary">{concert.Name}</h5>
+                <h5 className="card-title text-primary">{concert.Event_name}</h5>
                 <hr />
                 
                 {/* ========================================
@@ -131,16 +131,14 @@ function Concerts() {
                     ======================================== */}
                 
                 <p className="mb-2">
-                  <strong>Genre:</strong>{' '}
-                  <Link to={`/genres/${concert.Genre}`} className="text-decoration-none">
-                    {concert.Genre || 'N/A'}
-                  </Link>
+                  <strong>Venue:</strong>{' '}
+                    {concert.Venue_name || 'N/A'}
                 </p>
                 <p className="mb-2">
                   <strong>Location:</strong> {concert.City}{`${concert.State ? ', ' + concert.State : ''}, ${concert.Country == 'United States Of America' ? 'USA' : concert.Country}`} 
                 </p>
                 <p className="mb-2">
-                  <strong>Price:</strong> 
+                  <strong>Genre:</strong> {concert.genre_id != null ? <Link to={`/genres/${concert.genre_id}`}> {concert.Genre} </Link> : 'N/A'}
                 </p>
                 <p className="mb-3">
                   <strong>Date:</strong> {concert.Date}
