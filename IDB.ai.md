@@ -42,7 +42,7 @@ codebase. When this happened, we decided to ignore it.
 ## Paste a before-and-after snippet showing where you changed your own code in response to AI guidance.
 Before:
 `
-{['Nathan Tran', 'Thai Pham', 'Andy Nguyen', 'Aaron Zhao', 'Mystery Man'].map((name, index) => ( 
+{['Nathan Tran', 'Thai Pham', 'Andy Nguyen', 'Aaron Zhao', 'Arnav Bhasin'].map((name, index) => ( 
   <div className="col-lg-4 col-md-6" key={index}> <div className="card p-4 text-center" style={cardStyle}>
   ...
 `
