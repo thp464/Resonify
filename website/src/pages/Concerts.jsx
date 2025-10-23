@@ -106,7 +106,7 @@ function Concerts() {
           PHASE II REQUIREMENT: Show total instances and pages
           ======================================== */}
       <p className="text-center text-muted mb-5">
-        Showing {concerts.length} of {totalConcerts} underserved concerts
+        Showing {concerts.length} of {totalConcerts} concerts
         <br />
         <small>Page {currentPage} of {totalPages}</small>
       </p>

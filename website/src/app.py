@@ -30,12 +30,16 @@ engine = create_engine(DATABASE_URL)
 def home():
     return jsonify({"message": "Resonify API is running!"})
 
+@app.route("/api", strict_slashes=False)
+def homeAPI():
+    return jsonify({"message": "Resonify API is running!"})
+
 
 # ========================================
 # ARTIST ENDPOINTS
 # ========================================
 
-@app.route("/api/artists")
+@app.route("/api/artists", strict_slashes=False)
 def get_all_artists():
     """
     Returns all artists with PAGINATION
@@ -78,7 +82,7 @@ def get_all_artists():
         return jsonify({"error": str(e)}), 500
 
 
-@app.route("/api/artists/<int:artist_id>")
+@app.route("/api/artists/<int:artist_id>", strict_slashes=False)
 def get_artist(artist_id):
     """
     Returns single artist by ID with ALL fields
@@ -108,7 +112,7 @@ def get_artist(artist_id):
 # CONCERT ENDPOINTS
 # ========================================
 
-@app.route("/api/concerts")
+@app.route("/api/concerts", strict_slashes=False)
 def get_all_concerts():
     """
     Returns all concerts with PAGINATION
@@ -157,7 +161,7 @@ def get_all_concerts():
         })
 
 
-@app.route("/api/concerts/<event_id>")
+@app.route("/api/concerts/<event_id>", strict_slashes=False)
 def get_concert(event_id):
     """
     Returns single concert by ID
@@ -188,7 +192,7 @@ def get_concert(event_id):
 # GENRE ENDPOINTS (UPDATED FOR PHASE 2)
 # ========================================
 
-@app.route("/api/genres")
+@app.route("/api/genres", strict_slashes=False)
 def get_all_genres():
     """
     Returns all genres with PAGINATION
@@ -237,7 +241,7 @@ def get_all_genres():
         })
 
 
-@app.route("/api/genres/<int:genre_id>")
+@app.route("/api/genres/<int:genre_id>", strict_slashes=False)
 def get_genre_by_id(genre_id):
     """
     Returns single genre by ID from your 'genre' table and includes matching artists
@@ -299,7 +303,7 @@ def get_genre_by_id(genre_id):
 
 
 
-@app.route("/api/genres/name/<genre_name>")
+@app.route("/api/genres/name/<genre_name>", strict_slashes=False)
 def get_genre_by_name(genre_name):
     """
     Returns genre by name with related artists
