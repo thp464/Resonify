@@ -1,6 +1,6 @@
 import { By, until } from 'selenium-webdriver';
 
-const WEBSITE_URL_HOME = 'http://resonify.me/artists';
+const WEBSITE_URL_HOME = 'http://resonify.me/about';
 
 export async function ClickGitLabRepo(driver) {
     try {
