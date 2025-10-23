@@ -1,11 +1,7 @@
 module.exports = {
   testEnvironment: 'node',
   testMatch: [
-    '**/acceptance_tests/Selenium/Tests/**/*.js'
-  ],
-  testPathIgnorePatterns: [
-    '/node_modules/',
-    '/Pages/'
+    '**/acceptance_tests/Selenium/**/*.js'
   ],
   testTimeout: 60000,
   verbose: true
