@@ -19,7 +19,9 @@ DATABASE_URL = f"mysql+pymysql://{DB_USER}:{DB_PASS}@{DB_HOST}:{DB_PORT}/{DB_NAM
 
 # Initialize Flask app
 app = Flask(__name__)
-CORS(app)
+CORS(app, origins=["https://www.resonify.me",
+                   "http://localhost:5173"])
+application = app
 
 # Create SQLAlchemy engine
 engine = create_engine(DATABASE_URL)
