@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host",
     "build": "vite build",
     "preview": "vite preview",
-    "start": "concurrently \"npm run dev\" \"cd src && flask run\"",
+    "start": "vite --host",
     "lint": "eslint ."
   },
   "dependencies": {
