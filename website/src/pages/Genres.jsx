@@ -39,6 +39,7 @@ function Genres() {
           setGenres(data.genres);
           setTotalPages(data.total_pages);
           setTotalGenres(data.total_items);
+          console.log(data.genres[0]['Instrumentation']);
         } else {
           setError("No genres found");
         }
@@ -119,30 +120,23 @@ function Genres() {
           <div key={genre.genre_id} className="col-md-4">
             <div className="card h-100 shadow-sm">
               <div className="card-body">
-                <h5 className="card-title text-purple">{genre.name}</h5>
+                <h5 className="card-title text-purple">{genre.Name}</h5>
                 <hr />
                 
                 {/* ========================================
                     5+ ATTRIBUTES (Phase II requirement)
                     ======================================== */}
                 <p className="mb-2">
-                  <strong>Name:</strong> {genre.name}
+                  <strong>Name:</strong> {genre.Name}
                 </p>
                 <p className="mb-2">
-                  <strong>Reach:</strong> {genre.reach ? genre.reach.toLocaleString() : 'N/A'}
+                  <strong>Instrumentation:</strong> {genre.Instrumentation || 'N/A'}
                 </p>
                 <p className="mb-2">
-                  <strong>Total Tags:</strong> {genre.total ? genre.total.toLocaleString() : 'N/A'}
+                  <strong>Subtag:</strong> {genre.Subtag || 'N/A'}
                 </p>
-                <p className="mb-3" style={{
-                  maxHeight: '60px',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis'
-                }}>
-                  <strong>Description:</strong>{' '}
-                  {genre.wiki_summary ? 
-                    genre.wiki_summary.substring(0, 100) + '...' : 
-                    'No description available'}
+                <p className="mb-2">
+                  <strong>Origin:</strong> {genre.Origin || 'N/A'}
                 </p>
                 
                 {/* ========================================

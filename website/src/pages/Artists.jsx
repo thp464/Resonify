@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchAllArtists } from '../services/api';
 import Filters from '../components/filters.jsx';
-import FilterOverlay from '../components/filter_overlay.jsx'
+import FilterOverlay from '../components/filter_overlay.jsx';
 import SearchBar from "../components/search_bar.jsx";
 import '../styles/model.css';
 

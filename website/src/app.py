@@ -187,7 +187,7 @@ def get_concert(event_id):
 @app.route("/api/genres")
 def get_all_genres():
     """
-    Returns all genres with PAGINATION from Last.fm genres table
+    Returns all genres with PAGINATION
     Query params: ?page=1&per_page=9
     Used by: Genres.jsx grid page
     """
@@ -197,7 +197,7 @@ def get_all_genres():
         
         with engine.connect() as conn:
             # Get total count of genres
-            count_result = conn.execute(text("SELECT COUNT(*) as count FROM genres"))
+            count_result = conn.execute(text("SELECT COUNT(*) as count FROM genre"))
             total_items = count_result.scalar()
             
             # Calculate pagination
@@ -207,14 +207,9 @@ def get_all_genres():
             # Get paginated genres
             query = text("""
                 SELECT 
-                    genre_id,
-                    name,
-                    reach,
-                    total,
-                    wiki_summary,
-                    wiki_content
-                FROM genres 
-                ORDER BY reach DESC
+                    *
+                FROM genre
+                ORDER BY genre_id ASC
                 LIMIT :limit OFFSET :offset
             """)
             
