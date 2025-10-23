@@ -13,6 +13,12 @@
 **Website Link:**
  www.resonify.me
 
+ **Backend API Link**
+ https://api.resonify.me
+
+ **API Documentation Link**
+ https://documenter.getpostman.com/view/47081287/2sB3QRondg
+
 # Phase 2
 
 **Git SHA:** 
@@ -24,7 +30,7 @@
 - Organizing meetings and managing team tasks
 - Creating issues and tracking project features
 - Facilitating communication within the group
-- Specifically responsible for integrating the database, designing and managing instance pages, and ensuring smooth data flow between backend and frontend systems
+- Specifically responsible for integrating the database, designing and managing instance pages,and ensuring smooth data flow between backend and frontend systems
 
 
 # Completion Time
@@ -41,7 +47,9 @@
 - Actual time:  hours
 
 # Comments
-Learning React and Bootstrap on the go was signifcant a time consumer. The most sigificnat time consumer was definetly styling pages and debugging.
+Setting up the database and making sure it worked correctly on the AWS-deployed site ended up being
+the biggest time sink. Debugging connection issues, configuring the environment, and ensuring the
+backend API communicated properly with the frontend took up most of the time as well.
 
 # Phase 1
 
