@@ -102,7 +102,7 @@ function Artists() {
           PHASE II REQUIREMENT: Show total instances and pages
           ======================================== */}
       <p className="text-center text-muted mb-5">
-        Showing {artists.length} of {totalArtists} underserved artists
+        Showing {artists.length} of {totalArtists} artists
         <br />
         <small>Page {currentPage} of {totalPages}</small>
       </p>
