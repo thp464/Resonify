@@ -10,7 +10,9 @@ parent_dir = os.path.abspath(os.path.join(current_dir, ".."))   # website/src/
 sys.path.insert(0, parent_dir)
 
 from api.ticketmasterAPI import search_events, get_event_details
-from api.eventbriteAPI import search_events as eb_search_events, get_event_details as eb_get_event_details
+# ------------------ FIXED IMPORT ------------------
+from api.eventbriteAPI import search_events_by_artist as eb_search_events, get_event_details as eb_get_event_details
+# --------------------------------------------------
 from sqlalchemy import create_engine, text, Table, Column, Integer, String, Boolean, MetaData, insert, DateTime, Float
 from artistName import artist_names
 

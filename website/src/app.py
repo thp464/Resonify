@@ -3,6 +3,10 @@ from flask import Flask, jsonify, request
 from flask_cors import CORS
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
+from flask_cors import CORS
+from api.ticketmasterAPI import get_event_details as tm_get_event_details
+from api.eventbriteAPI import get_event_price_info as eb_get_price_info
+
 
 # Load environment variables from .env file
 load_dotenv()
@@ -154,31 +158,35 @@ def get_all_concerts():
         })
 
 
+# ========================================
+# FIXED CONCERT INSTANCE ENDPOINT
+# ========================================
+
+
 @app.route("/api/concerts/<event_id>")
 def get_concert(event_id):
     """
-    Returns single concert by ID
-    Used by: ConcertPage.jsx when viewing /concerts/abc123
+    Returns a single concert by ID from Ticketmaster API,
+    optionally enriched with Eventbrite price info.
+    Used by: ConcertPage.jsx when viewing /concerts/<id>
     """
     try:
-        with engine.connect() as conn:
-            query = text("""
-                SELECT 
-                    *
-                FROM events 
-                WHERE event_id = :id
-            """)
-            
-            result = conn.execute(query, {"id": event_id})
-            concert = result.mappings().first()
-            
-            if concert:
-                return jsonify(dict(concert))
-            else:
-                return jsonify({"error": "Concert not found"}), 404
-    except Exception as e:
-        return jsonify({"error": str(e)}), 404
+        # Fetch event from Ticketmaster API
+        event = tm_get_event_details(event_id)
 
+        if not event or "id" not in event:
+            return jsonify({"error": "Concert not found"}), 404
+
+        # OPTIONAL: Enrich with Eventbrite ticket price info
+        try:
+            event["eventbrite_price_info"] = eb_get_price_info(event_id)
+        except Exception:
+            event["eventbrite_price_info"] = None
+
+        return jsonify(event), 200
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
 # ========================================
 # GENRE ENDPOINTS (UPDATED FOR PHASE 2)
