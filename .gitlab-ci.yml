@@ -41,6 +41,9 @@ selenium_tests:
   before_script:
     - cd website
     - npm ci
+    - npm run build
+    - npx serve -s dist -l 3000 &
+    - sleep 5
   script:
     - npm test  
   artifacts:
