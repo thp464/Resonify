@@ -42,7 +42,7 @@ selenium_tests:
     - cd website
     - npm ci
   script:
-    - npm test -- --testPathPatterns=acceptance_tests/selenium
+    - npm test -- --testPathPatterns=acceptance_tests/Selenium
   artifacts:
     when: always
     reports:
