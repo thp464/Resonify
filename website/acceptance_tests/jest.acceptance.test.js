@@ -1,7 +1,6 @@
 module.exports = {
-  testEnvironment: "node",
+  testEnvironment: 'node',
+  testMatch: ['**/acceptance_tests/**/*.test.js'],
   testTimeout: 60000,
-  testMatch: ["**/acceptance.test.js"],
-  transform: {},
-  verbose: true,
+  verbose: true
 };
