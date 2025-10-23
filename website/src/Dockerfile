@@ -10,7 +10,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy the entire backend directory
-COPY . .
+COPY . ./
 
 # Expose port 8080 (matching the tutorial)
 EXPOSE 8080
