@@ -8,7 +8,7 @@ export async function NavTabsTest(driver, tabName) {
         await new Promise(resolve => setTimeout(resolve, 2000));
         
         let btn = await driver.wait(
-            until.elementIsVisible(driver.findElement(By.id(tabName))),
+            until.elementLocated(By.linkText(tabName)),
             10000
         );
 
