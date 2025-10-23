@@ -24,7 +24,7 @@ postman_tests:
   image:
     name: postman/newman:alpine
     entrypoint: [""]   
-  needs: [postman_tests]       
+  needs: [build]       
   script:
   - newman run "ResonifyAPI.postman_tests.json"
 
