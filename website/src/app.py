@@ -165,7 +165,7 @@ def get_concert(event_id):
             query = text("""
                 SELECT 
                     *
-                FROM events 
+                FROM event 
                 WHERE event_id = :id
             """)
             

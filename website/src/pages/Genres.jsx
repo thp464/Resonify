@@ -39,7 +39,6 @@ function Genres() {
           setGenres(data.genres);
           setTotalPages(data.total_pages);
           setTotalGenres(data.total_items);
-          console.log(data.genres[0]['Instrumentation']);
         } else {
           setError("No genres found");
         }
@@ -127,7 +126,7 @@ function Genres() {
                     5+ ATTRIBUTES (Phase II requirement)
                     ======================================== */}
                 <p className="mb-2">
-                  <strong>Name:</strong> {genre.Name}
+                  <strong>Mood:</strong> {genre.Mood}
                 </p>
                 <p className="mb-2">
                   <strong>Instrumentation:</strong> {genre.Instrumentation || 'N/A'}
