@@ -28,6 +28,27 @@ postman_tests:
   script:
   - newman run "ResonifyAPI.postman_tests.json"
 
+selenium_tests:
+  stage: test
+  image: node:18
+  services:
+    - name: selenium/standalone-chrome:latest
+      alias: selenium
+  variables:
+    SELENIUM_HOST: selenium
+    SELENIUM_PORT: 4444
+    BASE_URL: "https://resonify.me"
+  before_script:
+    - cd website
+    - npm ci
+  script:
+    - npm test -- --testPathPattern=acceptance_tests/selenium
+  artifacts:
+    when: always
+    reports:
+      junit: website/test-results/junit.xml
+    expire_in: 1 week
+
 deploy:
   stage: deploy
   image: alpine:3.20
