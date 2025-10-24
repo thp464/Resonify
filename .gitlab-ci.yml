@@ -59,7 +59,7 @@ backend_tests:
     - pip install -r requirements.txt
   
   script:
-    - pytest tests/ -v --cov=app --cov-report=term
+    - pytest backend_tests/ -v --cov=app --cov-report=term
   
   only:
     - merge_requests
