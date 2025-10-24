@@ -303,6 +303,15 @@ def test_get_genre_by_id_success(mock_connect, client):
         'image_url': 'https://i.scdn.co/image/test.jpg',
         'spotify_url': 'https://open.spotify.com/artist/test'
     }
+
+    mock_concert_row = MagicMock()
+    mock_concert_row._mapping = {
+        'event_id': 5,
+        'Event_name': 'Bass Festival',
+        'Date': '2025-11-01',
+        'City': 'London',
+        'event_image': 'https://i.scdn.co/image/concert.jpg'
+    }
     
     mock_conn.execute.side_effect = [
         mock_genre_result,
