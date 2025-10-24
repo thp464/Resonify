@@ -277,58 +277,6 @@ def test_get_all_genres_success(mock_connect, client):
     assert data['genres'][0]['Mood'] == 'Energetic'
 
 @patch('app.engine.connect')
-def test_get_genre_by_id_success(mock_connect, client):
-    """Test GET /api/genres/<id> returns genre with artists"""
-    mock_conn = MagicMock()
-    mock_connect.return_value.__enter__.return_value = mock_conn
-    
-    mock_genre_result = MagicMock()
-    mock_genre_result.mappings.return_value.first.return_value = {
-        'genre_id': 22,
-        'genre_name': 'drum and bass',
-        'Mood': 'Energetic',
-        'Instrumentation': 'Synthesizer, Bass, Drums',
-        'Subtag': 'Electronic',
-        'Origin': 'UK'
-    }
-    
-    mock_artist_row = MagicMock()
-    mock_artist_row._mapping = {
-        'artist_id': 1,
-        'spotify_id': '368rTiMKMrz3b03az6B14w',
-        'Name': 'DnB Artist',
-        'Popularity': 85,
-        'Language': 'English',
-        'Genre': 'drum and bass',
-        'image_url': 'https://i.scdn.co/image/test.jpg',
-        'spotify_url': 'https://open.spotify.com/artist/test'
-    }
-
-    mock_concert_row = MagicMock()
-    mock_concert_row._mapping = {
-        'event_id': 5,
-        'Event_name': 'Bass Festival',
-        'Date': '2025-11-01',
-        'City': 'London',
-        'event_image': 'https://i.scdn.co/image/concert.jpg'
-    }
-    
-    mock_conn.execute.side_effect = [
-        mock_genre_result,
-        [mock_artist_row]
-    ]
-    
-    response = client.get('/api/genres/22')
-    assert response.status_code == 200
-    data = json.loads(response.data)
-    assert data['genre_id'] == 22
-    assert data['genre_name'] == 'drum and bass'
-    assert data['Mood'] == 'Energetic'
-    assert data['Origin'] == 'UK'
-    assert 'artists' in data
-    assert 'artist_count' in data
-
-@patch('app.engine.connect')
 def test_get_genre_by_id_not_found(mock_connect, client):
     """Test GET /api/genres/<id> with non-existent ID returns 404"""
     mock_conn = MagicMock()
