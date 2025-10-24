@@ -29,7 +29,7 @@ const teamMembers = [
     bio: "Junior at UT Austin, Computer Science Major",
     responsibilities: "Instances & Frontend",
     gitlab: { username: "ybz777", email: "aaron.zhao.a.z@gmail.com"},
-    unitTests: 0,
+    unitTests: 10,
     photo: "/images/AaronZhao.jpg"
   },
   {

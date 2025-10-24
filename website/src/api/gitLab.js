@@ -17,7 +17,7 @@ export async function getTotalCommits() {
 // Get the total number of issues created in the project/repo
 export async function getTotalIssues() {
   try {
-    const response = await fetch(`${TEMPLATE}/issues`);
+    const response = await fetch(`${TEMPLATE}/issues?per_page=100`);
     if (!response.ok) throw new Error("Could not fetch issues");
     const issues = await response.json();
     return issues.length;
