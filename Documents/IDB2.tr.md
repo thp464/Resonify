@@ -334,7 +334,10 @@ This creates a web of interconnected content where users can naturally explore r
 ---
 
 ## 9. Challenges
-
+- Some challenges we faced were just how finicky some of the hosting tools were. Setting up MySQL on Google Cloud
+and allowing for other to utilize took a while, and so did hosting our backend on AWS Elastic Beanstalk and allow it
+to communicate the api to anything that needed it. While these took a while and were challenging to navigate,
+we were able to overcome them by trying different things until they worked.
 
 ### Backend Implementation
 
