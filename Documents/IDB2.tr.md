@@ -191,6 +191,7 @@ Our development toolchain consists of the following technologies:
 - **python-dotenv**: Environment variable management
 
 ### Database
+- **Google Cloud SQL**: MySQL database hosted in the cloud
 
 ### Development Tools
 - **Node.js & npm**: JavaScript runtime and package manager
@@ -205,7 +206,7 @@ Our development toolchain consists of the following technologies:
 - **Docker Compose**: Multi-container orchestration
 - **AWS S3**: Static website hosting for frontend
 - **AWS CloudFront**: Content delivery network (CDN)
-- **AWS EC2/Elastic Beanstalk**: Backend server hosting (planned)
+- **AWS EC2/Elastic Beanstalk**: Backend server hosting
 
 We created a Makefile to simplify common development tasks:
 ```makefile
@@ -223,7 +224,7 @@ run-backend:
     python app.py
 
 docker-up:
-    docker-compose up -d
+    docker-compose up --build
 
 docker-down:
     docker-compose down
@@ -281,12 +282,29 @@ The website automatically updates every time we push changes to the main branch 
 ---
 
 ## 8. Architecture of Website
+# Architecture
+  Folder/File Structure: 
+      The "frontend" folder (really need to think a better name) contain all the actual code that makes up the website. Everything else is either configuration files or documentation.
 
+  Inside "frontend":
+      ./index.html - is the html page that our React files use to display content on the website via routes.
 
-### Architecture Diagram
+      ./public - a folder containing shared meida used on the website. Currently, it contain profile picture of group members
 
+      ./src - a folder containing the source code (API logic, React components, CSS styles, ect...)
 
+      ./src/api - a folder containing API logic
 
+      ./src/components - a folder containing commonly used website components (i.e. navbar)
+
+      ./src/data - a folder containing data use by our React files
+
+      ./src/pages - a folder containing individual pages of Resonify
+
+      ./src/styles - a folder containing CSS styles
+
+      ./app.jsx, ./main.jsx - main two react files that render and connect our react files to index.html
+      
 ### Navigation Structure
 
 Our website follows a **cyclical graph structure** with interconnected models:

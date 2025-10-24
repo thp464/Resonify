@@ -13,7 +13,7 @@ const teamMembers = [
     bio: "Junior at UT Austin, Computer Science Major",
     responsibilities: "About Page, Github API & Frontend",
     gitlab: { username: "thp464", email: "hp.thai3@gmail.com"},
-    unitTests: 0,
+    unitTests: 85,
     photo: "/images/ThaiPham.png"
   },
   {
@@ -21,7 +21,7 @@ const teamMembers = [
     bio: "Junior at UT Austin, Computer Science Major",
     responsibilities: "Models & Frontend",
     gitlab: { username: "abn677", email: "9andyN@gmail.com"},
-    unitTests: 0,
+    unitTests: 10,
     photo: "/images/AndyNguyen.jpeg"
   },
   {

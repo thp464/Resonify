@@ -14,7 +14,7 @@
  www.resonify.me
 
  **Backend API Link**
- https://api.resonify.me
+ https://resonify.me/api
 
  **API Documentation Link**
  https://documenter.getpostman.com/view/47081287/2sB3QRondg
@@ -23,7 +23,7 @@
 
 **Git SHA:** 
 
-**GitLab Pipeline:** 
+**GitLab Pipeline:** https://gitlab.com/cs373-group-55090_03/cs373-fall-2025-55090_03/pipelines
 
 **Phase Leader:** Andy Nguyen  
 *Responsibilities:*
@@ -36,15 +36,15 @@
 # Completion Time
 | Member | Estimated (hours) | Actual (hours) |
 | ------ | ------ | ------ |
-| **Nathan Tran** | 10 |  |
-| **Andy Nguyen** | 10 |  |
-| **Thai Pham** | 9 |  |
-| **Aaron Zhao** | 8 |  |
-| **Arnav Bhasin** | 7 |  |  
+| **Nathan Tran** | 10 | 20 |
+| **Andy Nguyen** | 10 | 30 |
+| **Thai Pham** | 9 | 23 |
+| **Aaron Zhao** | 8 | 21 |
+| **Arnav Bhasin** | 7 | 1 |  
 
 **User Stories**  
 - Expected time: 4 hours
-- Actual time:  hours
+- Actual time: 3 hours
 
 # Comments
 Setting up the database and making sure it worked correctly on the AWS-deployed site ended up being
