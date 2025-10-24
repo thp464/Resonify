@@ -54,14 +54,10 @@ function ConcertPage() {
 
   if (!concert) return null;
 
-  // Extract data - handles backend's formatted structure
+  // Extract Ticketmaster-style fallback data (if any)
   const venue = concert._embedded?.venues?.[0];
-  const attractions = concert._embedded?.attractions || [];
   const priceRange = concert.priceRanges?.[0];
-  const eventImage = concert.images?.[0]?.url;
-  const eventDate = concert.dates?.start?.localDate;
   const eventTime = concert.dates?.start?.localTime;
-  const genre = concert.classifications?.[0]?.genre?.name;
   const status = concert.dates?.status?.code;
 
   return (
@@ -72,61 +68,54 @@ function ConcertPage() {
           <Link to="/concerts" className="btn btn-outline-secondary mb-3">
             ← Back to Concerts
           </Link>
-          <h1 className="display-4">{concert.name}</h1>
-          {genre && <Badge bg="primary" className="mb-3">{genre}</Badge>}
+          <h1 className="display-4">{concert.Event_name}</h1>
+          {concert.genre_name && (
+            <Badge bg="primary" className="mb-3">{concert.genre_name}</Badge>
+          )}
           <hr />
         </Col>
       </Row>
 
-      {/* CONCERT DETAILS - 7 ATTRIBUTES */}
+      {/* CONCERT DETAILS */}
       <Row className="mb-4">
         <Col md={6}>
           <h3>Event Information</h3>
           <table className="table table-bordered">
             <tbody>
-              {/* ATTRIBUTE 1: Event Name */}
               <tr>
                 <th>Event Name</th>
                 <td>{concert.Event_name}</td>
               </tr>
-              
-              {/* ATTRIBUTE 2: Date */}
               <tr>
                 <th>Date</th>
-                <td>
-                  {concert.Date}
-                </td>
+                <td>{concert.Date || "TBA"}</td>
               </tr>
-              
-              {/* ATTRIBUTE 3: Time */}
               <tr>
                 <th>Time</th>
                 <td>
-                  {eventTime ? new Date(`2000-01-01T${eventTime}`).toLocaleTimeString('en-US', {
-                    hour: 'numeric',
-                    minute: '2-digit',
-                    hour12: true
-                  }) : "TBA"}
+                  {eventTime
+                    ? new Date(`2000-01-01T${eventTime}`).toLocaleTimeString('en-US', {
+                        hour: 'numeric',
+                        minute: '2-digit',
+                        hour12: true
+                      })
+                    : "TBA"}
                 </td>
               </tr>
-              
-              {/* ATTRIBUTE 4: Venue */}
               <tr>
                 <th>Venue</th>
-                <td>
-                  {concert.Venue_name|| "N/A"}
-                </td>
+                <td>{concert.Venue_name || "N/A"}</td>
               </tr>
-              
-              {/* ATTRIBUTE 5: Location */}
               <tr>
                 <th>Location</th>
                 <td>
-                  {concert.City}{`${concert.State ? ', ' + concert.State : ''}, ${concert.Country == 'United States Of America' ? 'USA' : concert.Country}`  || "N/A"}
+                  {concert.City}
+                  {concert.State ? `, ${concert.State}` : ''}
+                  {concert.Country
+                    ? `, ${concert.Country === 'United States Of America' ? 'USA' : concert.Country}`
+                    : ''}
                 </td>
               </tr>
-              
-              {/* ATTRIBUTE 6: Ticket Price Range */}
               <tr>
                 <th>Ticket Price</th>
                 <td>
@@ -134,11 +123,11 @@ function ConcertPage() {
                     <span className="text-success fw-bold">
                       ${priceRange.min} - ${priceRange.max} {priceRange.currency}
                     </span>
-                  ) : "Check Ticketmaster"}
+                  ) : (
+                    "Check Ticketmaster"
+                  )}
                 </td>
               </tr>
-              
-              {/* ATTRIBUTE 7: Status */}
               <tr>
                 <th>Status</th>
                 <td>
@@ -153,24 +142,23 @@ function ConcertPage() {
                   )}
                 </td>
               </tr>
-
-              {/* ATTRIBUTE 7: Status */}
               <tr>
                 <th>Genre</th>
-                <td>
-                  {concert.Genre}
-                </td>
+                <td>{concert.genre_name || "N/A"}</td>
               </tr>
             </tbody>
           </table>
         </Col>
 
-        {/* MEDIA TYPE 1: Event Poster Image */}
+        {/* EVENT POSTER */}
         <Col md={6}>
           <div className="mb-3">
             <h5>Event Poster</h5>
             <img 
-              src={concert.event_image || `https://via.placeholder.com/400x400?text=${encodeURIComponent(concert.name)}`}
+              src={
+                concert.event_image || 
+                `https://via.placeholder.com/400x400?text=${encodeURIComponent(concert.Event_name)}`
+              }
               alt={concert.Event_name}
               className="img-fluid rounded shadow"
             />
@@ -178,7 +166,7 @@ function ConcertPage() {
         </Col>
       </Row>
 
-      {/* MEDIA TYPE 2: External Link to Ticketmaster */}
+      {/* BUY TICKETS */}
       <Row className="mb-4">
         <Col>
           <h5>Buy Tickets</h5>
@@ -193,80 +181,35 @@ function ConcertPage() {
         </Col>
       </Row>
 
-      {/* MEDIA TYPE 3: Google Maps Embed - WITH FALLBACK */}
-      {venue?.location?.latitude && venue?.location?.longitude ? (
-        <Row className="mb-4">
-          <Col>
-            <h5>Venue Location</h5>
-            <div className="ratio ratio-16x9">
-              <iframe
-                src={`https://www.google.com/maps?q=${venue.location.latitude},${venue.location.longitude}&output=embed`}
-                style={{ border: 0 }}
-                allowFullScreen
-                loading="lazy"
-                title="Venue Location"
-              ></iframe>
-            </div>
-            <p className="mt-2 text-muted">
-              {venue.address?.line1 && `${venue.address.line1}, `}
-              {venue.city?.name}, {venue.state?.stateCode}
-            </p>
-          </Col>
-        </Row>
-      ) : venue?.city?.name && venue?.state?.stateCode ? (
-        // Fallback: Use venue name + city if no lat/long available
-        <Row className="mb-4">
-          <Col>
-            <h5>Venue Location</h5>
-            <div className="ratio ratio-16x9">
-              <iframe
-                src={`https://www.google.com/maps?q=${encodeURIComponent(
-                  (venue.name || '') + ' ' + venue.city.name + ' ' + venue.state.stateCode
-                )}&output=embed`}
-                style={{ border: 0 }}
-                allowFullScreen
-                loading="lazy"
-                title="Venue Location"
-              ></iframe>
-            </div>
-            <p className="mt-2 text-muted">
-              {venue.name && `${venue.name}, `}
-              {venue.city.name}, {venue.state.stateCode}
-            </p>
-          </Col>
-        </Row>
-      ) : null}
-
-      {/* LINK TO OTHER MODEL: Performing Artists */}
+      {/* ARTIST LINK */}
       <Row className="mt-5">
         <Col>
-          <h3>Performing Artists</h3>
-            <div className="d-flex flex-wrap gap-2">
-              <Link 
-                to={`/artists/${concert.artist_id}`}
-                className="btn btn-outline-primary"
-              >
-                {concert.artist_name}
-              </Link>
-            </div>
+          <h3>Performing Artist</h3>
+          <div className="d-flex flex-wrap gap-2">
+            <Link 
+              to={`/artists/${concert.artist_id}`}
+              className="btn btn-outline-primary"
+            >
+              {concert.artist_name || "View Performing Artist"}
+            </Link>
+          </div>
         </Col>
       </Row>
 
-      {/* LINK TO OTHER MODEL: Genre */}
+      {/* GENRE LINK */}
       <Row className="mt-4">
         <Col>
           <h3>Genre</h3>
-          {concert.genre_id != null ? (
-            <Link to={`/genres/${concert.genre_id}`} className="btn btn-outline-secondary">
-              {concert.Genre}
-            </Link>
-          ) : (
-            <Alert variant="info">No genre information available.</Alert>
-          )}
+          <Link 
+            to={`/genres/${concert.genre_id}`} 
+            className="btn btn-outline-secondary"
+          >
+            {concert.genre_name}
+          </Link>
         </Col>
       </Row>
 
-      {/* ADDITIONAL INFO - Only show if data exists */}
+      {/* EXTRA INFO */}
       {(concert.info || concert.pleaseNote) && (
         <Row className="mt-4">
           <Col>
@@ -284,7 +227,6 @@ function ConcertPage() {
           </Col>
         </Row>
       )}
-      
     </Container>
   );
 }

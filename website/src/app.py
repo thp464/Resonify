@@ -164,28 +164,55 @@ def get_all_concerts():
 @app.route("/api/concerts/<event_id>", strict_slashes=False)
 def get_concert(event_id):
     """
-    Returns single concert by ID
-    Used by: ConcertPage.jsx when viewing /concerts/abc123
+    Returns single concert by ID with artist + genre info.
+    Works with your actual schema (event → artist → genre).
     """
     try:
         with engine.connect() as conn:
             query = text("""
                 SELECT 
-                    *, artist.Name as artist_name, artist.image_url as artist_image, event.image_url as event_image
-                FROM event 
-                LEFT JOIN artist ON event.artist_id = artist.artist_id
-                WHERE event.event_id = :id
+                    e.event_id,
+                    e.Event_name,
+                    e.Date,
+                    e.Venue_name,
+                    e.City,
+                    e.State,
+                    e.Country,
+                    e.url,
+                    e.Min_price,
+                    e.Max_price,
+                    e.image_url AS event_image,
+
+                    a.artist_id,
+                    a.Name AS artist_name,
+                    a.image_url AS artist_image,
+                    a.spotify_url,
+                    a.Popularity,
+                    a.Language,
+
+                    g.genre_id,
+                    g.Name AS genre_name,
+                    g.Mood,
+                    g.Instrumentation,
+                    g.Origin
+
+                FROM event e
+                LEFT JOIN artist a ON e.artist_id = a.artist_id
+                LEFT JOIN genre g ON a.genre_id = g.genre_id
+                WHERE e.event_id = :id
             """)
-            
+
             result = conn.execute(query, {"id": event_id})
             concert = result.mappings().first()
-            
+
             if concert:
                 return jsonify(dict(concert))
             else:
                 return jsonify({"error": "Concert not found"}), 404
+
     except Exception as e:
-        return jsonify({"error": str(e)}), 404
+        print("❌ ERROR in get_concert:", e)
+        return jsonify({"error": str(e)}), 500
 
 
 # ========================================
@@ -244,15 +271,15 @@ def get_all_genres():
 @app.route("/api/genres/<int:genre_id>", strict_slashes=False)
 def get_genre_by_id(genre_id):
     """
-    Returns single genre by ID from your 'genre' table and includes matching artists
+    Returns single genre by ID with its artists and concerts.
     """
     try:
         with engine.connect() as conn:
-            # 1) Get the genre row by ID (NOTE: table name is singular: genre)
+            # ✅ Get genre details (note: column Name is capitalized in your DB)
             genre_query = text("""
                 SELECT 
                     genre_id,
-                    name,
+                    Name AS genre_name,
                     Mood,
                     Instrumentation,
                     Subtag,
@@ -268,38 +295,49 @@ def get_genre_by_id(genre_id):
 
             genre_dict = dict(genre)
 
-            # 2) Get artists whose Genre field mentions this genre name
-            artists_query = text("""
+            # ✅ Get artists with this genre_id
+            artist_query = text("""
                 SELECT 
                     artist_id,
-                    spotify_id,
-                    Name,
-                    Popularity,
-                    Language,
-                    Genre,
-                    image_url,
-                    spotify_url
+                    Name AS artist_name,
+                    image_url AS artist_image,
+                    Popularity
                 FROM artist
-                WHERE LOWER(Genre) LIKE CONCAT('%', LOWER(:genre_name), '%')
+                WHERE genre_id = :id
                 ORDER BY Popularity DESC
-                LIMIT 20
             """)
-            artist_result = conn.execute(artists_query, {"genre_name": genre_dict["name"]})
+            artist_result = conn.execute(artist_query, {"id": genre_id})
             artists = [dict(row._mapping) for row in artist_result]
 
-            # 3) Match the shape the frontend expects: 'artists'
-            response = {
+            # ✅ Get concerts linked through artists of this genre
+            concert_query = text("""
+                SELECT 
+                    e.event_id,
+                    e.Event_name,
+                    e.Date,
+                    e.City,
+                    e.image_url AS event_image
+                FROM event e
+                JOIN artist a ON e.artist_id = a.artist_id
+                WHERE a.genre_id = :id
+                ORDER BY e.Date ASC
+            """)
+            concert_result = conn.execute(concert_query, {"id": genre_id})
+            concerts = [dict(row._mapping) for row in concert_result]
+
+            # ✅ Combine everything
+            return jsonify({
                 **genre_dict,
                 "artists": artists,
-                "artist_count": len(artists)
-            }
-            return jsonify(response)
+                "artist_count": len(artists),
+                "concerts": concerts,
+                "concert_count": len(concerts)
+            })
 
     except Exception as e:
-        print("🔥 ERROR in get_genre_by_id:", e)
-        import traceback
-        traceback.print_exc()
+        print("❌ ERROR in get_genre_by_id:", e)
         return jsonify({"error": str(e)}), 500
+
 
 
 
@@ -372,6 +410,21 @@ def get_genre_by_name(genre_name):
             
     except Exception as e:
         return jsonify({"error": str(e)}), 404
+
+
+@app.route("/api/debug/genre/<int:genre_id>")
+def debug_genre(genre_id):
+    try:
+        with engine.connect() as conn:
+            result = conn.execute(text("SELECT * FROM genre WHERE genre_id = :id"), {"id": genre_id})
+            row = result.mappings().first()
+            if row:
+                return jsonify(dict(row))
+            else:
+                return jsonify({"error": f"No genre found for ID {genre_id}"}), 404
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
 
 
 if __name__ == "__main__":

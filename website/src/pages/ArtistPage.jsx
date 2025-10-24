@@ -184,7 +184,7 @@ function ArtistPage() {
                   to={`/concerts/${artist.event_id}`}
                   className="btn btn-outline-primary"
                 >
-                  {artist.Event_name}
+                  {artist.Event_name || "View Concert"}
                   {console.log(artist)}
                 </Link> :
                 <span>No upcoming concerts available.</span>

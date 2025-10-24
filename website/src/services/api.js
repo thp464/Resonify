@@ -6,7 +6,11 @@
 
 // Base URL for backend API
 // Reads from .env file, falls back to localhost
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://resonify.me/api' ||'http://localhost:5000/api';
+const API_BASE_URL =
+  (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_API_URL)
+    ? import.meta.env.VITE_API_URL
+    : process.env.VITE_API_URL || "https://resonify.me/api";
+
 
 // ========================================
 // ARTIST API CALLS
