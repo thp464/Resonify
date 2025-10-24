@@ -54,6 +54,7 @@ backend_tests:
   before_script:
     - python -V
     - pip install --upgrade pip
+    - cd website
     - cd src
     - pip install -r requirements.txt
   
