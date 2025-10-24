@@ -285,7 +285,7 @@ def test_get_genre_by_id_success(mock_connect, client):
     mock_genre_result = MagicMock()
     mock_genre_result.mappings.return_value.first.return_value = {
         'genre_id': 22,
-        'name': 'drum and bass',
+        'genre_name': 'drum and bass',
         'Mood': 'Energetic',
         'Instrumentation': 'Synthesizer, Bass, Drums',
         'Subtag': 'Electronic',
@@ -313,7 +313,7 @@ def test_get_genre_by_id_success(mock_connect, client):
     assert response.status_code == 200
     data = json.loads(response.data)
     assert data['genre_id'] == 22
-    assert data['name'] == 'drum and bass'
+    assert data['genre_name'] == 'drum and bass'
     assert data['Mood'] == 'Energetic'
     assert data['Origin'] == 'UK'
     assert 'artists' in data

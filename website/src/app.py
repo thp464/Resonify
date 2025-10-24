@@ -211,7 +211,7 @@ def get_concert(event_id):
                 return jsonify({"error": "Concert not found"}), 404
 
     except Exception as e:
-        print("❌ ERROR in get_concert:", e)
+        print("ERROR in get_concert:", e)
         return jsonify({"error": str(e)}), 500
 
 
@@ -275,7 +275,6 @@ def get_genre_by_id(genre_id):
     """
     try:
         with engine.connect() as conn:
-            # ✅ Get genre details (note: column Name is capitalized in your DB)
             genre_query = text("""
                 SELECT 
                     genre_id,
@@ -295,7 +294,6 @@ def get_genre_by_id(genre_id):
 
             genre_dict = dict(genre)
 
-            # ✅ Get artists with this genre_id
             artist_query = text("""
                 SELECT 
                     artist_id,
@@ -309,7 +307,6 @@ def get_genre_by_id(genre_id):
             artist_result = conn.execute(artist_query, {"id": genre_id})
             artists = [dict(row._mapping) for row in artist_result]
 
-            # ✅ Get concerts linked through artists of this genre
             concert_query = text("""
                 SELECT 
                     e.event_id,
@@ -325,7 +322,6 @@ def get_genre_by_id(genre_id):
             concert_result = conn.execute(concert_query, {"id": genre_id})
             concerts = [dict(row._mapping) for row in concert_result]
 
-            # ✅ Combine everything
             return jsonify({
                 **genre_dict,
                 "artists": artists,
@@ -335,7 +331,7 @@ def get_genre_by_id(genre_id):
             })
 
     except Exception as e:
-        print("❌ ERROR in get_genre_by_id:", e)
+        print("ERROR in get_genre_by_id:", e)
         return jsonify({"error": str(e)}), 500
 
 
