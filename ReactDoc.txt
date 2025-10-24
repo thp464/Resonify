@@ -4,6 +4,9 @@ Makefile:
 
     Also, type in "make run" to run the website.
 
+    Note: If you want to run the website in a Docker container with the dependencies installed for you,
+    enter "docker compose up --build" in the website directory.
+
 React Structure:
     . - root folder
     ./src - a folder containing html, css, and html in react format
