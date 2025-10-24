@@ -47,6 +47,18 @@ selenium_tests:
   script:
     - npm test
 
+frontend_tests:
+  stage: test
+  image: node:20
+  before_script:
+    - cd website
+    - npm ci
+  script:
+    - npm test
+  only:
+    - main
+    - merge_requests
+
 backend_tests:
   stage: test
   image: python:3.11
