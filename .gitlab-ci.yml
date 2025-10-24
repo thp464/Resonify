@@ -13,7 +13,7 @@ build:
     - cd website
     - npm ci
   script:
-    - CI=false npm run build     # <— this is the key change
+    - CI=false npm run build     
   artifacts:
     paths:
       - website/dist
@@ -45,12 +45,25 @@ selenium_tests:
     - npx serve -s dist -l 3000 &
     - sleep 5
   script:
-    - npm test  
-  artifacts:
-    when: always
-    reports:
-      junit: website/test-results/junit.xml
-    expire_in: 1 week
+    - npm test
+
+backend_tests:
+  stage: test
+  image: python:3.11
+  
+  before_script:
+    - python -V
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
+  
+  script:
+    - cd src
+    - pytest tests/ -v --cov=app --cov-report=term
+  
+  only:
+    - merge_requests
+    - main
+    - develop
 
 deploy:
   stage: deploy

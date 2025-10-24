@@ -46,21 +46,6 @@ event_table = Table(
     Column('artist_name', String(255))
 )
 
-venues_table = Table(
-    'venues',
-    metadata,
-    Column('venue_id', String(100), primary_key=True),
-    Column('Name', String(255), nullable=False),
-    Column('City', String(100)),
-    Column('State', String(50)),
-    Column('Country', String(50)),
-    Column('Address', String(255)),
-    Column('Postal_code', String(20)),
-    Column('Latitude', Float),
-    Column('Longitude', Float),
-    Column('url', String(500))
-)
-
 artist_with_events = set() 
 filter_events = []
 
