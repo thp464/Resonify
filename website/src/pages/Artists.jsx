@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchAllArtists } from '../services/api';
 import Filters from '../components/filters.jsx';
-import FilterOverlay from '../components/filter_overlay.jsx';
+import ArtistFilter from '../components/artist_filter.jsx';
 import SearchBar from "../components/search_bar.jsx";
+import { setSortOptionAPI, setIsFiltered } from '../services/filterAPI';
 import '../styles/model.css';
 
 function Artists() {
@@ -23,6 +24,15 @@ function Artists() {
   // Filter
   // ========================================
   const [showFilter, setShowFilter] = useState(false);
+  const [isFilterApplied, setIsFilterApplied] = useState(false);
+
+
+  // Reset states when URL changes
+  useEffect(() => {
+    setIsFiltered(false);
+    setSortOptionAPI(""); 
+    setCurrentPage(1);
+  }, [location.pathname]); 
 
   // ========================================
   // Fetch artists with pagination
@@ -31,7 +41,6 @@ function Artists() {
     async function loadArtists() {
       setLoading(true);
       setError(null);
-      
       try {
         const data = await fetchAllArtists(currentPage, ITEMS_PER_PAGE);
         
@@ -51,7 +60,7 @@ function Artists() {
     }
     
     loadArtists();
-  }, [currentPage]); // Re-fetch when page changes
+  }, [currentPage, isFilterApplied]); // Re-fetch when page changes or filter is applied
 
   // ========================================
   // Pagination handlers
@@ -60,6 +69,13 @@ function Artists() {
   const goToPreviousPage = () => setCurrentPage(prev => Math.max(1, prev - 1));
   const goToNextPage = () => setCurrentPage(prev => Math.min(totalPages, prev + 1));
   const goToLastPage = () => setCurrentPage(totalPages);
+
+  // ========================================
+  // Filters handlers
+  // ========================================
+  const handleApplyFilter = (isApplyFilter) => {
+    setIsFilterApplied(!isFilterApplied);
+  };
 
   // ========================================
   // Loading state
@@ -109,7 +125,11 @@ function Artists() {
 
         <SearchBar />
         <Filters onOpen={() => setShowFilter(true)}/>
-        <FilterOverlay show={showFilter} onClose={() => setShowFilter(false)} />
+        <ArtistFilter
+          show={showFilter}
+          onClose={() => setShowFilter(false)}
+          onApplyFilter={handleApplyFilter}
+        />
 
       {/* ========================================
           ARTIST GRID (at least 9 instances visible)

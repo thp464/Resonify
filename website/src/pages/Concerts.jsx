@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchAllConcerts } from '../services/api';
 import Filters from '../components/filters.jsx';
-import FilterOverlay from '../components/filter_overlay.jsx'
+import ConcertFilter from '../components/concert_filter.jsx'
 import SearchBar from "../components/search_bar.jsx";
+import { setSortOptionAPI, setIsFiltered } from '../services/filterAPI';
 import '../styles/model.css';
 
 function Concerts() {
@@ -23,6 +24,15 @@ function Concerts() {
   // Filter
   // ========================================
   const [showFilter, setShowFilter] = useState(false);
+  const [isFilterApplied, setIsFilterApplied] = useState(false);
+
+  // Reset states when URL changes
+  useEffect(() => {
+    setIsFiltered(false);
+    setSortOptionAPI(""); 
+    setCurrentPage(1);
+  }, [location.pathname]); 
+
 
   // ========================================
   // Fetch concerts with pagination
@@ -51,7 +61,7 @@ function Concerts() {
     }
     
     loadConcerts();
-  }, [currentPage]); // Re-fetch when page changes
+  }, [currentPage, isFilterApplied]);
 
   // ========================================
   // Pagination handlers
@@ -60,6 +70,14 @@ function Concerts() {
   const goToPreviousPage = () => setCurrentPage(prev => Math.max(1, prev - 1));
   const goToNextPage = () => setCurrentPage(prev => Math.min(totalPages, prev + 1));
   const goToLastPage = () => setCurrentPage(totalPages);
+
+  // ========================================
+  // Filters handlers
+  // ========================================
+  const handleApplyFilter = (isApplyFilter) => {
+    setIsFilterApplied(!isFilterApplied);
+  };
+
 
   // ========================================
   // Loading state
@@ -113,7 +131,7 @@ function Concerts() {
 
         <SearchBar />
         <Filters onOpen={() => setShowFilter(true)}/>
-        <FilterOverlay show={showFilter} onClose={() => setShowFilter(false)} />
+        <ConcertFilter show={showFilter} onClose={() => setShowFilter(false)} onApplyFilter={handleApplyFilter} />
 
       {/* ========================================
           ARTIST GRID (at least 9 instances visible)

@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchAllGenres } from '../services/api';
 import Filters from '../components/filters.jsx';
-import FilterOverlay from '../components/filter_overlay.jsx';
+import GenreFilter from '../components/genre_filter.jsx';
 import SearchBar from "../components/search_bar.jsx";
+import { setSortOptionAPI, setIsFiltered } from '../services/filterAPI';
 import '../styles/model.css';
 
 function Genres() {
@@ -18,11 +19,28 @@ function Genres() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalGenres, setTotalGenres] = useState(0);
   const ITEMS_PER_PAGE = 9; // At least 9 per rubric
-
   // ========================================
   // Filter overlay state
   // ========================================
   const [showFilter, setShowFilter] = useState(false);
+  const [isFilterApplied, setIsFilterApplied] = useState(false);
+
+  
+  // ========================================
+  // Filters handlers
+  // ========================================
+  const handleApplyFilter = (isApplyFilter) => {
+    setIsFilterApplied(!isFilterApplied);
+  };
+
+
+  // Reset states when URL changes
+  useEffect(() => {
+    setIsFiltered(false);
+    setSortOptionAPI(""); 
+    setCurrentPage(1);
+  }, [location.pathname]); 
+  
 
   // ========================================
   // Fetch genres with pagination
@@ -51,7 +69,7 @@ function Genres() {
     }
     
     loadGenres();
-  }, [currentPage]);
+  }, [currentPage, isFilterApplied]);
 
   // ========================================
   // Pagination handlers
@@ -109,7 +127,7 @@ function Genres() {
 
       <SearchBar />
       <Filters onOpen={() => setShowFilter(true)} />
-      <FilterOverlay show={showFilter} onClose={() => setShowFilter(false)} />
+      <GenreFilter show={showFilter} onClose={() => setShowFilter(false)} onApplyFilter={handleApplyFilter} />
 
       {/* ========================================
           GENRE GRID (at least 9 instances visible)

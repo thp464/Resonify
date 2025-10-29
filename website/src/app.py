@@ -19,8 +19,9 @@ DATABASE_URL = f"mysql+pymysql://{DB_USER}:{DB_PASS}@{DB_HOST}:{DB_PORT}/{DB_NAM
 
 # Initialize Flask app
 app = Flask(__name__)
-CORS(app, origins=["https://www.resonify.me",
-                   "http://localhost:5173"])
+# CORS(app, origins=["https://www.resonify.me",
+#                    "http://localhost:5173"])
+CORS(app, orgins="http://localhost:5173")
 application = app
 
 # Create SQLAlchemy engine
@@ -50,7 +51,16 @@ def get_all_artists():
         # Get pagination parameters from URL
         page = request.args.get('page', 1, type=int)
         per_page = request.args.get('per_page', 9, type=int)
+        sort_option = request.args.get('sort', type=str)
         
+        valid_sort_columns = {
+            "Popularity": "Popularity",
+            "Name": "Name",
+            "Followers": "Followers",
+            "Upcoming_Event": "Upcoming_Event"
+        }
+        sort_column = valid_sort_columns.get(sort_option)
+
         with engine.connect() as conn:
             # Get total count of artists
             count_result = conn.execute(text("SELECT COUNT(*) as count FROM artist"))
@@ -59,16 +69,20 @@ def get_all_artists():
             # Calculate pagination
             offset = (page - 1) * per_page
             total_pages = (total_items + per_page - 1) // per_page
-            
-            # Get paginated artists
-            query = text("""
-                SELECT 
-                    *
-                FROM artist 
-                ORDER BY Popularity DESC
-                LIMIT :limit OFFSET :offset
-            """)
-            
+            query = None
+            if not sort_column:
+                query = text(f"""
+                    SELECT *
+                    FROM artist
+                    LIMIT :limit OFFSET :offset
+                """)
+            else: # Get paginated artists
+                query = text(f"""
+                    SELECT *
+                    FROM artist
+                    ORDER BY {sort_column} DESC
+                    LIMIT :limit OFFSET :offset
+                """)
             result = conn.execute(query, {"limit": per_page, "offset": offset})
             artists = [dict(row._mapping) for row in result]
             
@@ -122,6 +136,14 @@ def get_all_concerts():
     try:
         page = request.args.get('page', 1, type=int)
         per_page = request.args.get('per_page', 9, type=int)
+        sort_option = request.args.get('sort', type=str)
+        
+        valid_sort_columns = {
+            "Event_name": "Event_name",
+            "Date": "Date",
+            "Venue_name": "Venue_name"
+        }
+        sort_column = valid_sort_columns.get(sort_option)
         
         with engine.connect() as conn:
             # Get total count
@@ -131,17 +153,24 @@ def get_all_concerts():
             # Calculate pagination
             offset = (page - 1) * per_page
             total_pages = (total_items + per_page - 1) // per_page
-            
-            # Get paginated concerts
-            query = text("""
-                SELECT 
-                *, artist.Name as artist_name, artist.image_url as artist_image, event.image_url as event_image
-                FROM event
-                LEFT JOIN artist ON event.artist_id = artist.artist_id
-                ORDER BY date ASC
-                LIMIT :limit OFFSET :offset
-            """)
-            
+            query = None
+            if not sort_column:
+                query = text(f"""
+                    SELECT 
+                    *, artist.Name as artist_name, artist.image_url as artist_image, event.image_url as event_image
+                    FROM event
+                    LEFT JOIN artist ON event.artist_id = artist.artist_id
+                    LIMIT :limit OFFSET :offset
+                """)
+            else: # Get paginated artists
+                query = text(f"""
+                    SELECT 
+                    *, artist.Name as artist_name, artist.image_url as artist_image, event.image_url as event_image
+                    FROM event
+                    LEFT JOIN artist ON event.artist_id = artist.artist_id
+                    ORDER BY {sort_column} DESC
+                    LIMIT :limit OFFSET :offset
+                """)
             result = conn.execute(query, {"limit": per_page, "offset": offset})
             concerts = [dict(row._mapping) for row in result]
             
@@ -226,10 +255,18 @@ def get_all_genres():
     Query params: ?page=1&per_page=9
     Used by: Genres.jsx grid page
     """
-    try:
+    try:    
         page = request.args.get('page', 1, type=int)
         per_page = request.args.get('per_page', 9, type=int)
+        sort_option = request.args.get('sort', type=str)
         
+        valid_sort_columns = {
+            "Name": "Name",
+            "Instrumentation": "Instrumentation",
+            "Origin": "Origin",
+            "Mood": "Mood"
+        }
+        sort_column = valid_sort_columns.get(sort_option)       
         with engine.connect() as conn:
             # Get total count of genres
             count_result = conn.execute(text("SELECT COUNT(*) as count FROM genre"))
@@ -238,16 +275,23 @@ def get_all_genres():
             # Calculate pagination
             offset = (page - 1) * per_page
             total_pages = (total_items + per_page - 1) // per_page
-            
-            # Get paginated genres
-            query = text("""
-                SELECT 
-                    *
-                FROM genre
-                ORDER BY genre_id ASC
-                LIMIT :limit OFFSET :offset
-            """)
-            
+            query = None
+            if not sort_column:
+                query = text("""
+                    SELECT 
+                        *
+                    FROM genre
+                    LIMIT :limit OFFSET :offset
+                """)
+            else:
+                query = text(f"""
+                    SELECT 
+                        *
+                    FROM genre
+                    ORDER BY {sort_column} DESC
+                    LIMIT :limit OFFSET :offset
+                """)
+
             result = conn.execute(query, {"limit": per_page, "offset": offset})
             genres = [dict(row._mapping) for row in result]
             

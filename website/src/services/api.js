@@ -1,3 +1,4 @@
+import { getIsFiltered, getSortOptionAPI, getFilterOptionAPI } from "./filterAPI";
 // ========================================
 // API SERVICE LAYER
 // Centralized place for all API calls
@@ -6,11 +7,11 @@
 
 // Base URL for backend API
 // Reads from .env file, falls back to localhost
-const API_BASE_URL =
-  (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_API_URL)
-    ? import.meta.env.VITE_API_URL
-    : process.env.VITE_API_URL || "https://resonify.me/api";
-
+// const API_BASE_URL =
+//   (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_API_URL)
+//     ? import.meta.env.VITE_API_URL
+//     : process.env.VITE_API_URL || "https://resonify.me/api";
+const API_BASE_URL = 'http://localhost:5000/api';
 
 // ========================================
 // ARTIST API CALLS
@@ -25,7 +26,11 @@ const API_BASE_URL =
  */
 export async function fetchAllArtists(page = 1, perPage = 9) {
   try {
-    const response = await fetch(`${API_BASE_URL}/artists?page=${page}&per_page=${perPage}`);
+    let sortOption = "";
+    if (getIsFiltered()) {
+      sortOption = getSortOptionAPI();
+    }
+    const response = await fetch(`${API_BASE_URL}/artists?page=${page}&per_page=${perPage}&sort=${sortOption}`);
     if (!response.ok) throw new Error('Failed to fetch artists');
     return await response.json();
   } catch (error) {
@@ -69,7 +74,11 @@ export async function fetchArtistById(id) {
  */
 export async function fetchAllConcerts(page = 1, perPage = 9) {
   try {
-    const response = await fetch(`${API_BASE_URL}/concerts?page=${page}&per_page=${perPage}`);
+    let sortOption = "";
+    if (getIsFiltered()) {
+      sortOption = getSortOptionAPI();
+    }    
+    const response = await fetch(`${API_BASE_URL}/concerts?page=${page}&per_page=${perPage}sort=${sortOption}`);
     if (!response.ok) throw new Error('Failed to fetch concerts');
     return await response.json();
   } catch (error) {
@@ -113,7 +122,11 @@ export async function fetchConcertById(id) {
  */
 export async function fetchAllGenres(page = 1, perPage = 9) {
   try {
-    const response = await fetch(`${API_BASE_URL}/genres?page=${page}&per_page=${perPage}`);
+    let sortOption = "";
+    if (getIsFiltered()) {
+      sortOption = getSortOptionAPI();
+    }   
+    const response = await fetch(`${API_BASE_URL}/genres?page=${page}&per_page=${perPage}&sort=${sortOption}`);
     if (!response.ok) throw new Error('Failed to fetch genres');
     return await response.json();
   } catch (error) {

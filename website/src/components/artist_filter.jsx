@@ -1,7 +1,31 @@
-import { useState } from "react";
+import { useState, useEffect  } from "react";
 import "../styles/filter_overlay.css"
 import CloseButton from 'react-bootstrap/CloseButton';
-function FilterOverlay({ show, onClose }) {
+import { FaArrowRight } from 'react-icons/fa';
+import { setIsFiltered, setSortOptionAPI, setFilterOptionAPI, getSortOptionAPI } from "../services/filterAPI";
+function ArtistFilter({ show, onClose, onApplyFilter }) {
+
+  const [sortOption, setSortOption] = useState("");
+  const handleApply = () => {
+    setIsFiltered(true);
+    setSortOptionAPI(sortOption);
+    onApplyFilter(true);
+    onClose();
+  };
+  const handleReset = () => {
+    setIsFiltered(false);
+    setSortOptionAPI("");
+    onApplyFilter(false);
+    onClose();
+    
+  };
+
+  useEffect(() => {
+    if (show) {
+      setSortOption(getSortOptionAPI() || "");
+    }
+  }, [show]);
+
   return (
     <>
       <div className={`overlay h-100 d-flex flex-column fixed-top text-light ${show ? "show" : ""}`}>
@@ -11,90 +35,79 @@ function FilterOverlay({ show, onClose }) {
         </div>
         <hr></hr>
         <div className="d-flex justify-content-between align-items-center mt-4 ms-3 me-3">
+          <h5 className="text-start">Filter</h5>
+        </div>
+        <div className="row g-4 m-4 text-start">
+          <div className="col-12">
+            <div className="d-flex justify-content-between align-items-center">
+              <span>Genre</span>
+              <FaArrowRight size={22} />
+            </div>
+            <hr></hr>
+          </div>
+            
+            
+        </div>
+        <div className="d-flex justify-content-between align-items-center mt-4 ms-3 me-3">
           <h5 className="text-start">Sort By</h5>
         </div>
         <div className="row g-4 m-4 text-start">
           <div className="col-12">
             <div className="d-flex justify-content-between align-items-center">
-              <span>Attribute 1</span>
+              <span>Name</span>
               <div className="form-check">
                 <input
-                  className="form-check-input"
                   type="radio"
-                  name="inlineRadios"
-                  id="inlineRadio1"
-                  value="option1"
-                  />
-                  <label className="form-check-label" htmlFor="inlineRadio1">
-                  </label>
+                  name="sort"
+                  value="Name"
+                  checked={sortOption === "Name"}
+                  onChange={() => setSortOption("Name")}
+                />
               </div>         
             </div>
             <hr></hr>     
           </div>
           <div className="col-12">
             <div className="d-flex justify-content-between align-items-center">
-              <span>Attribute 2</span>
+              <span>Popularity</span>
               <div className="form-check">
                 <input
-                  className="form-check-input"
                   type="radio"
-                  name="inlineRadios"
-                  id="inlineRadio1"
-                  value="option1"
-                  />
-                  <label className="form-check-label" htmlFor="inlineRadio1">
-                  </label>
+                  name="sort"
+                  value="Popularity"
+                  checked={sortOption === "Popularity"}
+                  onChange={() => setSortOption("Popularity")}
+                />
               </div>         
             </div>
             <hr></hr>     
           </div>
           <div className="col-12">
             <div className="d-flex justify-content-between align-items-center">
-              <span>Attribute 3</span>
+              <span>Followers</span>
               <div className="form-check">
                 <input
-                  className="form-check-input"
                   type="radio"
-                  name="inlineRadios"
-                  id="inlineRadio1"
-                  value="option1"
-                  />
-                  <label className="form-check-label" htmlFor="inlineRadio1">
-                  </label>
+                  name="sort"
+                  value="Followers"
+                  checked={sortOption === "Followers"}
+                  onChange={() => setSortOption("Followers")}
+                />
               </div>         
             </div>
             <hr></hr>     
           </div>
           <div className="col-12">
             <div className="d-flex justify-content-between align-items-center">
-              <span>Attribute 4</span>
+              <span>Upcoming Events</span>
               <div className="form-check">
                 <input
-                  className="form-check-input"
                   type="radio"
-                  name="inlineRadios"
-                  id="inlineRadio1"
-                  value="option1"
-                  />
-                  <label className="form-check-label" htmlFor="inlineRadio1">
-                  </label>
-              </div>         
-            </div>
-            <hr></hr>     
-          </div>
-          <div className="col-12">
-            <div className="d-flex justify-content-between align-items-center">
-              <span>Attribute 5</span>
-              <div className="form-check">
-                <input
-                  className="form-check-input"
-                  type="radio"
-                  name="inlineRadios"
-                  id="inlineRadio1"
-                  value="option1"
-                  />
-                  <label className="form-check-label" htmlFor="inlineRadio1">
-                  </label>
+                  name="sort"
+                  value="Upcoming_Event"
+                  checked={sortOption === "Upcoming_Event"}
+                  onChange={() => setSortOption("Upcoming_Event")}
+                />
               </div>         
             </div>
             <hr></hr>     
@@ -104,10 +117,10 @@ function FilterOverlay({ show, onClose }) {
         <div className="d-flex flex-column mt-auto mb-4 w-100">
           <hr></hr>
           <div className="d-flex justify-content-between">
-            <button type="button" className="btn btn-primary ms-2 me-2 w-100">
+            <button type="button" className="btn btn-primary ms-2 me-2 w-100" onClick={() => {handleReset();}}>
               Reset Filter
             </button>
-            <button type="button" className="btn btn-primary ms-2 me-2 w-100">
+            <button type="button" className="btn btn-primary ms-2 me-2 w-100" onClick={() => {handleApply();}}>
               Apply Filter
             </button>
           </div>
@@ -117,4 +130,4 @@ function FilterOverlay({ show, onClose }) {
   );
 }
 
-export default FilterOverlay;
+export default ArtistFilter;
