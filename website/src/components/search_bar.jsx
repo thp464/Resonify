@@ -1,6 +1,22 @@
-import { FaSearch } from "react-icons/fa"; 
+import { useState } from "react";
+import { FaSearch } from "react-icons/fa";
 
-function SearchBar() {
+function SearchBar({ onSearch }) {
+  const [query, setQuery] = useState("");
+
+  const handleSearch = () => {
+    if (onSearch) {
+      onSearch(query);
+    }
+
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") {
+      handleSearch();
+    }
+  };
+
   return (
     <div className="d-flex justify-content-center m-5">
       <div className="input-group" style={{ maxWidth: "400px", width: "100%" }}>
@@ -9,10 +25,14 @@ function SearchBar() {
           className="form-control"
           placeholder="Search..."
           aria-label="Search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={handleKeyDown} 
         />
         <span
           className="input-group-text bg-primary text-white"
-          style={{ cursor: "pointer"}}
+          style={{ cursor: "pointer" }}
+          onClick={handleSearch}
         >
           <FaSearch />
         </span>

@@ -25,7 +25,11 @@ function Genres() {
   const [showFilter, setShowFilter] = useState(false);
   const [isFilterApplied, setIsFilterApplied] = useState(false);
 
-  
+  // ========================================
+  // Search Bar
+  // ========================================
+  const [searchQuery, setsearchQuery] = useState("");
+
   // ========================================
   // Filters handlers
   // ========================================
@@ -34,11 +38,18 @@ function Genres() {
   };
 
 
+  // ========================================
+  // Search handlers
+  // ========================================
+  const querySubmitted = (query) => {
+    setsearchQuery(query);
+  }
   // Reset states when URL changes
   useEffect(() => {
     setIsFiltered(false);
     setSortOptionAPI(""); 
     setCurrentPage(1);
+    setsearchQuery("");
   }, [location.pathname]); 
   
 
@@ -51,9 +62,9 @@ function Genres() {
       setError(null);
       
       try {
-        const data = await fetchAllGenres(currentPage, ITEMS_PER_PAGE);
+        const data = await fetchAllGenres(currentPage, ITEMS_PER_PAGE, searchQuery);
         
-        if (data && data.genres && data.genres.length > 0) {
+        if (data && data.genres) {
           setGenres(data.genres);
           setTotalPages(data.total_pages);
           setTotalGenres(data.total_items);
@@ -69,7 +80,7 @@ function Genres() {
     }
     
     loadGenres();
-  }, [currentPage, isFilterApplied]);
+  }, [currentPage, isFilterApplied, searchQuery]);
 
   // ========================================
   // Pagination handlers
@@ -125,7 +136,7 @@ function Genres() {
         <small>Page {currentPage} of {totalPages}</small>
       </p>
 
-      <SearchBar />
+      <SearchBar onSearch={querySubmitted}/>
       <Filters onOpen={() => setShowFilter(true)} />
       <GenreFilter show={showFilter} onClose={() => setShowFilter(false)} onApplyFilter={handleApplyFilter} />
 

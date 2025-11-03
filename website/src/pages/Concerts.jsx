@@ -26,11 +26,17 @@ function Concerts() {
   const [showFilter, setShowFilter] = useState(false);
   const [isFilterApplied, setIsFilterApplied] = useState(false);
 
+  // ========================================
+  // Search Bar
+  // ========================================
+  const [searchQuery, setsearchQuery] = useState("");
+
   // Reset states when URL changes
   useEffect(() => {
     setIsFiltered(false);
     setSortOptionAPI(""); 
     setCurrentPage(1);
+    setsearchQuery(""); 
   }, [location.pathname]); 
 
 
@@ -43,9 +49,9 @@ function Concerts() {
       setError(null);
       
       try {
-        const data = await fetchAllConcerts(currentPage, ITEMS_PER_PAGE);
+        const data = await fetchAllConcerts(currentPage, ITEMS_PER_PAGE, searchQuery);
         
-        if (data && data.concerts && data.concerts.length > 0) {
+        if (data && data.concerts) {
           setConcerts(data.concerts);
           setTotalPages(data.total_pages);
           setTotalConcerts(data.total_items);
@@ -61,7 +67,7 @@ function Concerts() {
     }
     
     loadConcerts();
-  }, [currentPage, isFilterApplied]);
+  }, [currentPage, isFilterApplied, searchQuery]);
 
   // ========================================
   // Pagination handlers
@@ -78,6 +84,12 @@ function Concerts() {
     setIsFilterApplied(!isFilterApplied);
   };
 
+  // ========================================
+  // Search handlers
+  // ========================================
+  const querySubmitted = (query) => {
+    setsearchQuery(query);
+  }
 
   // ========================================
   // Loading state
@@ -129,7 +141,7 @@ function Concerts() {
         <small>Page {currentPage} of {totalPages}</small>
       </p>
 
-        <SearchBar />
+        <SearchBar onSearch={querySubmitted}/>
         <Filters onOpen={() => setShowFilter(true)}/>
         <ConcertFilter show={showFilter} onClose={() => setShowFilter(false)} onApplyFilter={handleApplyFilter} />
 

@@ -52,6 +52,7 @@ def get_all_artists():
         page = request.args.get('page', 1, type=int)
         per_page = request.args.get('per_page', 9, type=int)
         sort_option = request.args.get('sort', type=str)
+        search_query = request.args.get('search', type=str)
         
         valid_sort_columns = {
             "Popularity": "Popularity",
@@ -70,20 +71,23 @@ def get_all_artists():
             offset = (page - 1) * per_page
             total_pages = (total_items + per_page - 1) // per_page
             query = None
+            search = f"%{search_query}%" if search_query else "%%"
             if not sort_column:
                 query = text(f"""
                     SELECT *
                     FROM artist
+                    WHERE Name LIKE :search
                     LIMIT :limit OFFSET :offset
                 """)
             else: # Get paginated artists
                 query = text(f"""
                     SELECT *
                     FROM artist
+                    WHERE Name LIKE :search
                     ORDER BY {sort_column} DESC
                     LIMIT :limit OFFSET :offset
                 """)
-            result = conn.execute(query, {"limit": per_page, "offset": offset})
+            result = conn.execute(query, {"limit": per_page, "offset": offset, "search": search})
             artists = [dict(row._mapping) for row in result]
             
             return jsonify({
@@ -137,7 +141,7 @@ def get_all_concerts():
         page = request.args.get('page', 1, type=int)
         per_page = request.args.get('per_page', 9, type=int)
         sort_option = request.args.get('sort', type=str)
-        
+        search_query = request.args.get('search', type=str)
         valid_sort_columns = {
             "Event_name": "Event_name",
             "Date": "Date",
@@ -154,12 +158,14 @@ def get_all_concerts():
             offset = (page - 1) * per_page
             total_pages = (total_items + per_page - 1) // per_page
             query = None
+            search = f"%{search_query}%" if search_query else "%%"
             if not sort_column:
                 query = text(f"""
                     SELECT 
                     *, artist.Name as artist_name, artist.image_url as artist_image, event.image_url as event_image
                     FROM event
                     LEFT JOIN artist ON event.artist_id = artist.artist_id
+                    WHERE Event_name LIKE :search
                     LIMIT :limit OFFSET :offset
                 """)
             else: # Get paginated artists
@@ -168,12 +174,12 @@ def get_all_concerts():
                     *, artist.Name as artist_name, artist.image_url as artist_image, event.image_url as event_image
                     FROM event
                     LEFT JOIN artist ON event.artist_id = artist.artist_id
+                    WHERE Event_name LIKE :search
                     ORDER BY {sort_column} DESC
                     LIMIT :limit OFFSET :offset
                 """)
-            result = conn.execute(query, {"limit": per_page, "offset": offset})
+            result = conn.execute(query, {"limit": per_page, "offset": offset, "search": search})
             concerts = [dict(row._mapping) for row in result]
-            
             return jsonify({
                 'concerts': concerts,
                 'total_pages': total_pages,
@@ -259,7 +265,7 @@ def get_all_genres():
         page = request.args.get('page', 1, type=int)
         per_page = request.args.get('per_page', 9, type=int)
         sort_option = request.args.get('sort', type=str)
-        
+        search_query = request.args.get('search', type=str)
         valid_sort_columns = {
             "Name": "Name",
             "Instrumentation": "Instrumentation",
@@ -276,11 +282,13 @@ def get_all_genres():
             offset = (page - 1) * per_page
             total_pages = (total_items + per_page - 1) // per_page
             query = None
+            search = f"%{search_query}%" if search_query else "%%"
             if not sort_column:
                 query = text("""
                     SELECT 
                         *
                     FROM genre
+                    WHERE Name LIKE :search
                     LIMIT :limit OFFSET :offset
                 """)
             else:
@@ -288,11 +296,12 @@ def get_all_genres():
                     SELECT 
                         *
                     FROM genre
+                    WHERE Name LIKE :search
                     ORDER BY {sort_column} DESC
                     LIMIT :limit OFFSET :offset
                 """)
 
-            result = conn.execute(query, {"limit": per_page, "offset": offset})
+            result = conn.execute(query, {"limit": per_page, "offset": offset, "search": search})
             genres = [dict(row._mapping) for row in result]
             
             return jsonify({

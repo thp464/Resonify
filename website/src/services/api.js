@@ -12,6 +12,7 @@ import { getIsFiltered, getSortOptionAPI, getFilterOptionAPI } from "./filterAPI
 //     ? import.meta.env.VITE_API_URL
 //     : process.env.VITE_API_URL || "https://resonify.me/api";
 const API_BASE_URL = 'https://resonify.me/api';
+// const API_BASE_URL = 'http://localhost:5000/api';
 
 // ========================================
 // ARTIST API CALLS
@@ -24,13 +25,13 @@ const API_BASE_URL = 'https://resonify.me/api';
  * @param {number} perPage - Items per page (default: 9)
  * @returns {Promise<Object>} Object with artists, total_pages, current_page, total_items
  */
-export async function fetchAllArtists(page = 1, perPage = 9) {
+export async function fetchAllArtists(page = 1, perPage = 9, searchQuery = "") {
   try {
     let sortOption = "";
     if (getIsFiltered()) {
       sortOption = getSortOptionAPI();
     }
-    const response = await fetch(`${API_BASE_URL}/artists?page=${page}&per_page=${perPage}&sort=${sortOption}`);
+    const response = await fetch(`${API_BASE_URL}/artists?page=${page}&per_page=${perPage}&sort=${sortOption}&search=${encodeURIComponent(searchQuery)}`);
     if (!response.ok) throw new Error('Failed to fetch artists');
     return await response.json();
   } catch (error) {
@@ -72,13 +73,13 @@ export async function fetchArtistById(id) {
  * @param {number} perPage - Items per page (default: 9)
  * @returns {Promise<Object>} Object with concerts, total_pages, current_page, total_items
  */
-export async function fetchAllConcerts(page = 1, perPage = 9) {
+export async function fetchAllConcerts(page = 1, perPage = 9, searchQuery = "") {
   try {
     let sortOption = "";
     if (getIsFiltered()) {
       sortOption = getSortOptionAPI();
     }    
-    const response = await fetch(`${API_BASE_URL}/concerts?page=${page}&per_page=${perPage}sort=${sortOption}`);
+    const response = await fetch(`${API_BASE_URL}/concerts?page=${page}&per_page=${perPage}&sort=${sortOption}&search=${encodeURIComponent(searchQuery)}`);
     if (!response.ok) throw new Error('Failed to fetch concerts');
     return await response.json();
   } catch (error) {
@@ -120,13 +121,13 @@ export async function fetchConcertById(id) {
  * @param {number} perPage - Items per page (default: 9)
  * @returns {Promise<Object>} Object with genres, total_pages, current_page, total_items
  */
-export async function fetchAllGenres(page = 1, perPage = 9) {
+export async function fetchAllGenres(page = 1, perPage = 9, searchQuery = "") {
   try {
     let sortOption = "";
     if (getIsFiltered()) {
       sortOption = getSortOptionAPI();
     }   
-    const response = await fetch(`${API_BASE_URL}/genres?page=${page}&per_page=${perPage}&sort=${sortOption}`);
+    const response = await fetch(`${API_BASE_URL}/genres?page=${page}&per_page=${perPage}&sort=${sortOption}&search=${encodeURIComponent(searchQuery)}`);
     if (!response.ok) throw new Error('Failed to fetch genres');
     return await response.json();
   } catch (error) {
@@ -174,3 +175,11 @@ export async function fetchGenreByName(genreName) {
   }
 }
 
+/**
+ *   Search functionality
+ * 
+ * */
+
+export async function searchArtists(query) {
+
+}

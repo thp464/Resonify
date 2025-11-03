@@ -26,12 +26,17 @@ function Artists() {
   const [showFilter, setShowFilter] = useState(false);
   const [isFilterApplied, setIsFilterApplied] = useState(false);
 
+  // ========================================
+  // Search Bar
+  // ========================================
+  const [searchQuery, setsearchQuery] = useState("");
 
   // Reset states when URL changes
   useEffect(() => {
     setIsFiltered(false);
     setSortOptionAPI(""); 
     setCurrentPage(1);
+    setsearchQuery("");
   }, [location.pathname]); 
 
   // ========================================
@@ -42,15 +47,15 @@ function Artists() {
       setLoading(true);
       setError(null);
       try {
-        const data = await fetchAllArtists(currentPage, ITEMS_PER_PAGE);
+        const data = await fetchAllArtists(currentPage, ITEMS_PER_PAGE, searchQuery);
         
-        if (data && data.artists && data.artists.length > 0) {
-          setArtists(data.artists);
-          setTotalPages(data.total_pages);
-          setTotalArtists(data.total_items);
-        } else {
-          setError("No artists found");
-        }
+      if (data && data.artists) {
+        setArtists(data.artists);
+        setTotalPages(data.total_pages);
+        setTotalArtists(data.total_items);
+      } else {
+        setError("No artists found");
+      }
       } catch (err) {
         setError("Failed to load artists");
         console.error(err);
@@ -60,7 +65,7 @@ function Artists() {
     }
     
     loadArtists();
-  }, [currentPage, isFilterApplied]); // Re-fetch when page changes or filter is applied
+  }, [currentPage, isFilterApplied, searchQuery]); // Re-fetch when page changes or filter is applied
 
   // ========================================
   // Pagination handlers
@@ -76,6 +81,13 @@ function Artists() {
   const handleApplyFilter = (isApplyFilter) => {
     setIsFilterApplied(!isFilterApplied);
   };
+
+  // ========================================
+  // Search handlers
+  // ========================================
+  const querySubmitted = (query) => {
+    setsearchQuery(query);
+  }
 
   // ========================================
   // Loading state
@@ -123,7 +135,7 @@ function Artists() {
         <small>Page {currentPage} of {totalPages}</small>
       </p>
 
-        <SearchBar />
+        <SearchBar onSearch={querySubmitted}/>
         <Filters onOpen={() => setShowFilter(true)}/>
         <ArtistFilter
           show={showFilter}
