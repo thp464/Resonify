@@ -1,11 +1,23 @@
+/* Hidden by default */
 .overlay {
-    background-color: rgb(65, 65, 65);
-    z-index: 2;
-    transition: transform 0.4s ease;
-    transform: translateX(-100%);
-    width: 20%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 0;                       /* NO CLICK AREA WHEN HIDDEN */
+  background-color: rgb(65, 65, 65);
+  z-index: 1050;                  /* stays above grid */
+  overflow-y: auto;               /* scroll inside the panel */
+  
+  transform: translateX(-100%);   /* slide off screen */
+  transition: transform 0.4s ease, width 0s 0.4s; 
+  pointer-events: none;           /* prevent blocking the page when hidden */
 }
 
+/* Visible overlay */
 .overlay.show {
-  transform: translateX(0); 
+  width: 320px;                   /* width of slide-out panel */
+  transform: translateX(0);       /* slide into view */
+  transition: transform 0.4s ease;
+  pointer-events: auto;           /* clickable again */
 }

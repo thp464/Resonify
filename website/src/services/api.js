@@ -28,10 +28,20 @@ const API_BASE_URL = 'https://resonify.me/api';
 export async function fetchAllArtists(page = 1, perPage = 9, searchQuery = "") {
   try {
     let sortOption = "";
+    const filters = getFilterOptionAPI();
+    let filterParams = "";
+    if (filters) {
+    if (filters.genre) filterParams += `&genre=${filters.genre}`;
+    if (filters.followersMin) filterParams += `&follow_min=${filters.followersMin}`;
+    if (filters.followersMax) filterParams += `&follow_max=${filters.followersMax}`;
+    }
+
     if (getIsFiltered()) {
       sortOption = getSortOptionAPI();
     }
-    const response = await fetch(`${API_BASE_URL}/artists?page=${page}&per_page=${perPage}&sort=${sortOption}&search=${encodeURIComponent(searchQuery)}`);
+    const response = await fetch(
+  `${API_BASE_URL}/artists?page=${page}&per_page=${perPage}&sort=${sortOption}&search=${encodeURIComponent(searchQuery)}${filterParams}`
+);
     if (!response.ok) throw new Error('Failed to fetch artists');
     return await response.json();
   } catch (error) {
@@ -76,10 +86,22 @@ export async function fetchArtistById(id) {
 export async function fetchAllConcerts(page = 1, perPage = 9, searchQuery = "") {
   try {
     let sortOption = "";
+    const filters = getFilterOptionAPI();
+    let filterParams = "";
+    if (filters) {
+    if (filters.genre) filterParams += `&genre=${filters.genre}`;
+    if (filters.city) filterParams += `&city=${filters.city}`;
+    if (filters.state) filterParams += `&state=${filters.state}`;
+    if (filters.startDate) filterParams += `&startDate=${filters.startDate}`;
+    if (filters.endDate) filterParams += `&endDate=${filters.endDate}`;
+  }
+
     if (getIsFiltered()) {
       sortOption = getSortOptionAPI();
     }    
-    const response = await fetch(`${API_BASE_URL}/concerts?page=${page}&per_page=${perPage}&sort=${sortOption}&search=${encodeURIComponent(searchQuery)}`);
+    const response = await fetch(
+  `${API_BASE_URL}/concerts?page=${page}&per_page=${perPage}&sort=${sortOption}&search=${encodeURIComponent(searchQuery)}${filterParams}`
+);
     if (!response.ok) throw new Error('Failed to fetch concerts');
     return await response.json();
   } catch (error) {
@@ -124,10 +146,22 @@ export async function fetchConcertById(id) {
 export async function fetchAllGenres(page = 1, perPage = 9, searchQuery = "") {
   try {
     let sortOption = "";
+    const filters = getFilterOptionAPI();
+    let filterParams = "";
+    if (filters) {
+    if (filters.mood) filterParams += `&mood=${filters.mood}`;
+    if (filters.origin) filterParams += `&origin=${filters.origin}`;
+    if (filters.instrumentation) filterParams += `&instrumentation=${filters.instrumentation}`;
+    if (filters.subtag) filterParams += `&subtag=${filters.subtag}`;
+  }
+
     if (getIsFiltered()) {
       sortOption = getSortOptionAPI();
     }   
-    const response = await fetch(`${API_BASE_URL}/genres?page=${page}&per_page=${perPage}&sort=${sortOption}&search=${encodeURIComponent(searchQuery)}`);
+    const response = await fetch(
+  `${API_BASE_URL}/genres?page=${page}&per_page=${perPage}&sort=${sortOption}&search=${encodeURIComponent(searchQuery)}${filterParams}`
+  );
+
     if (!response.ok) throw new Error('Failed to fetch genres');
     return await response.json();
   } catch (error) {
@@ -175,11 +209,40 @@ export async function fetchGenreByName(genreName) {
   }
 }
 
+
+export async function searchAll(query) {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/search?q=${encodeURIComponent(query)}`
+    );
+    if (!response.ok) throw new Error("Search failed");
+    return await response.json();
+  } catch (e) {
+    console.error("Search error:", e);
+    return { query, artists: [], concerts: [], genres: [] };
+  }
+}
+
+
+
+
+
+
 /**
  *   Search functionality
  * 
  * */
 
 export async function searchArtists(query) {
-
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/search?q=${encodeURIComponent(query)}`
+    );
+    if (!response.ok) throw new Error("Search failed");
+    return await response.json();
+  } catch (error) {
+    console.error("Error searching:", error);
+    return { query, artists: [], concerts: [], genres: [] };
+  }
 }
+

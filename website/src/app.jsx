@@ -16,6 +16,10 @@ import Genres from './pages/Genres';
 import ArtistPage from './pages/ArtistPage';
 import ConcertPage from './pages/ConcertPage';
 import GenrePage from './pages/GenrePage';
+
+
+import SearchResults from "./pages/SearchResults.jsx";
+
 // ========================================
 // END NEW CODE
 // ========================================
@@ -44,6 +48,10 @@ function App() {
         <Route path="/artists/:id" element={<ArtistPage />} />
         <Route path="/concerts/:id" element={<ConcertPage />} />
         <Route path="/genres/:id" element={<GenrePage />} />
+
+
+        <Route path="/search" element={<SearchResults />} />
+
         {/* ========================================
             END NEW CODE
             ======================================== */}

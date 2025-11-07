@@ -6,8 +6,13 @@ import ConcertFilter from '../components/concert_filter.jsx'
 import SearchBar from "../components/search_bar.jsx";
 import { setSortOptionAPI, setIsFiltered } from '../services/filterAPI';
 import '../styles/model.css';
+import { useLocation } from "react-router-dom";
+
+
+
 
 function Concerts() {
+  const location = useLocation();
   const [concerts, setConcerts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -74,6 +79,9 @@ function Concerts() {
   // ========================================
   const goToFirstPage = () => setCurrentPage(1);
   const goToPreviousPage = () => setCurrentPage(prev => Math.max(1, prev - 1));
+  const fetchPage = (pageNum) => {
+  setCurrentPage(pageNum);
+ };
   const goToNextPage = () => setCurrentPage(prev => Math.min(totalPages, prev + 1));
   const goToLastPage = () => setCurrentPage(totalPages);
 
@@ -127,6 +135,8 @@ function Concerts() {
   return (
     <div className="container mt-5 pt-5">
       <h1 className="text-center mb-4 mt-5">Concerts</h1>
+     
+
       
       {/* ========================================
           PHASE II REQUIREMENT: Show total instances and pages

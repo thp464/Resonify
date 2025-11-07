@@ -8,7 +8,8 @@
 
 let isFiltered = false;
 let sortOption = "";
-let filterOption = "";
+let filterOption = {};
+let sortDirection = "asc";
 
 export const setIsFiltered = (value) => {
   isFiltered = value;

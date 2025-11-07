@@ -1,15 +1,20 @@
 import { useState } from "react";
 import { FaSearch } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
+
 
 function SearchBar({ onSearch }) {
   const [query, setQuery] = useState("");
+  const navigate = useNavigate();
 
-  const handleSearch = () => {
-    if (onSearch) {
-      onSearch(query);
-    }
 
-  };
+ const handleSearch = () => {
+  if (onSearch) {
+    onSearch(query);
+  } else {
+    navigate(`/search?q=${encodeURIComponent(query)}`);
+  }
+};
 
   const handleKeyDown = (e) => {
     if (e.key === "Enter") {

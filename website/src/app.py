@@ -4,27 +4,20 @@ from flask_cors import CORS
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
 
-# Load environment variables from .env file
 load_dotenv()
 
-# Read database credentials
 DB_USER = os.getenv("DB_USER")
 DB_PASS = os.getenv("DB_PASS")
 DB_HOST = os.getenv("DB_HOST", "127.0.0.1")
 DB_PORT = os.getenv("DB_PORT", "3306")
 DB_NAME = os.getenv("DB_NAME")
 
-# Create SQLAlchemy connection URL
 DATABASE_URL = f"mysql+pymysql://{DB_USER}:{DB_PASS}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
 
-# Initialize Flask app
 app = Flask(__name__)
-CORS(app, origins=["https://www.resonify.me",
-                   "http://localhost:5173"])
-# CORS(app, orgins="http://localhost:5173")
+CORS(app, origins=["https://www.resonify.me", "http://localhost:5173"])
 application = app
 
-# Create SQLAlchemy engine
 engine = create_engine(DATABASE_URL)
 
 @app.route("/")
@@ -35,25 +28,61 @@ def home():
 def homeAPI():
     return jsonify({"message": "Resonify API is running!"})
 
+@app.route("/api/search", strict_slashes=False)
+def global_search():
+    try:
+        q = request.args.get("q", "", type=str)
+        like = f"%{q}%" if q else "%%"
+        with engine.connect() as conn:
+            artists = conn.execute(text("""
+                SELECT artist_id, Name, Genre, Popularity, Followers, image_url
+                FROM artist
+                WHERE Name LIKE :like OR Genre LIKE :like
+                ORDER BY Popularity DESC
+                LIMIT 20
+            """), {"like": like}).mappings().all()
 
-# ========================================
-# ARTIST ENDPOINTS
-# ========================================
+            concerts = conn.execute(text("""
+                SELECT e.event_id, e.Event_name, e.Date, e.City, e.State, e.Country, e.image_url,
+                       a.artist_id, a.Name AS artist_name
+                FROM event e
+                LEFT JOIN artist a ON e.artist_id = a.artist_id
+                WHERE e.Event_name LIKE :like OR a.Name LIKE :like OR e.City LIKE :like
+                ORDER BY e.Date ASC
+                LIMIT 20
+            """), {"like": like}).mappings().all()
+
+            genres = conn.execute(text("""
+                SELECT genre_id, Name, Mood, Instrumentation, Origin
+                FROM genre
+                WHERE Name LIKE :like OR Mood LIKE :like OR Instrumentation LIKE :like
+                ORDER BY Name ASC
+                LIMIT 20
+            """), {"like": like}).mappings().all()
+
+        return jsonify({
+            "query": q,
+            "artists": [dict(r) for r in artists],
+            "concerts": [dict(r) for r in concerts],
+            "genres": [dict(r) for r in genres]
+        })
+    except Exception as e:
+        return jsonify({"error": str(e), "query": q, "artists": [], "concerts": [], "genres": []}), 500
 
 @app.route("/api/artists", strict_slashes=False)
 def get_all_artists():
-    """
-    Returns all artists with PAGINATION
-    Query params: ?page=1&per_page=9
-    Used by: Artists.jsx grid page
-    """
     try:
-        # Get pagination parameters from URL
         page = request.args.get('page', 1, type=int)
         per_page = request.args.get('per_page', 9, type=int)
         sort_option = request.args.get('sort', type=str)
         search_query = request.args.get('search', type=str)
-        
+        genre_filter = request.args.get('genre', type=str)
+        follow_min = request.args.get('follow_min', type=int)
+        follow_max = request.args.get('follow_max', type=int)
+
+        if genre_filter == "":
+            genre_filter = None
+
         valid_sort_columns = {
             "Popularity": "Popularity",
             "Name": "Name",
@@ -62,34 +91,62 @@ def get_all_artists():
         }
         sort_column = valid_sort_columns.get(sort_option)
 
+        search = f"%{search_query}%" if search_query else "%%"
+
         with engine.connect() as conn:
-            # Get total count of artists
-            count_result = conn.execute(text("SELECT COUNT(*) as count FROM artist"))
+            count_query = text("""
+                SELECT COUNT(*) 
+                FROM artist
+                WHERE Name LIKE :search
+                AND (:genre IS NULL OR Genre = :genre)
+                AND (:follow_min IS NULL OR Followers >= :follow_min)
+                AND (:follow_max IS NULL OR Followers <= :follow_max)
+            """)
+
+            count_result = conn.execute(count_query, {
+                "search": search,
+                "genre": genre_filter,
+                "follow_min": follow_min,
+                "follow_max": follow_max
+            })
             total_items = count_result.scalar()
-            
-            # Calculate pagination
+
             offset = (page - 1) * per_page
             total_pages = (total_items + per_page - 1) // per_page
-            query = None
-            search = f"%{search_query}%" if search_query else "%%"
+
             if not sort_column:
-                query = text(f"""
+                query = text("""
                     SELECT *
                     FROM artist
                     WHERE Name LIKE :search
+                    AND (:genre IS NULL OR Genre = :genre)
+                    AND (:follow_min IS NULL OR Followers >= :follow_min)
+                    AND (:follow_max IS NULL OR Followers <= :follow_max)
                     LIMIT :limit OFFSET :offset
                 """)
-            else: # Get paginated artists
+            else:
                 query = text(f"""
                     SELECT *
                     FROM artist
                     WHERE Name LIKE :search
+                    AND (:genre IS NULL OR Genre = :genre)
+                    AND (:follow_min IS NULL OR Followers >= :follow_min)
+                    AND (:follow_max IS NULL OR Followers <= :follow_max)
                     ORDER BY {sort_column} DESC
                     LIMIT :limit OFFSET :offset
                 """)
-            result = conn.execute(query, {"limit": per_page, "offset": offset, "search": search})
+
+            result = conn.execute(query, {
+                "limit": per_page,
+                "offset": offset,
+                "search": search,
+                "genre": genre_filter,
+                "follow_min": follow_min,
+                "follow_max": follow_max
+            })
+
             artists = [dict(row._mapping) for row in result]
-            
+
             return jsonify({
                 'artists': artists,
                 'total_pages': total_pages,
@@ -102,10 +159,6 @@ def get_all_artists():
 
 @app.route("/api/artists/<int:artist_id>", strict_slashes=False)
 def get_artist(artist_id):
-    """
-    Returns single artist by ID with ALL fields
-    Used by: ArtistPage.jsx when viewing /artists/5
-    """
     try:
         with engine.connect() as conn:
             query = text("""
@@ -115,7 +168,6 @@ def get_artist(artist_id):
                 LEFT JOIN event ON artist.event_id = event.event_id
                 WHERE artist.artist_id = :id
             """)
-            
             result = conn.execute(query, {"id": artist_id})
             artist = result.mappings().first()
             if artist:
@@ -126,60 +178,58 @@ def get_artist(artist_id):
         return jsonify({"error": str(e)}), 500
 
 
-# ========================================
-# CONCERT ENDPOINTS
-# ========================================
-
 @app.route("/api/concerts", strict_slashes=False)
 def get_all_concerts():
-    """
-    Returns all concerts with PAGINATION
-    Query params: ?page=1&per_page=9
-    Used by: Concerts.jsx grid page
-    """
     try:
         page = request.args.get('page', 1, type=int)
         per_page = request.args.get('per_page', 9, type=int)
         sort_option = request.args.get('sort', type=str)
         search_query = request.args.get('search', type=str)
+
         valid_sort_columns = {
             "Event_name": "Event_name",
             "Date": "Date",
             "Venue_name": "Venue_name"
         }
         sort_column = valid_sort_columns.get(sort_option)
-        
+
+        search = f"%{search_query}%" if search_query else "%%"
+
         with engine.connect() as conn:
-            # Get total count
             count_result = conn.execute(text("SELECT COUNT(*) as count FROM event"))
             total_items = count_result.scalar()
-            
-            # Calculate pagination
+
             offset = (page - 1) * per_page
             total_pages = (total_items + per_page - 1) // per_page
-            query = None
-            search = f"%{search_query}%" if search_query else "%%"
+
             if not sort_column:
-                query = text(f"""
+                query = text("""
                     SELECT 
-                    *, artist.Name as artist_name, artist.image_url as artist_image, event.image_url as event_image
+                        *, artist.Name as artist_name, artist.image_url as artist_image, event.image_url as event_image
                     FROM event
                     LEFT JOIN artist ON event.artist_id = artist.artist_id
                     WHERE Event_name LIKE :search
                     LIMIT :limit OFFSET :offset
                 """)
-            else: # Get paginated artists
+            else:
                 query = text(f"""
                     SELECT 
-                    *, artist.Name as artist_name, artist.image_url as artist_image, event.image_url as event_image
+                        *, artist.Name as artist_name, artist.image_url as artist_image, event.image_url as event_image
                     FROM event
                     LEFT JOIN artist ON event.artist_id = artist.artist_id
                     WHERE Event_name LIKE :search
                     ORDER BY {sort_column} DESC
                     LIMIT :limit OFFSET :offset
                 """)
-            result = conn.execute(query, {"limit": per_page, "offset": offset, "search": search})
+
+            result = conn.execute(query, {
+                "limit": per_page,
+                "offset": offset,
+                "search": search
+            })
+
             concerts = [dict(row._mapping) for row in result]
+
             return jsonify({
                 'concerts': concerts,
                 'total_pages': total_pages,
@@ -187,7 +237,6 @@ def get_all_concerts():
                 'total_items': total_items
             })
     except Exception as e:
-        # If events table doesn't exist yet, return empty
         return jsonify({
             'concerts': [],
             'total_pages': 0,
@@ -198,10 +247,6 @@ def get_all_concerts():
 
 @app.route("/api/concerts/<event_id>", strict_slashes=False)
 def get_concert(event_id):
-    """
-    Returns single concert by ID with artist + genre info.
-    Works with your actual schema (event → artist → genre).
-    """
     try:
         with engine.connect() as conn:
             query = text("""
@@ -217,26 +262,22 @@ def get_concert(event_id):
                     e.Min_price,
                     e.Max_price,
                     e.image_url AS event_image,
-
                     a.artist_id,
                     a.Name AS artist_name,
                     a.image_url AS artist_image,
                     a.spotify_url,
                     a.Popularity,
                     a.Language,
-
                     g.genre_id,
                     g.Name AS genre_name,
                     g.Mood,
                     g.Instrumentation,
                     g.Origin
-
                 FROM event e
                 LEFT JOIN artist a ON e.artist_id = a.artist_id
                 LEFT JOIN genre g ON a.genre_id = g.genre_id
                 WHERE e.event_id = :id
             """)
-
             result = conn.execute(query, {"id": event_id})
             concert = result.mappings().first()
 
@@ -244,66 +285,59 @@ def get_concert(event_id):
                 return jsonify(dict(concert))
             else:
                 return jsonify({"error": "Concert not found"}), 404
-
     except Exception as e:
-        print("ERROR in get_concert:", e)
         return jsonify({"error": str(e)}), 500
 
 
-# ========================================
-# GENRE ENDPOINTS (UPDATED FOR PHASE 2)
-# ========================================
-
 @app.route("/api/genres", strict_slashes=False)
 def get_all_genres():
-    """
-    Returns all genres with PAGINATION
-    Query params: ?page=1&per_page=9
-    Used by: Genres.jsx grid page
-    """
-    try:    
+    try:
         page = request.args.get('page', 1, type=int)
         per_page = request.args.get('per_page', 9, type=int)
         sort_option = request.args.get('sort', type=str)
         search_query = request.args.get('search', type=str)
+
         valid_sort_columns = {
             "Name": "Name",
             "Instrumentation": "Instrumentation",
             "Origin": "Origin",
             "Mood": "Mood"
         }
-        sort_column = valid_sort_columns.get(sort_option)       
+        sort_column = valid_sort_columns.get(sort_option)
+
+        search = f"%{search_query}%" if search_query else "%%"
+
         with engine.connect() as conn:
-            # Get total count of genres
             count_result = conn.execute(text("SELECT COUNT(*) as count FROM genre"))
             total_items = count_result.scalar()
-            
-            # Calculate pagination
+
             offset = (page - 1) * per_page
             total_pages = (total_items + per_page - 1) // per_page
-            query = None
-            search = f"%{search_query}%" if search_query else "%%"
+
             if not sort_column:
                 query = text("""
-                    SELECT 
-                        *
+                    SELECT *
                     FROM genre
                     WHERE Name LIKE :search
                     LIMIT :limit OFFSET :offset
                 """)
             else:
                 query = text(f"""
-                    SELECT 
-                        *
+                    SELECT *
                     FROM genre
                     WHERE Name LIKE :search
                     ORDER BY {sort_column} DESC
                     LIMIT :limit OFFSET :offset
                 """)
 
-            result = conn.execute(query, {"limit": per_page, "offset": offset, "search": search})
+            result = conn.execute(query, {
+                "limit": per_page,
+                "offset": offset,
+                "search": search
+            })
+
             genres = [dict(row._mapping) for row in result]
-            
+
             return jsonify({
                 'genres': genres,
                 'total_pages': total_pages,
@@ -311,8 +345,6 @@ def get_all_genres():
                 'total_items': total_items
             })
     except Exception as e:
-        # If genres table doesn't exist yet, return empty
-        print(f"Error fetching genres: {e}")
         return jsonify({
             'genres': [],
             'total_pages': 0,
@@ -323,9 +355,6 @@ def get_all_genres():
 
 @app.route("/api/genres/<int:genre_id>", strict_slashes=False)
 def get_genre_by_id(genre_id):
-    """
-    Returns single genre by ID with its artists and concerts.
-    """
     try:
         with engine.connect() as conn:
             genre_query = text("""
@@ -382,24 +411,14 @@ def get_genre_by_id(genre_id):
                 "concerts": concerts,
                 "concert_count": len(concerts)
             })
-
     except Exception as e:
-        print("ERROR in get_genre_by_id:", e)
         return jsonify({"error": str(e)}), 500
-
-
 
 
 @app.route("/api/genres/name/<genre_name>", strict_slashes=False)
 def get_genre_by_name(genre_name):
-    """
-    Returns genre by name with related artists
-    Alternative endpoint for accessing genres by name
-    Used by: Links from artist pages that use genre names
-    """
     try:
         with engine.connect() as conn:
-            # Get genre details by name
             genre_query = text("""
                 SELECT 
                     genre_id,
@@ -411,12 +430,10 @@ def get_genre_by_name(genre_name):
                 FROM genre 
                 WHERE name = :genre_name
             """)
-            
             result = conn.execute(genre_query, {"genre_name": genre_name})
             genre = result.mappings().first()
-            
+
             if not genre:
-                # If genre not in Last.fm table, return basic info
                 return jsonify({
                     "name": genre_name,
                     "reach": 0,
@@ -426,10 +443,9 @@ def get_genre_by_name(genre_name):
                     "related_artists": [],
                     "artist_count": 0
                 })
-            
+
             genre_dict = dict(genre)
-            
-            # Get artists in this genre
+
             artists_query = text("""
                 SELECT 
                     artist_id,
@@ -445,18 +461,14 @@ def get_genre_by_name(genre_name):
                 ORDER BY Popularity DESC
                 LIMIT 20
             """)
-            
             artist_result = conn.execute(artists_query, {"genre_name": genre_name})
             artists = [dict(row._mapping) for row in artist_result]
-            
-            response = {
+
+            return jsonify({
                 **genre_dict,
                 'related_artists': artists,
                 'artist_count': len(artists)
-            }
-            
-            return jsonify(response)
-            
+            })
     except Exception as e:
         return jsonify({"error": str(e)}), 404
 

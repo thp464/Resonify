@@ -6,16 +6,33 @@ import { setIsFiltered, setSortOptionAPI, setFilterOptionAPI, getSortOptionAPI }
 function ArtistFilter({ show, onClose, onApplyFilter }) {
 
   const [sortOption, setSortOption] = useState("");
+  const [genreFilter, setGenreFilter] = useState("");
+  const [followersMin, setFollowersMin] = useState("");
+  const [followersMax, setFollowersMax] = useState("");
+
   const handleApply = () => {
-    setIsFiltered(true);
-    setSortOptionAPI(sortOption);
-    onApplyFilter(true);
-    onClose();
-  };
+  setIsFiltered(true);
+  setSortOptionAPI(sortOption);
+
+  setFilterOptionAPI({
+    genre: genreFilter,
+    followersMin,
+    followersMax
+  });
+
+  onApplyFilter(true);
+  onClose();
+};
+
+
   const handleReset = () => {
     setIsFiltered(false);
     setSortOptionAPI("");
     onApplyFilter(false);
+    setFilterOptionAPI({});      // <—— clear stored filters
+    setGenreFilter("");
+    setFollowersMin("");
+    setFollowersMax("");
     onClose();
     
   };
@@ -37,17 +54,53 @@ function ArtistFilter({ show, onClose, onApplyFilter }) {
         <div className="d-flex justify-content-between align-items-center mt-4 ms-3 me-3">
           <h5 className="text-start">Filter</h5>
         </div>
+
+
         <div className="row g-4 m-4 text-start">
-          <div className="col-12">
-            <div className="d-flex justify-content-between align-items-center">
-              <span>Genre</span>
-              <FaArrowRight size={22} />
-            </div>
-            <hr></hr>
-          </div>
-            
-            
-        </div>
+
+  {/* Genre Filter */}
+  <div className="col-12">
+    <label className="form-label">Genre</label>
+    <input
+      type="text"
+      className="form-control"
+      value={genreFilter}
+      onChange={(e) => setGenreFilter(e.target.value)}
+      placeholder="e.g. Rock"
+    />
+    <hr />
+  </div>
+
+  {/* Min Followers */}
+  <div className="col-12">
+    <label className="form-label">Min Followers</label>
+    <input
+      type="number"
+      className="form-control"
+      value={followersMin}
+      onChange={(e) => setFollowersMin(e.target.value)}
+      placeholder="e.g. 100000"
+    />
+    <hr />
+  </div>
+
+  {/* Max Followers */}
+  <div className="col-12">
+    <label className="form-label">Max Followers</label>
+    <input
+      type="number"
+      className="form-control"
+      value={followersMax}
+      onChange={(e) => setFollowersMax(e.target.value)}
+      placeholder="e.g. 1000000"
+    />
+    <hr />
+  </div>
+
+</div>
+
+
+
         <div className="d-flex justify-content-between align-items-center mt-4 ms-3 me-3">
           <h5 className="text-start">Sort By</h5>
         </div>
