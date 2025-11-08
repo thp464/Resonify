@@ -20,45 +20,75 @@ application = app
 
 engine = create_engine(DATABASE_URL)
 
+
 @app.route("/")
 def home():
     return jsonify({"message": "Resonify API is running!"})
+
 
 @app.route("/api", strict_slashes=False)
 def homeAPI():
     return jsonify({"message": "Resonify API is running!"})
 
+
 @app.route("/api/search", strict_slashes=False)
 def global_search():
     try:
-        q = request.args.get("q", "", type=str)
-        like = f"%{q}%" if q else "%%"
+        q = request.args.get("q", "", type=str).strip()
+
+        if not q:
+            return jsonify({"query": q, "artists": [], "concerts": [], "genres": []})
+
+        words = q.split()
+        params = {f"w{i}": f"%{w}%" for i, w in enumerate(words)}
+
+        def build_conditions(columns):
+            groups = []
+            for wi in range(len(words)):
+                or_block = " OR ".join([f"{col} LIKE :w{wi}" for col in columns])
+                groups.append(f"({or_block})")
+            return " AND ".join(groups)
+
+        artist_where = build_conditions(["Name", "Genre"])
+        concert_where = build_conditions(["e.Event_name", "a.Name", "e.City"])
+        genre_where = build_conditions(["Name", "Mood", "Instrumentation", "Origin"])
+
         with engine.connect() as conn:
-            artists = conn.execute(text("""
-                SELECT artist_id, Name, Genre, Popularity, Followers, image_url
-                FROM artist
-                WHERE Name LIKE :like OR Genre LIKE :like
-                ORDER BY Popularity DESC
-                LIMIT 20
-            """), {"like": like}).mappings().all()
 
-            concerts = conn.execute(text("""
-                SELECT e.event_id, e.Event_name, e.Date, e.City, e.State, e.Country, e.image_url,
-                       a.artist_id, a.Name AS artist_name
-                FROM event e
-                LEFT JOIN artist a ON e.artist_id = a.artist_id
-                WHERE e.Event_name LIKE :like OR a.Name LIKE :like OR e.City LIKE :like
-                ORDER BY e.Date ASC
-                LIMIT 20
-            """), {"like": like}).mappings().all()
+            artists = conn.execute(
+                text(f"""
+                    SELECT artist_id, Name, Genre, Popularity, Followers, image_url
+                    FROM artist
+                    WHERE {artist_where}
+                    ORDER BY Popularity DESC
+                    LIMIT 20
+                """),
+                params
+            ).mappings().all()
 
-            genres = conn.execute(text("""
-                SELECT genre_id, Name, Mood, Instrumentation, Origin
-                FROM genre
-                WHERE Name LIKE :like OR Mood LIKE :like OR Instrumentation LIKE :like
-                ORDER BY Name ASC
-                LIMIT 20
-            """), {"like": like}).mappings().all()
+            concerts = conn.execute(
+                text(f"""
+                    SELECT e.event_id, e.Event_name, e.Date, e.City, e.State, e.Country, e.image_url,
+                           a.artist_id, a.Name AS artist_name
+                    FROM event e
+                    LEFT JOIN artist a ON e.artist_id = a.artist_id
+                    WHERE {concert_where}
+                    ORDER BY e.Date ASC
+                    LIMIT 20
+                """),
+                params
+            ).mappings().all()
+
+            genres = conn.execute(
+                text(f"""
+                    SELECT genre_id, Name, Mood, Instrumentation, Origin
+                    FROM genre
+                    WHERE {genre_where}
+                    ORDER BY Name ASC
+                    LIMIT 20
+                """),
+                params
+            ).mappings().all()
 
         return jsonify({
             "query": q,
@@ -66,8 +96,16 @@ def global_search():
             "concerts": [dict(r) for r in concerts],
             "genres": [dict(r) for r in genres]
         })
+
     except Exception as e:
-        return jsonify({"error": str(e), "query": q, "artists": [], "concerts": [], "genres": []}), 500
+        return jsonify({
+            "error": str(e),
+            "query": q,
+            "artists": [],
+            "concerts": [],
+            "genres": []
+        }), 500
+
 
 @app.route("/api/artists", strict_slashes=False)
 def get_all_artists():
@@ -103,13 +141,12 @@ def get_all_artists():
                 AND (:follow_max IS NULL OR Followers <= :follow_max)
             """)
 
-            count_result = conn.execute(count_query, {
+            total_items = conn.execute(count_query, {
                 "search": search,
                 "genre": genre_filter,
                 "follow_min": follow_min,
                 "follow_max": follow_max
-            })
-            total_items = count_result.scalar()
+            }).scalar()
 
             offset = (page - 1) * per_page
             total_pages = (total_items + per_page - 1) // per_page
@@ -132,7 +169,7 @@ def get_all_artists():
                     AND (:genre IS NULL OR Genre = :genre)
                     AND (:follow_min IS NULL OR Followers >= :follow_min)
                     AND (:follow_max IS NULL OR Followers <= :follow_max)
-                    ORDER BY {sort_column} DESC
+                    ORDER BY {sort_column} ASC
                     LIMIT :limit OFFSET :offset
                 """)
 
@@ -168,12 +205,13 @@ def get_artist(artist_id):
                 LEFT JOIN event ON artist.event_id = event.event_id
                 WHERE artist.artist_id = :id
             """)
-            result = conn.execute(query, {"id": artist_id})
-            artist = result.mappings().first()
-            if artist:
-                return jsonify(dict(artist))
+            result = conn.execute(query, {"id": artist_id}).mappings().first()
+
+            if result:
+                return jsonify(dict(result))
             else:
                 return jsonify({"error": "Artist not found"}), 404
+
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
@@ -196,8 +234,11 @@ def get_all_concerts():
         search = f"%{search_query}%" if search_query else "%%"
 
         with engine.connect() as conn:
-            count_result = conn.execute(text("SELECT COUNT(*) as count FROM event"))
-            total_items = count_result.scalar()
+            total_items = conn.execute(text("""
+                SELECT COUNT(*)
+                FROM event
+                WHERE Event_name LIKE :search
+            """), {"search": search}).scalar()
 
             offset = (page - 1) * per_page
             total_pages = (total_items + per_page - 1) // per_page
@@ -205,30 +246,32 @@ def get_all_concerts():
             if not sort_column:
                 query = text("""
                     SELECT 
-                        *, artist.Name as artist_name, artist.image_url as artist_image, event.image_url as event_image
+                        *, artist.Name AS artist_name, artist.image_url AS artist_image, event.image_url AS event_image
                     FROM event
                     LEFT JOIN artist ON event.artist_id = artist.artist_id
                     WHERE Event_name LIKE :search
+                    ORDER BY Event_name ASC
                     LIMIT :limit OFFSET :offset
                 """)
             else:
                 query = text(f"""
                     SELECT 
-                        *, artist.Name as artist_name, artist.image_url as artist_image, event.image_url as event_image
+                        *, artist.Name AS artist_name, artist.image_url AS artist_image, event.image_url AS event_image
                     FROM event
                     LEFT JOIN artist ON event.artist_id = artist.artist_id
                     WHERE Event_name LIKE :search
-                    ORDER BY {sort_column} DESC
+                    ORDER BY {sort_column} ASC
                     LIMIT :limit OFFSET :offset
                 """)
 
-            result = conn.execute(query, {
-                "limit": per_page,
-                "offset": offset,
-                "search": search
-            })
-
-            concerts = [dict(row._mapping) for row in result]
+            concerts = [
+                dict(row._mapping)
+                for row in conn.execute(query, {
+                    "limit": per_page,
+                    "offset": offset,
+                    "search": search
+                })
+            ]
 
             return jsonify({
                 'concerts': concerts,
@@ -236,57 +279,14 @@ def get_all_concerts():
                 'current_page': page,
                 'total_items': total_items
             })
-    except Exception as e:
+
+    except Exception:
         return jsonify({
             'concerts': [],
             'total_pages': 0,
             'current_page': 1,
             'total_items': 0
         })
-
-
-@app.route("/api/concerts/<event_id>", strict_slashes=False)
-def get_concert(event_id):
-    try:
-        with engine.connect() as conn:
-            query = text("""
-                SELECT 
-                    e.event_id,
-                    e.Event_name,
-                    e.Date,
-                    e.Venue_name,
-                    e.City,
-                    e.State,
-                    e.Country,
-                    e.url,
-                    e.Min_price,
-                    e.Max_price,
-                    e.image_url AS event_image,
-                    a.artist_id,
-                    a.Name AS artist_name,
-                    a.image_url AS artist_image,
-                    a.spotify_url,
-                    a.Popularity,
-                    a.Language,
-                    g.genre_id,
-                    g.Name AS genre_name,
-                    g.Mood,
-                    g.Instrumentation,
-                    g.Origin
-                FROM event e
-                LEFT JOIN artist a ON e.artist_id = a.artist_id
-                LEFT JOIN genre g ON a.genre_id = g.genre_id
-                WHERE e.event_id = :id
-            """)
-            result = conn.execute(query, {"id": event_id})
-            concert = result.mappings().first()
-
-            if concert:
-                return jsonify(dict(concert))
-            else:
-                return jsonify({"error": "Concert not found"}), 404
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
 
 
 @app.route("/api/genres", strict_slashes=False)
@@ -308,8 +308,7 @@ def get_all_genres():
         search = f"%{search_query}%" if search_query else "%%"
 
         with engine.connect() as conn:
-            count_result = conn.execute(text("SELECT COUNT(*) as count FROM genre"))
-            total_items = count_result.scalar()
+            total_items = conn.execute(text("SELECT COUNT(*) FROM genre")).scalar()
 
             offset = (page - 1) * per_page
             total_pages = (total_items + per_page - 1) // per_page
@@ -319,6 +318,7 @@ def get_all_genres():
                     SELECT *
                     FROM genre
                     WHERE Name LIKE :search
+                    ORDER BY Name ASC
                     LIMIT :limit OFFSET :offset
                 """)
             else:
@@ -326,17 +326,18 @@ def get_all_genres():
                     SELECT *
                     FROM genre
                     WHERE Name LIKE :search
-                    ORDER BY {sort_column} DESC
+                    ORDER BY {sort_column} ASC
                     LIMIT :limit OFFSET :offset
                 """)
 
-            result = conn.execute(query, {
-                "limit": per_page,
-                "offset": offset,
-                "search": search
-            })
-
-            genres = [dict(row._mapping) for row in result]
+            genres = [
+                dict(row._mapping)
+                for row in conn.execute(query, {
+                    "limit": per_page,
+                    "offset": offset,
+                    "search": search
+                })
+            ]
 
             return jsonify({
                 'genres': genres,
@@ -344,7 +345,8 @@ def get_all_genres():
                 'current_page': page,
                 'total_items': total_items
             })
-    except Exception as e:
+
+    except Exception:
         return jsonify({
             'genres': [],
             'total_pages': 0,
@@ -357,60 +359,46 @@ def get_all_genres():
 def get_genre_by_id(genre_id):
     try:
         with engine.connect() as conn:
-            genre_query = text("""
-                SELECT 
-                    genre_id,
-                    Name AS genre_name,
-                    Mood,
-                    Instrumentation,
-                    Subtag,
-                    Origin
+            genre_info = conn.execute(text("""
+                SELECT genre_id, Name AS genre_name, Mood, Instrumentation, Subtag, Origin
                 FROM genre
                 WHERE genre_id = :id
-            """)
-            result = conn.execute(genre_query, {"id": genre_id})
-            genre = result.mappings().first()
+            """), {"id": genre_id}).mappings().first()
 
-            if not genre:
+            if not genre_info:
                 return jsonify({"error": "Genre not found"}), 404
 
-            genre_dict = dict(genre)
+            artists = [
+                dict(row._mapping)
+                for row in conn.execute(text("""
+                    SELECT artist_id, Name AS artist_name,
+                           image_url AS artist_image, Popularity
+                    FROM artist
+                    WHERE genre_id = :id
+                    ORDER BY Popularity DESC
+                """), {"id": genre_id})
+            ]
 
-            artist_query = text("""
-                SELECT 
-                    artist_id,
-                    Name AS artist_name,
-                    image_url AS artist_image,
-                    Popularity
-                FROM artist
-                WHERE genre_id = :id
-                ORDER BY Popularity DESC
-            """)
-            artist_result = conn.execute(artist_query, {"id": genre_id})
-            artists = [dict(row._mapping) for row in artist_result]
-
-            concert_query = text("""
-                SELECT 
-                    e.event_id,
-                    e.Event_name,
-                    e.Date,
-                    e.City,
-                    e.image_url AS event_image
-                FROM event e
-                JOIN artist a ON e.artist_id = a.artist_id
-                WHERE a.genre_id = :id
-                ORDER BY e.Date ASC
-            """)
-            concert_result = conn.execute(concert_query, {"id": genre_id})
-            concerts = [dict(row._mapping) for row in concert_result]
+            concerts = [
+                dict(row._mapping)
+                for row in conn.execute(text("""
+                    SELECT e.event_id, e.Event_name, e.Date, e.City,
+                           e.image_url AS event_image
+                    FROM event e
+                    JOIN artist a ON e.artist_id = a.artist_id
+                    WHERE a.genre_id = :id
+                    ORDER BY e.Date ASC
+                """), {"id": genre_id})
+            ]
 
             return jsonify({
-                **genre_dict,
+                **dict(genre_info),
                 "artists": artists,
-                "artist_count": len(artists),
                 "concerts": concerts,
+                "artist_count": len(artists),
                 "concert_count": len(concerts)
             })
+
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
@@ -419,19 +407,11 @@ def get_genre_by_id(genre_id):
 def get_genre_by_name(genre_name):
     try:
         with engine.connect() as conn:
-            genre_query = text("""
-                SELECT 
-                    genre_id,
-                    name,
-                    reach,
-                    total,
-                    wiki_summary,
-                    wiki_content
-                FROM genre 
+            genre = conn.execute(text("""
+                SELECT genre_id, name, reach, total, wiki_summary, wiki_content
+                FROM genre
                 WHERE name = :genre_name
-            """)
-            result = conn.execute(genre_query, {"genre_name": genre_name})
-            genre = result.mappings().first()
+            """), {"genre_name": genre_name}).mappings().first()
 
             if not genre:
                 return jsonify({
@@ -444,31 +424,24 @@ def get_genre_by_name(genre_name):
                     "artist_count": 0
                 })
 
-            genre_dict = dict(genre)
-
-            artists_query = text("""
-                SELECT 
-                    artist_id,
-                    spotify_id,
-                    Name,
-                    Popularity,
-                    Language,
-                    Genre,
-                    image_url,
-                    spotify_url
-                FROM artist 
-                WHERE Genre = :genre_name
-                ORDER BY Popularity DESC
-                LIMIT 20
-            """)
-            artist_result = conn.execute(artists_query, {"genre_name": genre_name})
-            artists = [dict(row._mapping) for row in artist_result]
+            artists = [
+                dict(row._mapping)
+                for row in conn.execute(text("""
+                    SELECT artist_id, spotify_id, Name, Popularity, Language, Genre,
+                           image_url, spotify_url
+                    FROM artist
+                    WHERE Genre = :genre_name
+                    ORDER BY Popularity DESC
+                    LIMIT 20
+                """), {"genre_name": genre_name})
+            ]
 
             return jsonify({
-                **genre_dict,
-                'related_artists': artists,
-                'artist_count': len(artists)
+                **dict(genre),
+                "related_artists": artists,
+                "artist_count": len(artists)
             })
+
     except Exception as e:
         return jsonify({"error": str(e)}), 404
 
@@ -477,15 +450,18 @@ def get_genre_by_name(genre_name):
 def debug_genre(genre_id):
     try:
         with engine.connect() as conn:
-            result = conn.execute(text("SELECT * FROM genre WHERE genre_id = :id"), {"id": genre_id})
-            row = result.mappings().first()
+            row = conn.execute(
+                text("SELECT * FROM genre WHERE genre_id = :id"),
+                {"id": genre_id}
+            ).mappings().first()
+
             if row:
                 return jsonify(dict(row))
             else:
                 return jsonify({"error": f"No genre found for ID {genre_id}"}), 404
+
     except Exception as e:
         return jsonify({"error": str(e)}), 500
-
 
 
 if __name__ == "__main__":

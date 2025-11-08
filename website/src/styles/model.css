@@ -1,3 +1,4 @@
+@import "./highlight.css";
 Model pages shared styles
 .card {
   transition: transform 0.2s, box-shadow 0.2s;

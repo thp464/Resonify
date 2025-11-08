@@ -1,23 +1,23 @@
-import { useState, useEffect  } from "react";
-import "../styles/filter_overlay.css"
-import CloseButton from 'react-bootstrap/CloseButton';
-import { FaArrowRight } from 'react-icons/fa';
-import { setIsFiltered, setSortOptionAPI, setFilterOptionAPI, getSortOptionAPI } from "../services/filterAPI";
-function ConcertFilter({ show, onClose, onApplyFilter }) {
+import { useState, useEffect } from "react";
+import "../styles/filter_overlay.css";
+import CloseButton from "react-bootstrap/CloseButton";
+import { setIsFiltered, setSortOptionAPI, getSortOptionAPI } from "../services/filterAPI";
 
+function ConcertFilter({ show, onClose, onApplyFilter }) {
   const [sortOption, setSortOption] = useState("");
+
   const handleApply = () => {
     setIsFiltered(true);
     setSortOptionAPI(sortOption);
     onApplyFilter(true);
     onClose();
   };
+
   const handleReset = () => {
     setIsFiltered(false);
     setSortOptionAPI("");
     onApplyFilter(false);
     onClose();
-    
   };
 
   useEffect(() => {
@@ -29,36 +29,54 @@ function ConcertFilter({ show, onClose, onApplyFilter }) {
   return (
     <>
       <div className={`overlay h-100 d-flex flex-column fixed-top text-light ${show ? "show" : ""}`}>
+        
+        {/* Header */}
         <div className="d-flex justify-content-between align-items-center mt-4 ms-3 me-3">
           <h4 className="m-0">Filter & Sort</h4>
-          <CloseButton className="d-inline" onClick={onClose} />
+          <CloseButton onClick={onClose} />
         </div>
-        <hr></hr>
+
+        <hr />
+
+        {/* FILTER SECTION */}
         <div className="d-flex justify-content-between align-items-center mt-4 ms-3 me-3">
           <h5 className="text-start">Filter</h5>
         </div>
+
+        {/* Genre Placeholder (disabled / removed until implemented) */}
         <div className="row g-4 m-4 text-start">
           <div className="col-12">
-            <div className="d-flex justify-content-between align-items-center">
-              <span>Genre</span>
-              <FaArrowRight size={22} />
-            </div>
-            <hr></hr>
+            <span className="form-label">Genre</span>
+            <input
+              disabled
+              className="form-control"
+              placeholder="Not available"
+            />
+            <hr />
           </div>
         </div>
+
+        {/* Location Placeholder */}
         <div className="row g-4 m-4 text-start">
           <div className="col-12">
-            <div className="d-flex justify-content-between align-items-center">
-              <span>Location</span>
-              <FaArrowRight size={22} />
-            </div>
-            <hr></hr>
+            <span className="form-label">Location</span>
+            <input
+              disabled
+              className="form-control"
+              placeholder="Not available"
+            />
+            <hr />
           </div>
         </div>
+
+        {/* SORT SECTION */}
         <div className="d-flex justify-content-between align-items-center mt-4 ms-3 me-3">
           <h5 className="text-start">Sort By</h5>
         </div>
+
         <div className="row g-4 m-4 text-start">
+
+          {/* Sort by Name */}
           <div className="col-12">
             <div className="d-flex justify-content-between align-items-center">
               <span>Name</span>
@@ -70,10 +88,12 @@ function ConcertFilter({ show, onClose, onApplyFilter }) {
                   checked={sortOption === "Event_name"}
                   onChange={() => setSortOption("Event_name")}
                 />
-              </div>         
+              </div>
             </div>
-            <hr></hr>     
+            <hr />
           </div>
+
+          {/* Sort by Venue */}
           <div className="col-12">
             <div className="d-flex justify-content-between align-items-center">
               <span>Venue</span>
@@ -85,10 +105,12 @@ function ConcertFilter({ show, onClose, onApplyFilter }) {
                   checked={sortOption === "Venue_name"}
                   onChange={() => setSortOption("Venue_name")}
                 />
-              </div>         
+              </div>
             </div>
-            <hr></hr>     
+            <hr />
           </div>
+
+          {/* Sort by Date */}
           <div className="col-12">
             <div className="d-flex justify-content-between align-items-center">
               <span>Date</span>
@@ -100,23 +122,26 @@ function ConcertFilter({ show, onClose, onApplyFilter }) {
                   checked={sortOption === "Date"}
                   onChange={() => setSortOption("Date")}
                 />
-              </div>         
+              </div>
             </div>
-            <hr></hr>     
+            <hr />
           </div>
+
         </div>
 
+        {/* APPLY / RESET BUTTONS */}
         <div className="d-flex flex-column mt-auto mb-4 w-100">
-          <hr></hr>
+          <hr />
           <div className="d-flex justify-content-between">
-            <button type="button" className="btn btn-primary ms-2 me-2 w-100" onClick={() => {handleReset();}}>
+            <button className="btn btn-primary ms-2 me-2 w-100" onClick={handleReset}>
               Reset Filter
             </button>
-            <button type="button" className="btn btn-primary ms-2 me-2 w-100" onClick={() => {handleApply();}}>
+            <button className="btn btn-primary ms-2 me-2 w-100" onClick={handleApply}>
               Apply Filter
             </button>
           </div>
         </div>
+
       </div>
     </>
   );

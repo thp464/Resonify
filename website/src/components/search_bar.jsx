@@ -2,24 +2,24 @@ import { useState } from "react";
 import { FaSearch } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 
-
 function SearchBar({ onSearch }) {
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
 
+  const handleSearch = () => {
+    if (!query.trim()) return;
 
- const handleSearch = () => {
-  if (onSearch) {
-    onSearch(query);
-  } else {
-    navigate(`/search?q=${encodeURIComponent(query)}`);
-  }
-};
+    // If parent provided a local callback (model page), use it
+    if (onSearch) {
+      onSearch(query);
+    } else {
+      // Global search from homepage
+      navigate(`/search?q=${encodeURIComponent(query)}`);
+    }
+  };
 
   const handleKeyDown = (e) => {
-    if (e.key === "Enter") {
-      handleSearch();
-    }
+    if (e.key === "Enter") handleSearch();
   };
 
   return (
@@ -29,10 +29,9 @@ function SearchBar({ onSearch }) {
           type="text"
           className="form-control"
           placeholder="Search..."
-          aria-label="Search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={handleKeyDown} 
+          onKeyDown={handleKeyDown}
         />
         <span
           className="input-group-text bg-primary text-white"

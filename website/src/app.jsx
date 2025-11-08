@@ -20,6 +20,8 @@ import GenrePage from './pages/GenrePage';
 
 import SearchResults from "./pages/SearchResults.jsx";
 
+
+
 // ========================================
 // END NEW CODE
 // ========================================

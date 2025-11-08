@@ -211,17 +211,18 @@ export async function fetchGenreByName(genreName) {
 
 
 export async function searchAll(query) {
-  try {
-    const response = await fetch(
-      `${API_BASE_URL}/search?q=${encodeURIComponent(query)}`
-    );
-    if (!response.ok) throw new Error("Search failed");
-    return await response.json();
-  } catch (e) {
-    console.error("Search error:", e);
-    return { query, artists: [], concerts: [], genres: [] };
+  const res = await fetch(
+    `${import.meta.env.VITE_API_URL}/api/search?q=${encodeURIComponent(query)}`
+  );
+
+  if (!res.ok) {
+    console.error("Search API error:", await res.text());
+    return { artists: [], concerts: [], genres: [] };
   }
+
+  return res.json();
 }
+
 
 
 

@@ -7,6 +7,7 @@ import SearchBar from "../components/search_bar.jsx";
 import { setSortOptionAPI, setIsFiltered } from '../services/filterAPI';
 import '../styles/model.css';
 import { useLocation } from "react-router-dom";
+import { highlightText } from "../utils/highlight";
 
 
 
@@ -161,18 +162,27 @@ function Artists() {
           <div key={artist.artist_id} className="col-md-4">
             <div className="card h-100 shadow-sm">
               <div className="card-body">
-                <h5 className="card-title text-primary">{artist.Name}</h5>
+                <h5
+                 className="card-title text-primary"
+                 dangerouslySetInnerHTML={{ __html: highlightText(artist.Name, searchQuery) }}
+               ></h5>
+
                 <hr />
                 
                 {/* ========================================
                     5+ ATTRIBUTES (Phase II requirement)
                     ======================================== */}
                 <p className="mb-2">
-                  <strong>Genre:</strong>{' '}
-                  <Link to={`/genres/${artist.Genre}`} className="text-decoration-none">
-                    {artist.Genre || 'N/A'}
-                  </Link>
-                </p>
+                <strong>Genre:</strong>{' '}
+                 <Link
+                   to={`/genres/${artist.Genre}`}
+                   className="text-decoration-none"
+                   dangerouslySetInnerHTML={{
+                   __html: highlightText(artist.Genre || 'N/A', searchQuery)
+                  }}
+                  />
+                  </p>
+
                 <p className="mb-2">
                   <strong>Popularity:</strong> {artist.Popularity}
                 </p>
