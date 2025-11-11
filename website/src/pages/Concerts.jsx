@@ -178,7 +178,7 @@ function Concerts() {
                   <strong>Location:</strong> {concert.City}{`${concert.State ? ', ' + concert.State : ''}, ${concert.Country == 'United States Of America' ? 'USA' : concert.Country}`} 
                 </p>
                 <p className="mb-2">
-                  <strong>Genre:</strong> {concert.genre_id != null ? <Link to={`/genres/${concert.genre_id}`}> {concert.Genre} </Link> : 'N/A'}
+                  <strong>Genre:</strong> {concert.genre_id != null ? <Link to={`/genres/${concert.genre_id}`}> {concert.genre_name} </Link> : 'N/A'}
                 </p>
                 <p className="mb-3">
                   <strong>Date:</strong> {concert.Date}

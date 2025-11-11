@@ -5,7 +5,7 @@ import { fetchConcertById } from '../services/api';
 
 function ConcertPage() {
   const { id } = useParams();
-  
+  console.log("DEBUG ConcertPage - ID from URL:", id, "Type:", typeof id);  // ADD THIS
   const [concert, setConcert] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);

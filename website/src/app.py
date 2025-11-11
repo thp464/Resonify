@@ -20,25 +20,20 @@ application = app
 
 engine = create_engine(DATABASE_URL)
 
-
 @app.route("/")
 def home():
     return jsonify({"message": "Resonify API is running!"})
-
 
 @app.route("/api", strict_slashes=False)
 def homeAPI():
     return jsonify({"message": "Resonify API is running!"})
 
-
 @app.route("/api/search", strict_slashes=False)
 def global_search():
     try:
         q = request.args.get("q", "", type=str).strip()
-
         if not q:
             return jsonify({"query": q, "artists": [], "concerts": [], "genres": []})
-
         words = q.split()
         params = {f"w{i}": f"%{w}%" for i, w in enumerate(words)}
 
@@ -54,7 +49,6 @@ def global_search():
         genre_where = build_conditions(["Name", "Mood", "Instrumentation", "Origin"])
 
         with engine.connect() as conn:
-
             artists = conn.execute(
                 text(f"""
                     SELECT artist_id, Name, Genre, Popularity, Followers, image_url
@@ -106,7 +100,6 @@ def global_search():
             "genres": []
         }), 500
 
-
 @app.route("/api/artists", strict_slashes=False)
 def get_all_artists():
     try:
@@ -128,7 +121,6 @@ def get_all_artists():
             "Upcoming_Event": "Upcoming_Event"
         }
         sort_column = valid_sort_columns.get(sort_option)
-
         search = f"%{search_query}%" if search_query else "%%"
 
         with engine.connect() as conn:
@@ -190,9 +182,9 @@ def get_all_artists():
                 'current_page': page,
                 'total_items': total_items
             })
+
     except Exception as e:
         return jsonify({"error": str(e)}), 500
-
 
 @app.route("/api/artists/<int:artist_id>", strict_slashes=False)
 def get_artist(artist_id):
@@ -206,7 +198,6 @@ def get_artist(artist_id):
                 WHERE artist.artist_id = :id
             """)
             result = conn.execute(query, {"id": artist_id}).mappings().first()
-
             if result:
                 return jsonify(dict(result))
             else:
@@ -215,8 +206,58 @@ def get_artist(artist_id):
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
-
 @app.route("/api/concerts", strict_slashes=False)
+def get_all_concerts_route():
+    return get_all_concerts()
+
+@app.route("/api/concerts/<event_id>", strict_slashes=False)
+def get_concert_route(event_id):
+    print(f"DEBUG: Received event_id: {event_id}")
+
+    try:
+        with engine.connect() as conn:
+            query = text("""
+                SELECT 
+                    e.event_id,
+                    e.Event_name,
+                    e.Date,
+                    e.Venue_name,
+                    e.City,
+                    e.State,
+                    e.Country,
+                    e.url,
+                    e.Min_price,
+                    e.Max_price,
+                    e.image_url AS event_image,
+                    a.artist_id,
+                    a.Name AS artist_name,
+                    a.image_url AS artist_image,
+                    a.spotify_url,
+                    a.Popularity,
+                    a.Language,
+                    g.genre_id,
+                    g.Name AS genre_name,
+                    g.Mood,
+                    g.Instrumentation,
+                    g.Origin
+                FROM event e
+                LEFT JOIN artist a ON e.artist_id = a.artist_id
+                LEFT JOIN genre g ON a.genre_id = g.genre_id
+                WHERE e.event_id = :event_id
+            """)
+
+            result = conn.execute(query, {"event_id": event_id}).mappings().first()
+
+            if result:
+                return jsonify(dict(result))
+            else:
+                print("DEBUG: Concert not found")
+                return jsonify({"error": "Concert not found"}), 404
+
+    except Exception as e:
+        print("DEBUG ERROR:", str(e))
+        return jsonify({"error": str(e)}), 500
+
 def get_all_concerts():
     try:
         page = request.args.get('page', 1, type=int)
@@ -230,39 +271,45 @@ def get_all_concerts():
             "Venue_name": "Venue_name"
         }
         sort_column = valid_sort_columns.get(sort_option)
-
         search = f"%{search_query}%" if search_query else "%%"
 
         with engine.connect() as conn:
-            total_items = conn.execute(text("""
-                SELECT COUNT(*)
-                FROM event
-                WHERE Event_name LIKE :search
-            """), {"search": search}).scalar()
+            total_items = conn.execute(
+                text("""SELECT COUNT(*) FROM event WHERE Event_name LIKE :search"""),
+                {"search": search}
+            ).scalar()
 
             offset = (page - 1) * per_page
             total_pages = (total_items + per_page - 1) // per_page
 
+            base_sql = """
+                SELECT 
+                    e.event_id,
+                    e.Event_name,
+                    e.Date,
+                    e.Venue_name,
+                    e.City,
+                    e.State,
+                    e.Country,
+                    e.image_url AS event_image,
+                    a.artist_id,
+                    a.Name AS artist_name,
+                    a.image_url AS artist_image,
+                    g.genre_id,
+                    g.Name AS genre_name,
+                    g.Name AS Genre
+                FROM event e
+                LEFT JOIN artist a ON e.artist_id = a.artist_id
+                LEFT JOIN genre g ON a.genre_id = g.genre_id
+                WHERE e.Event_name LIKE :search
+            """
+
             if not sort_column:
-                query = text("""
-                    SELECT 
-                        *, artist.Name AS artist_name, artist.image_url AS artist_image, event.image_url AS event_image
-                    FROM event
-                    LEFT JOIN artist ON event.artist_id = artist.artist_id
-                    WHERE Event_name LIKE :search
-                    ORDER BY Event_name ASC
-                    LIMIT :limit OFFSET :offset
-                """)
+                base_sql += " ORDER BY e.Event_name ASC LIMIT :limit OFFSET :offset"
             else:
-                query = text(f"""
-                    SELECT 
-                        *, artist.Name AS artist_name, artist.image_url AS artist_image, event.image_url AS event_image
-                    FROM event
-                    LEFT JOIN artist ON event.artist_id = artist.artist_id
-                    WHERE Event_name LIKE :search
-                    ORDER BY {sort_column} ASC
-                    LIMIT :limit OFFSET :offset
-                """)
+                base_sql += f" ORDER BY {sort_column} ASC LIMIT :limit OFFSET :offset"
+
+            query = text(base_sql)
 
             concerts = [
                 dict(row._mapping)
@@ -288,7 +335,6 @@ def get_all_concerts():
             'total_items': 0
         })
 
-
 @app.route("/api/genres", strict_slashes=False)
 def get_all_genres():
     try:
@@ -304,12 +350,10 @@ def get_all_genres():
             "Mood": "Mood"
         }
         sort_column = valid_sort_columns.get(sort_option)
-
         search = f"%{search_query}%" if search_query else "%%"
 
         with engine.connect() as conn:
             total_items = conn.execute(text("SELECT COUNT(*) FROM genre")).scalar()
-
             offset = (page - 1) * per_page
             total_pages = (total_items + per_page - 1) // per_page
 
@@ -353,7 +397,6 @@ def get_all_genres():
             'current_page': 1,
             'total_items': 0
         })
-
 
 @app.route("/api/genres/<int:genre_id>", strict_slashes=False)
 def get_genre_by_id(genre_id):
@@ -402,7 +445,6 @@ def get_genre_by_id(genre_id):
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
-
 @app.route("/api/genres/name/<genre_name>", strict_slashes=False)
 def get_genre_by_name(genre_name):
     try:
@@ -445,7 +487,6 @@ def get_genre_by_name(genre_name):
     except Exception as e:
         return jsonify({"error": str(e)}), 404
 
-
 @app.route("/api/debug/genre/<int:genre_id>")
 def debug_genre(genre_id):
     try:
@@ -462,7 +503,6 @@ def debug_genre(genre_id):
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
-
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
