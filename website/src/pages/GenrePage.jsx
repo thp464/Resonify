@@ -166,13 +166,46 @@ function GenrePage() {
       </Row>
 
       <Row className="mt-4">
-        <Col>
-          <h3>Related Concerts</h3>
-          <Alert variant="info">
-            Concert data will be available once concert-genre relationships are implemented.
-          </Alert>
-        </Col>
+  <Col>
+    <h3>Related Concerts</h3>
+
+    {genre.concerts && genre.concerts.length > 0 ? (
+      <Row>
+        {genre.concerts.map((concert) => (
+          <Col md={4} key={concert.event_id} className="mb-3">
+            <Card>
+              <Card.Img
+                variant="top"
+                src={concert.event_image || 'https://via.placeholder.com/300x300'}
+                alt={concert.Event_name}
+              />
+              <Card.Body>
+                <Card.Title>{concert.Event_name}</Card.Title>
+                <Card.Text className="text-muted">
+                  {concert.City}, {concert.State}
+                </Card.Text>
+                <Card.Text>
+                  Date: {concert.Date || 'TBA'}
+                </Card.Text>
+                <Link
+                  to={`/concerts/${concert.event_id}`}
+                  className="btn btn-outline-primary btn-sm"
+                >
+                  View Concert
+                </Link>
+              </Card.Body>
+            </Card>
+          </Col>
+        ))}
       </Row>
+    ) : (
+      <Alert variant="info">
+        No concerts found for this genre.
+      </Alert>
+    )}
+  </Col>
+</Row>
+
       
     </Container>
   );
