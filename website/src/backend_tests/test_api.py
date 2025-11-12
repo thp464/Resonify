@@ -75,6 +75,7 @@ def test_get_all_artists_success(mock_connect, client):
     assert 'artists' in data
     assert 'total_pages' in data
     assert 'current_page' in data
+    assert 'total_items' in data
     assert data['current_page'] == 1
     assert len(data['artists']) > 0
     assert data['artists'][0]['Name'] == 'Marta Sánchez'
@@ -82,7 +83,7 @@ def test_get_all_artists_success(mock_connect, client):
 
 @patch('app.engine.connect')
 def test_get_artist_by_id_success(mock_connect, client):
-    """Test GET /api/artists/<id> returns single artist"""
+    """Test GET /api/artists/<id> returns single artist with event details"""
     mock_conn = MagicMock()
     mock_connect.return_value.__enter__.return_value = mock_conn
     
@@ -98,9 +99,19 @@ def test_get_artist_by_id_success(mock_connect, client):
         'Upcoming_Event': 0,
         'event_id': None,
         'genre_id': 41,
+        'image_url': 'https://i.scdn.co/image/ab6761610000e5eb8de9b8b194622e94cc24dd66',
+        'spotify_url': 'https://open.spotify.com/artist/368rTiMKMrz3b03az6B14w',
         'artist_image': 'https://i.scdn.co/image/ab6761610000e5eb8de9b8b194622e94cc24dd66',
         'event_image': None,
-        'spotify_url': 'https://open.spotify.com/artist/368rTiMKMrz3b03az6B14w'
+        'Event_name': None,
+        'Date': None,
+        'Venue_name': None,
+        'City': None,
+        'State': None,
+        'Country': None,
+        'Min_price': None,
+        'Max_price': None,
+        'url': None
     }
     mock_conn.execute.return_value = mock_result
     
@@ -138,9 +149,11 @@ def test_get_all_concerts_success(mock_connect, client):
     mock_conn = MagicMock()
     mock_connect.return_value.__enter__.return_value = mock_conn
     
+    # Mock count query
     mock_count_result = MagicMock()
     mock_count_result.scalar.return_value = 30
     
+    # Mock concert data
     mock_concert_row = MagicMock()
     mock_concert_row._mapping = {
         'event_id': 'Z7r9jZ1A7bNJ4',
@@ -150,23 +163,13 @@ def test_get_all_concerts_success(mock_connect, client):
         'City': 'Dallas',
         'State': 'Texas',
         'Country': 'United States Of America',
-        'Min_price': None,
-        'Max_price': None,
-        'url': 'https://www.ticketmaster.com/event/Z7r9jZ1A7bNJ4',
         'event_image': 'https://s1.ticketm.net/dam/a/db5/4209f830-85b7-4caa-a0bb-069394d75db5_RETINA_PORTRAIT_3_2.jpg',
         'artist_id': 72,
         'artist_name': 'BETWEEN FRIENDS',
         'artist_image': 'https://i.scdn.co/image/ab6761610000e5eb20d75570b0e6c6e124d2a3fa',
-        'Name': 'BETWEEN FRIENDS',
-        'Followers': 322807,
-        'Popularity': 60,
-        'Language': 'Non-English',
-        'Genre': 'undefined',
-        'Upcoming_Event': 1,
+        'Genre': None,
         'genre_id': None,
-        'image_url': 'https://i.scdn.co/image/ab6761610000e5eb20d75570b0e6c6e124d2a3fa',
-        'spotify_id': '2HkSsS8O2U2gPhnCGVN5vn',
-        'spotify_url': 'https://open.spotify.com/artist/2HkSsS8O2U2gPhnCGVN5vn'
+        'genre_name': None
     }
     
     mock_conn.execute.side_effect = [
@@ -179,13 +182,15 @@ def test_get_all_concerts_success(mock_connect, client):
     data = json.loads(response.data)
     assert 'concerts' in data
     assert 'total_pages' in data
+    assert 'current_page' in data
+    assert 'total_items' in data
     assert len(data['concerts']) > 0
     assert data['concerts'][0]['Event_name'] == 'Between Friends'
     assert data['concerts'][0]['City'] == 'Dallas'
 
 @patch('app.engine.connect')
 def test_get_concert_by_id_success(mock_connect, client):
-    """Test GET /api/concerts/<id> returns single concert"""
+    """Test GET /api/concerts/<id> returns single concert with full details"""
     mock_conn = MagicMock()
     mock_connect.return_value.__enter__.return_value = mock_conn
     
@@ -205,15 +210,15 @@ def test_get_concert_by_id_success(mock_connect, client):
         'artist_id': 72,
         'artist_name': 'BETWEEN FRIENDS',
         'artist_image': 'https://i.scdn.co/image/ab6761610000e5eb20d75570b0e6c6e124d2a3fa',
-        'Name': 'BETWEEN FRIENDS',
-        'Followers': 322807,
         'Popularity': 60,
         'Language': 'Non-English',
-        'Genre': 'undefined',
-        'Upcoming_Event': 1,
+        'spotify_url': 'https://open.spotify.com/artist/2HkSsS8O2U2gPhnCGVN5vn',
+        'Genre': None,
         'genre_id': None,
-        'spotify_id': '2HkSsS8O2U2gPhnCGVN5vn',
-        'spotify_url': 'https://open.spotify.com/artist/2HkSsS8O2U2gPhnCGVN5vn'
+        'genre_name': None,
+        'Instrumentation': None,
+        'Mood': None,
+        'Origin': None
     }
     mock_conn.execute.return_value = mock_result
     
@@ -238,6 +243,8 @@ def test_get_concert_by_id_not_found(mock_connect, client):
     
     response = client.get('/api/concerts/nonexistent')
     assert response.status_code == 404
+    data = json.loads(response.data)
+    assert 'error' in data
 
 # ========================================
 # GENRE ENDPOINTS TESTS
@@ -249,9 +256,11 @@ def test_get_all_genres_success(mock_connect, client):
     mock_conn = MagicMock()
     mock_connect.return_value.__enter__.return_value = mock_conn
     
+    # Mock count query
     mock_count_result = MagicMock()
-    mock_count_result.scalar.return_value = 20
+    mock_count_result.scalar.return_value = 99
     
+    # Mock genre data
     mock_genre_row = MagicMock()
     mock_genre_row._mapping = {
         'genre_id': 22,
@@ -272,9 +281,63 @@ def test_get_all_genres_success(mock_connect, client):
     data = json.loads(response.data)
     assert 'genres' in data
     assert 'total_pages' in data
+    assert 'current_page' in data
+    assert 'total_items' in data
     assert len(data['genres']) > 0
     assert data['genres'][0]['Name'] == 'drum and bass'
     assert data['genres'][0]['Mood'] == 'Energetic'
+
+@patch('app.engine.connect')
+def test_get_genre_by_id_success(mock_connect, client):
+    """Test GET /api/genres/<id> returns genre with artists and concerts"""
+    mock_conn = MagicMock()
+    mock_connect.return_value.__enter__.return_value = mock_conn
+    
+    # Mock genre data
+    mock_genre_result = MagicMock()
+    mock_genre_result.mappings.return_value.first.return_value = {
+        'genre_id': 22,
+        'genre_name': 'drum and bass',
+        'Mood': 'Energetic',
+        'Instrumentation': 'Synthesizer, Bass, Drums',
+        'Subtag': 'Electronic',
+        'Origin': 'UK'
+    }
+    
+    # Mock artists
+    mock_artist_row = MagicMock()
+    mock_artist_row._mapping = {
+        'artist_id': 1,
+        'artist_name': 'High Contrast',
+        'artist_image': 'https://i.scdn.co/image/test.jpg',
+        'Popularity': 52
+    }
+    
+    # Mock concerts
+    mock_concert_row = MagicMock()
+    mock_concert_row._mapping = {
+        'event_id': 'rZ7HnEZ1Aff38K',
+        'Event_name': 'Joe Goddard',
+        'Date': 'Sat, 01 Nov 2025 00:00:00 GMT',
+        'City': 'Denver',
+        'event_image': 'https://s1.ticketm.net/dam/test.jpg'
+    }
+    
+    mock_conn.execute.side_effect = [
+        mock_genre_result,
+        [mock_artist_row],
+        [mock_concert_row]
+    ]
+    
+    response = client.get('/api/genres/22')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    assert data['genre_id'] == 22
+    assert data['genre_name'] == 'drum and bass'
+    assert 'artists' in data
+    assert 'concerts' in data
+    assert 'artist_count' in data
+    assert 'concert_count' in data
 
 @patch('app.engine.connect')
 def test_get_genre_by_id_not_found(mock_connect, client):
@@ -288,6 +351,8 @@ def test_get_genre_by_id_not_found(mock_connect, client):
     
     response = client.get('/api/genres/9999')
     assert response.status_code == 404
+    data = json.loads(response.data)
+    assert 'error' in data
 
 @patch('app.engine.connect')
 def test_get_genre_by_name_success(mock_connect, client):
@@ -295,6 +360,7 @@ def test_get_genre_by_name_success(mock_connect, client):
     mock_conn = MagicMock()
     mock_connect.return_value.__enter__.return_value = mock_conn
     
+    # Mock genre result
     mock_genre_result = MagicMock()
     mock_genre_result.mappings.return_value.first.return_value = {
         'genre_id': 1,
@@ -305,11 +371,14 @@ def test_get_genre_by_name_success(mock_connect, client):
         'wiki_content': 'Full content'
     }
     
+    # Mock related artists
     mock_artist_row = MagicMock()
     mock_artist_row._mapping = {
         'artist_id': 1,
         'Name': 'Rock Artist',
-        'Genre': 'rock'
+        'Genre': 'rock',
+        'artist_image': 'https://i.scdn.co/image/test.jpg',
+        'Popularity': 70
     }
     
     mock_conn.execute.side_effect = [
@@ -322,27 +391,51 @@ def test_get_genre_by_name_success(mock_connect, client):
     data = json.loads(response.data)
     assert data['name'] == 'rock'
     assert 'related_artists' in data
+    assert len(data['related_artists']) > 0
+
+@patch('app.engine.connect')
+def test_get_genre_by_name_not_found(mock_connect, client):
+    """Test GET /api/genres/name/<name> with non-existent name returns 404"""
+    mock_conn = MagicMock()
+    mock_connect.return_value.__enter__.return_value = mock_conn
+    
+    mock_result = MagicMock()
+    mock_result.mappings.return_value.first.return_value = None
+    mock_conn.execute.return_value = mock_result
+    
+    response = client.get('/api/genres/name/nonexistent-genre')
+    assert response.status_code == 404
+    data = json.loads(response.data)
+    assert 'error' in data
 
 # ========================================
 # PARAMETRIZED TESTS 
 # ========================================
 
-@pytest.mark.parametrize("endpoint", [
-    '/api/artists',
-    '/api/concerts',
-    '/api/genres'
+@pytest.mark.parametrize("endpoint,response_key", [
+    ('/api/artists', 'artists'),
+    ('/api/concerts', 'concerts'),
+    ('/api/genres', 'genres')
 ])
 @patch('app.engine.connect')
-def test_pagination_parameters(mock_connect, client, endpoint):
+def test_pagination_parameters(mock_connect, client, endpoint, response_key):
     """Test that all collection endpoints accept pagination parameters"""
     mock_conn = MagicMock()
     mock_connect.return_value.__enter__.return_value = mock_conn
     
+    # Mock count result
     mock_count_result = MagicMock()
     mock_count_result.scalar.return_value = 100
     
+    # Mock data row
     mock_row = MagicMock()
-    mock_row._mapping = {'id': 1, 'name': 'Test'}
+    mock_row._mapping = {
+        'id': 1, 
+        'Name': 'Test',
+        'artist_id': 1,
+        'event_id': 'test123',
+        'genre_id': 1
+    }
     
     mock_conn.execute.side_effect = [
         mock_count_result,
@@ -354,3 +447,54 @@ def test_pagination_parameters(mock_connect, client, endpoint):
     data = json.loads(response.data)
     assert 'total_pages' in data
     assert 'current_page' in data
+    assert 'total_items' in data
+    assert response_key in data
+    assert data['current_page'] == 2
+
+@pytest.mark.parametrize("endpoint", [
+    '/api/artists',
+    '/api/concerts', 
+    '/api/genres'
+])
+@patch('app.engine.connect')
+def test_default_pagination(mock_connect, client, endpoint):
+    """Test default pagination values when not specified"""
+    mock_conn = MagicMock()
+    mock_connect.return_value.__enter__.return_value = mock_conn
+    
+    mock_count_result = MagicMock()
+    mock_count_result.scalar.return_value = 50
+    
+    mock_row = MagicMock()
+    mock_row._mapping = {'id': 1, 'Name': 'Test'}
+    
+    mock_conn.execute.side_effect = [
+        mock_count_result,
+        [mock_row]
+    ]
+    
+    response = client.get(endpoint)
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    assert data['current_page'] == 1  # Default page
+
+# ========================================
+# ERROR HANDLING TESTS
+# ========================================
+
+@patch('app.engine.connect')
+def test_database_connection_error(mock_connect, client):
+    """Test handling of database connection errors"""
+    mock_connect.side_effect = Exception("Database connection failed")
+    
+    response = client.get('/api/artists')
+    assert response.status_code == 500
+    data = json.loads(response.data)
+    assert 'error' in data
+
+@pytest.mark.parametrize("invalid_page", [0, -1, 'abc'])
+def test_invalid_page_parameter(client, invalid_page):
+    """Test handling of invalid page parameters"""
+    response = client.get(f'/api/artists?page={invalid_page}')
+    # Should either return 400 or default to page 1
+    assert response.status_code in [200, 400]
