@@ -19,6 +19,32 @@
  **API Documentation Link**
  https://documenter.getpostman.com/view/47081287/2sB3QRondg
 
+# Phase 3
+
+**Git SHA:** 
+
+**GitLab Pipeline:** https://gitlab.com/cs373-group-55090_03/cs373-fall-2025-55090_03/pipelines
+
+**Phase Leader:** Thai Pham
+*Responsibilities:*
+- 
+
+
+# Completion Time
+| Member | Estimated (hours) | Actual (hours) |
+| ------ | ------ | ------ |
+| **Nathan Tran** | 6 |  |
+| **Andy Nguyen** | 8 |  |
+| **Thai Pham** | 6 |  |
+| **Aaron Zhao** | 7 |  |
+| **Arnav Bhasin** | 7 |  |  
+
+**User Stories**  
+- Expected time: 4 hours
+- Actual time:  hours
+
+# Comments
+
 # Phase 2
 
 **Git SHA:** 8ba1596570438ddd523d2f48f4287fc74a423905
