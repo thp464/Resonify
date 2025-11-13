@@ -9,8 +9,9 @@
     "preview": "vite preview",
     "start": "vite --host",
     "lint": "eslint .",
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
-    "test:selenium": "node --experimental-vm-modules node_modules/jest/bin/jest.js selenium_tests"
+    "test": "jest",
+    "test:frontend": "jest --selectProjects frontend",
+    "test:selenium": "jest --selectProjects selenium"
   },
   "dependencies": {
     "bootstrap": "^5.3.8",
