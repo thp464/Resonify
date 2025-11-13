@@ -34,6 +34,7 @@ frontend_tests:
   before_script:
     - cd website
     - npm ci
+    - npm install --save-dev jest-fetch-mock
   script:
     - npx jest --config jest.config.cjs --selectProjects frontend --verbose
   only:
