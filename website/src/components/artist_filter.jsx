@@ -9,6 +9,8 @@ function ArtistFilter({ show, onClose, onApplyFilter }) {
   const [genreFilter, setGenreFilter] = useState("");
   const [followersMin, setFollowersMin] = useState("");
   const [followersMax, setFollowersMax] = useState("");
+  const [genreList, setGenreList] = useState([]);
+
 
   const handleApply = () => {
   setIsFiltered(true);
@@ -29,7 +31,7 @@ function ArtistFilter({ show, onClose, onApplyFilter }) {
     setIsFiltered(false);
     setSortOptionAPI("");
     onApplyFilter(false);
-    setFilterOptionAPI({});      // <—— clear stored filters
+    clearFilterOptionAPI();
     setGenreFilter("");
     setFollowersMin("");
     setFollowersMax("");
@@ -42,6 +44,23 @@ function ArtistFilter({ show, onClose, onApplyFilter }) {
       setSortOption(getSortOptionAPI() || "");
     }
   }, [show]);
+
+  // Fetch all genres for dropdown
+useEffect(() => {
+  async function loadGenres() {
+    try {
+      const res = await fetch("http://localhost:5000/api/genres?page=1&per_page=999");
+      const data = await res.json();
+      if (data && data.genres) {
+        setGenreList(data.genres);
+      }
+    } catch (err) {
+      console.error("Failed to load genres", err);
+    }
+  }
+
+  loadGenres();
+}, []);
 
   return (
     <>
@@ -61,41 +80,25 @@ function ArtistFilter({ show, onClose, onApplyFilter }) {
   {/* Genre Filter */}
   <div className="col-12">
     <label className="form-label">Genre</label>
-    <input
-      type="text"
-      className="form-control"
-      value={genreFilter}
-      onChange={(e) => setGenreFilter(e.target.value)}
-      placeholder="e.g. Rock"
-    />
+    <select
+  className="form-select"
+  value={genreFilter}
+  onChange={(e) => setGenreFilter(e.target.value)}
+>
+  <option value="">All Genres</option>
+
+  {genreList.map((g) => (
+    <option key={g.genre_id} value={g.Name}>
+      {g.Name}
+    </option>
+  ))}
+</select>
+
+<hr />
+
     <hr />
   </div>
 
-  {/* Min Followers */}
-  <div className="col-12">
-    <label className="form-label">Min Followers</label>
-    <input
-      type="number"
-      className="form-control"
-      value={followersMin}
-      onChange={(e) => setFollowersMin(e.target.value)}
-      placeholder="e.g. 100000"
-    />
-    <hr />
-  </div>
-
-  {/* Max Followers */}
-  <div className="col-12">
-    <label className="form-label">Max Followers</label>
-    <input
-      type="number"
-      className="form-control"
-      value={followersMax}
-      onChange={(e) => setFollowersMax(e.target.value)}
-      placeholder="e.g. 1000000"
-    />
-    <hr />
-  </div>
 
 </div>
 

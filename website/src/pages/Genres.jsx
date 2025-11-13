@@ -14,6 +14,7 @@ import { highlightText } from "../utils/highlight";
 
 
 function Genres() {
+  //const [appliedSubtag, setAppliedSubtag] = useState("");
   const location = useLocation();
   const [genres, setGenres] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -41,8 +42,15 @@ function Genres() {
   // Filters handlers
   // ========================================
   const handleApplyFilter = (isApplyFilter) => {
-    setIsFilterApplied(!isFilterApplied);
-  };
+  // we don't actually care about the boolean value, just flip the state
+  setIsFilterApplied(prev => !prev);
+};
+
+
+
+
+
+
 
 
   // ========================================
@@ -69,7 +77,8 @@ function Genres() {
       setError(null);
       
       try {
-        const data = await fetchAllGenres(currentPage, ITEMS_PER_PAGE, searchQuery);
+         const data = await fetchAllGenres(currentPage, ITEMS_PER_PAGE, searchQuery);
+
         
         if (data && data.genres) {
           setGenres(data.genres);

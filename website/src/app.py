@@ -95,10 +95,51 @@ def global_search():
         return jsonify({
             "error": str(e),
             "query": q,
-            "artists": [],
-            "concerts": [],
+            "artists": [], 
+            "concerts": [], 
             "genres": []
         }), 500
+    
+@app.route("/api/genres/subtags")
+def get_subtags():
+    try:
+        with engine.connect() as conn:
+            rows = conn.execute(text("""
+                SELECT DISTINCT TRIM(LOWER(Subtag)) AS cleaned
+                FROM genre
+                WHERE Subtag IS NOT NULL AND TRIM(Subtag) <> ''
+                ORDER BY cleaned ASC
+            """)).mappings().all()
+
+        # Capitalize for clean UI
+        subtags = [row["cleaned"].capitalize() for row in rows]
+
+        return jsonify(subtags)
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route("/api/distinct/countries")
+def get_distinct_countries():
+    try:
+        with engine.connect() as conn:
+            rows = conn.execute(text("SELECT DISTINCT Country FROM event WHERE Country IS NOT NULL")).mappings().all()
+            countries = [row["Country"] for row in rows]
+        return jsonify({"countries": countries})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/api/distinct/genres")
+def get_distinct_genres():
+    try:
+        with engine.connect() as conn:
+            rows = conn.execute(text("SELECT DISTINCT Genre FROM artist WHERE Genre IS NOT NULL")).mappings().all()
+            genres = [row["Genre"] for row in rows]
+        return jsonify({"genres": genres})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
 
 @app.route("/api/artists", strict_slashes=False)
 def get_all_artists():
@@ -110,6 +151,10 @@ def get_all_artists():
         genre_filter = request.args.get('genre', type=str)
         follow_min = request.args.get('follow_min', type=int)
         follow_max = request.args.get('follow_max', type=int)
+        status = request.args.get("status")
+        if status:
+         query = query.filter(Concert.Status == status)
+
 
         if genre_filter == "":
             genre_filter = None
@@ -265,6 +310,9 @@ def get_all_concerts():
         per_page = request.args.get('per_page', 9, type=int)
         sort_option = request.args.get('sort', type=str)
         search_query = request.args.get('search', type=str)
+        country_filter = request.args.get('country', type=str)
+        if country_filter == "":
+            country_filter = None
 
         valid_sort_columns = {
             "Event_name": "Event_name",
@@ -278,16 +326,17 @@ def get_all_concerts():
 
         with engine.connect() as conn:
             total_items = conn.execute(
-                text("""SELECT COUNT(*) FROM event e
-                    LEFT JOIN artist a ON e.artist_id = a.artist_id
-                    LEFT JOIN genre g ON a.genre_id = g.genre_id
-                    WHERE e.Event_name LIKE :search
-                    OR e.Venue_name LIKE :search
-                    OR e.City LIKE :search
-                    OR e.State LIKE :search
-                    OR e.Country LIKE :search
-                    OR g.Name like :search"""),
-                {"search": search}
+
+                text("""
+                    SELECT COUNT(*) 
+                    FROM event
+                    WHERE Event_name LIKE :search
+                    AND (:country IS NULL OR Country LIKE :country)
+                """),
+                {
+                    "search": search,
+                    "country": f"%{country_filter}%" if country_filter else None
+                }
             ).scalar()
 
             offset = (page - 1) * per_page
@@ -313,11 +362,9 @@ def get_all_concerts():
                 LEFT JOIN artist a ON e.artist_id = a.artist_id
                 LEFT JOIN genre g ON a.genre_id = g.genre_id
                 WHERE e.Event_name LIKE :search
-                    OR e.Venue_name LIKE :search
-                    OR e.City LIKE :search
-                    OR e.State LIKE :search
-                    OR e.Country LIKE :search
-                    OR g.Name like :search
+                AND (:country IS NULL OR e.Country LIKE :country)
+
+
             """
 
             if not sort_column:
@@ -332,7 +379,8 @@ def get_all_concerts():
                 for row in conn.execute(query, {
                     "limit": per_page,
                     "offset": offset,
-                    "search": search
+                    "search": search,
+                    "country": f"%{country_filter}%" if country_filter else None
                 })
             ]
 
@@ -345,9 +393,9 @@ def get_all_concerts():
 
     except Exception:
         return jsonify({
-            'concerts': [],
-            'total_pages': 0,
-            'current_page': 1,
+            'concerts': [], 
+            'total_pages': 0, 
+            'current_page': 1, 
             'total_items': 0
         })
 
@@ -358,6 +406,13 @@ def get_all_genres():
         per_page = request.args.get('per_page', 9, type=int)
         sort_option = request.args.get('sort', type=str)
         search_query = request.args.get('search', type=str)
+        subtag_filter = request.args.get('subtag', type=str)
+
+        # Normalize subtag: empty -> None, and strip spaces
+        if subtag_filter is not None:
+            subtag_filter = subtag_filter.strip()
+            if subtag_filter == "":
+                subtag_filter = None
 
         valid_sort_columns = {
             "Name": "Name",
@@ -369,25 +424,42 @@ def get_all_genres():
         search = f"%{search_query}%" if search_query else "%%"
 
         with engine.connect() as conn:
+
+            # COUNT query
             total_items = conn.execute(
                 text("""
-                    SELECT COUNT(*) FROM genre
+                    SELECT COUNT(*)
+                    FROM genre
                     WHERE Name LIKE :search
-                    OR Instrumentation LIKE :search
-                    OR Subtag LIKE :search
-                    OR Origin LIKE :search
-                    OR Mood LIKE :search
+                    AND (
+                        :subtag IS NULL
+                        OR LOWER(TRIM(Subtag)) = LOWER(TRIM(:subtag))
+                    )
                 """),
-                {"search": search}
-            ).scalar()     
+                {
+                    "search": search,
+                    "subtag": subtag_filter
+                }
+            ).scalar()
+
+
             offset = (page - 1) * per_page
             total_pages = (total_items + per_page - 1) // per_page
 
+            # MAIN query
             if not sort_column:
                 query = text("""
                     SELECT *
                     FROM genre
+<<<<<<< Updated upstream
                     WHERE Name LIKE :search OR Instrumentation LIKE :search OR Subtag LIKE :search OR Origin LIKE :search OR Mood LIKE :search
+=======
+                    WHERE Name LIKE :search
+                    AND (
+                        :subtag IS NULL
+                        OR LOWER(TRIM(Subtag)) = LOWER(TRIM(:subtag))
+                    )
+>>>>>>> Stashed changes
                     ORDER BY Name ASC
                     LIMIT :limit OFFSET :offset
                 """)
@@ -395,18 +467,30 @@ def get_all_genres():
                 query = text(f"""
                     SELECT *
                     FROM genre
+<<<<<<< Updated upstream
                     WHERE Name LIKE :search OR Instrumentation LIKE :search OR Subtag LIKE :search OR Origin LIKE :search OR Mood LIKE :search
+=======
+                    WHERE Name LIKE :search
+                    AND (
+                        :subtag IS NULL
+                        OR LOWER(TRIM(Subtag)) = LOWER(TRIM(:subtag))
+                    )
+>>>>>>> Stashed changes
                     ORDER BY {sort_column} ASC
                     LIMIT :limit OFFSET :offset
                 """)
 
             genres = [
                 dict(row._mapping)
-                for row in conn.execute(query, {
-                    "limit": per_page,
-                    "offset": offset,
-                    "search": search
-                })
+                for row in conn.execute(
+                    query,
+                    {
+                        "limit": per_page,
+                        "offset": offset,
+                        "search": search,
+                        "subtag": subtag_filter
+                    }
+                )
             ]
 
             return jsonify({
@@ -423,6 +507,7 @@ def get_all_genres():
             'current_page': 1,
             'total_items': 0
         })
+
 
 @app.route("/api/genres/<int:genre_id>", strict_slashes=False)
 def get_genre_by_id(genre_id):
@@ -488,7 +573,7 @@ def get_genre_by_name(genre_name):
                     "total": 0,
                     "wiki_summary": None,
                     "wiki_content": None,
-                    "related_artists": [],
+                    "related_artists": [], 
                     "artist_count": 0
                 })
 

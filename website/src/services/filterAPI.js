@@ -28,13 +28,17 @@ export const getSortOptionAPI = () => {
 }
 
 export const setFilterOptionAPI = (value) => {
-  filterOption = value;
-}
+  filterOption = { 
+    ...filterOption,   
+    ...value           
+  };
+};
 
 export const getFilterOptionAPI = () => {
   return filterOption;
 }
 
 
-
-
+export const clearFilterOptionAPI = () => {
+  filterOption = {};
+};
