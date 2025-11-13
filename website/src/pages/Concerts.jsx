@@ -7,6 +7,8 @@ import SearchBar from "../components/search_bar.jsx";
 import { setSortOptionAPI, setIsFiltered } from '../services/filterAPI';
 import '../styles/model.css';
 import { useLocation } from "react-router-dom";
+import { highlightText } from "../utils/highlight";
+
 
 
 
@@ -163,7 +165,10 @@ function Concerts() {
           <div key={concert.event_id} className="col-md-4">
             <div className="card h-100 shadow-sm">
               <div className="card-body">
-                <h5 className="card-title text-primary">{concert.Event_name}</h5>
+               <h5 
+                className="card-title text-primary"
+                dangerouslySetInnerHTML={{ __html: highlightText(concert.Event_name, searchQuery) }}
+              ></h5>
                 <hr />
                 
                 {/* ========================================

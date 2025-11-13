@@ -118,7 +118,8 @@ def get_all_artists():
             "Popularity": "Popularity",
             "Name": "Name",
             "Followers": "Followers",
-            "Upcoming_Event": "Upcoming_Event"
+            "Upcoming_Event": "Upcoming_Event",
+            "genre_id": "genre_id"
         }
         sort_column = valid_sort_columns.get(sort_option)
         search = f"%{search_query}%" if search_query else "%%"
@@ -268,7 +269,9 @@ def get_all_concerts():
         valid_sort_columns = {
             "Event_name": "Event_name",
             "Date": "Date",
-            "Venue_name": "Venue_name"
+            "Venue_name": "Venue_name",
+            "City": "City",
+            "Country": "Country"
         }
         sort_column = valid_sort_columns.get(sort_option)
         search = f"%{search_query}%" if search_query else "%%"

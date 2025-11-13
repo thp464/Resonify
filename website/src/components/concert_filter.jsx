@@ -43,32 +43,7 @@ function ConcertFilter({ show, onClose, onApplyFilter }) {
           <h5 className="text-start">Filter</h5>
         </div>
 
-        {/* Genre Placeholder (disabled / removed until implemented) */}
-        <div className="row g-4 m-4 text-start">
-          <div className="col-12">
-            <span className="form-label">Genre</span>
-            <input
-              disabled
-              className="form-control"
-              placeholder="Not available"
-            />
-            <hr />
-          </div>
-        </div>
-
-        {/* Location Placeholder */}
-        <div className="row g-4 m-4 text-start">
-          <div className="col-12">
-            <span className="form-label">Location</span>
-            <input
-              disabled
-              className="form-control"
-              placeholder="Not available"
-            />
-            <hr />
-          </div>
-        </div>
-
+  
         {/* SORT SECTION */}
         <div className="d-flex justify-content-between align-items-center mt-4 ms-3 me-3">
           <h5 className="text-start">Sort By</h5>
@@ -126,6 +101,41 @@ function ConcertFilter({ show, onClose, onApplyFilter }) {
             </div>
             <hr />
           </div>
+
+          {/* Sort by City */}
+          <div className="col-12">
+            <div className="d-flex justify-content-between align-items-center">
+              <span>City</span>
+              <div className="form-check">
+                <input
+                  type="radio"
+                  name="sort"
+                  value="City"
+                  checked={sortOption === "City"}
+                  onChange={() => setSortOption("City")}
+                />
+              </div>
+            </div>
+            <hr />
+          </div>
+
+          {/* Sort by Country */}
+          <div className="col-12">
+            <div className="d-flex justify-content-between align-items-center">
+              <span>Country</span>
+              <div className="form-check">
+                <input
+                  type="radio"
+                  name="sort"
+                  value="Country"
+                  checked={sortOption === "Country"}
+                  onChange={() => setSortOption("Country")}
+                />
+              </div>
+            </div>
+            <hr />
+          </div>
+
 
         </div>
 

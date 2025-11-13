@@ -7,6 +7,8 @@ import SearchBar from "../components/search_bar.jsx";
 import { setSortOptionAPI, setIsFiltered } from '../services/filterAPI';
 import '../styles/model.css';
 import { useLocation } from "react-router-dom";
+import { highlightText } from "../utils/highlight";
+
 
 
 
@@ -158,7 +160,10 @@ function Genres() {
           <div key={genre.genre_id} className="col-md-4">
             <div className="card h-100 shadow-sm">
               <div className="card-body">
-                <h5 className="card-title text-purple">{genre.Name}</h5>
+                <h5
+                 className="card-title text-purple"
+                  dangerouslySetInnerHTML={{ __html: highlightText(genre.Name, searchQuery) }}
+                ></h5>
                 <hr />
                 
                 {/* ========================================
