@@ -63,7 +63,7 @@ function About() {
     }
   ];
 
-  const tools = [
+const tools = [
     {
       category: 'Frontend',
       name: 'React',
@@ -77,6 +77,66 @@ function About() {
       required: true
     },
     {
+      category: 'Backend',
+      name: 'Flask',
+      description: 'Python web framework for building RESTful APIs with routing, request handling, and middleware support',
+      required: true
+    },
+    {
+      category: 'Backend',
+      name: 'Flask-CORS',
+      description: 'Extension enabling Cross-Origin Resource Sharing for frontend-backend communication',
+      required: true
+    },
+    {
+      category: 'Database',
+      name: 'SQLAlchemy',
+      description: 'Python SQL toolkit and ORM for database operations with object-relational mapping',
+      required: true
+    },
+    {
+      category: 'Database',
+      name: 'Flask-SQLAlchemy',
+      description: 'Flask extension integrating SQLAlchemy for simplified database management in Flask apps',
+      required: true
+    },
+    {
+      category: 'Database',
+      name: 'PyMySQL',
+      description: 'Pure Python MySQL client library for connecting to MySQL/MariaDB databases',
+      required: true
+    },
+    {
+      category: 'DevOps',
+      name: 'Gunicorn',
+      description: 'Python WSGI HTTP server for running Flask applications in production environments',
+      required: true
+    },
+    {
+      category: 'DevOps',
+      name: 'Docker',
+      description: 'Containerization platform for packaging applications with dependencies into portable images',
+      required: true
+    },
+    {
+      category: 'Testing',
+      name: 'Pytest',
+      description: 'Python testing framework for writing and running unit tests with fixtures and assertions',
+      required: true
+    },
+    {
+      category: 'Testing',
+      name: 'Pytest-Cov',
+      description: 'Coverage plugin for pytest to measure code coverage and generate coverage reports',
+      required: true
+    },
+    {
+      category: 'Configuration',
+      name: 'Python-Dotenv',
+      description: 'Library for loading environment variables from .env files for secure configuration management',
+      required: true
+    },
+    {
       category: 'API Tools',
       name: 'Postman',
       description: 'API development environment for testing endpoints, generating documentation, and sharing API collections',
@@ -86,7 +146,7 @@ function About() {
       category: 'DevOps',
       name: 'GitLab CI/CD',
       description: 'Version control and continuous integration pipeline for automated testing and deployment',
-      required: false
+      required: true
     },
   ];
     
@@ -247,6 +307,71 @@ function About() {
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Data Integration Insights */}
+        <section className="py-5">
+          <div className="container">
+            <h2 className="text-center mb-5">Data Integration Insights</h2>
+            <div className="row">
+              <div className="col-lg-10 mx-auto">
+                <div className="card p-4" style={cardStyle}>
+                  <h4 className="mb-3 text-primary">Connecting Music Discovery with Live Events</h4>
+                  <p className="lead mb-4">
+                    By integrating music streaming data with live event information, Resonify creates 
+                    a unique discovery experience that bridges the gap between digital music consumption 
+                    and real-world concert experiences.
+                  </p>
+                  
+                  <div className="mb-4">
+                    <h5 className="text-secondary mb-3">Key Integration Results:</h5>
+                    <div className="row g-3">
+                      <div className="col-md-6">
+                        <div className="p-3 bg-light rounded">
+                          <strong className="d-block mb-2">Artist-Event Matching</strong>
+                          <p className="mb-0 small">
+                            Cross-referencing Spotify/SoundCloud artist data with Ticketmaster/Eventbrite 
+                            event listings reveals which emerging artists are actively touring, helping users 
+                            discover performable talent rather than just studio recordings.
+                          </p>
+                        </div>
+                      </div>
+                      <div className="col-md-6">
+                        <div className="p-3 bg-light rounded">
+                          <strong className="d-block mb-2">Genre-Location Patterns</strong>
+                          <p className="mb-0 small">
+                            Combining genre popularity metrics with venue location data exposes local music 
+                            scene trends, showing users which genres thrive in their area and connecting them 
+                            with community-specific music cultures.
+                          </p>
+                        </div>
+                      </div>
+                      <div className="col-md-6">
+                        <div className="p-3 bg-light rounded">
+                          <strong className="d-block mb-2">Discovery Timing</strong>
+                          <p className="mb-0 small">
+                            Merging streaming popularity data with upcoming event schedules enables users to 
+                            discover artists at optimal moments, when they're still emerging but have confirmed 
+                            local shows, maximizing the chance of affordable, intimate performances.
+                          </p>
+                        </div>  
+                      </div>
+                      <div className="col-md-6">
+                        <div className="p-3 bg-light rounded">
+                          <strong className="d-block mb-2">Platform Complementarity</strong>
+                          <p className="mb-0 small">
+                            Independent artists on SoundCloud often perform at venues listed on Eventbrite 
+                            rather than major platforms. This integration reveals a hidden concert ecosystem 
+                            that mainstream apps typically miss.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
