@@ -134,15 +134,16 @@ function GenrePage() {
           {genre.artists && genre.artists.length > 0 ? (
             <Row>
               {genre.artists.slice(0, 6).map((artist) => (
+                console.log(artist),
                 <Col md={4} key={artist.artist_id} className="mb-3">
                   <Card>
                     <Card.Img 
                       variant="top" 
-                      src={artist.image_url || 'https://via.placeholder.com/300x300'} 
-                      alt={artist.Name}
+                      src={artist.artist_image || 'https://via.placeholder.com/300x300'} 
+                      alt={artist.artist_name}
                     />
                     <Card.Body>
-                      <Card.Title>{artist.Name}</Card.Title>
+                      <Card.Title>{artist.artist_name}</Card.Title>
                       <Card.Text className="text-muted">
                         Popularity: {artist.Popularity}
                       </Card.Text>
