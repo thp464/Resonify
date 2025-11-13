@@ -174,10 +174,10 @@ useEffect(() => {
           <hr></hr>
           <div className="d-flex justify-content-between">
             <button type="button" className="btn btn-primary ms-2 me-2 w-100" onClick={() => {handleReset();}}>
-              Reset Filter
+              Reset
             </button>
             <button type="button" className="btn btn-primary ms-2 me-2 w-100" onClick={() => {handleApply();}}>
-              Apply Filter
+              Apply
             </button>
           </div>
         </div>

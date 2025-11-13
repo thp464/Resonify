@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import "../styles/filter_overlay.css";
 import CloseButton from "react-bootstrap/CloseButton";
-import { setIsFiltered, setSortOptionAPI, getSortOptionAPI, setFilterOptionAPI } from "../services/filterAPI";
+import { setIsFiltered, setSortOptionAPI, getSortOptionAPI, setFilterOptionAPI, clearFilterOptionAPI } from "../services/filterAPI";
 
 function ConcertFilter({ show, onClose, onApplyFilter }) {
   const [sortOption, setSortOption] = useState("");
