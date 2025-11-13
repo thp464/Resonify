@@ -432,23 +432,26 @@ def get_all_genres():
 
         with engine.connect() as conn:
 
-            # COUNT query
+            # COUNT query: modded
             total_items = conn.execute(
-                text("""
-                    SELECT COUNT(*) FROM genre
-                    WHERE Name LIKE :search
-                    OR Instrumentation LIKE :search
-                    OR Subtag LIKE :search
-                    OR Origin LIKE :search
-                    OR Mood LIKE :search
-                    AND (
-                        :subtag IS NULL
-                        OR LOWER(TRIM(Subtag)) = LOWER(TRIM(:subtag))
-                    )
-                """),
-                {"search": search, 
-                 "subtag": subtag_filter}
-            ).scalar() 
+    text("""
+        SELECT COUNT(*) FROM genre
+        WHERE
+            (
+                Name LIKE :search
+                OR Instrumentation LIKE :search
+                OR Subtag LIKE :search
+                OR Origin LIKE :search
+                OR Mood LIKE :search
+            )
+            AND (
+                :subtag IS NULL
+                OR LOWER(TRIM(Subtag)) = LOWER(TRIM(:subtag))
+            )
+    """),
+    {"search": search, "subtag": subtag_filter}
+).scalar()
+
 
             offset = (page - 1) * per_page
             total_pages = (total_items + per_page - 1) // per_page
@@ -456,32 +459,44 @@ def get_all_genres():
             # MAIN query
             if not sort_column:
                 query = text("""
-                    SELECT *
-                    FROM genre
+    SELECT *
+    FROM genre
+    WHERE
+        (
+            Name LIKE :search
+            OR Instrumentation LIKE :search
+            OR Subtag LIKE :search
+            OR Origin LIKE :search
+            OR Mood LIKE :search
+        )
+        AND (
+            :subtag IS NULL
+            OR LOWER(TRIM(Subtag)) = LOWER(TRIM(:subtag))
+        )
+    ORDER BY Name ASC
+    LIMIT :limit OFFSET :offset
+""")
 
-                    WHERE Name LIKE :search OR Instrumentation LIKE :search OR Subtag LIKE :search OR Origin LIKE :search OR Mood LIKE :search
-                    AND (
-                        :subtag IS NULL
-                        OR LOWER(TRIM(Subtag)) = LOWER(TRIM(:subtag))
-                    )
-
-                    ORDER BY Name ASC
-                    LIMIT :limit OFFSET :offset
-                """)
             else:
                 query = text(f"""
-                    SELECT *
-                    FROM genre
+    SELECT *
+    FROM genre
+    WHERE
+        (
+            Name LIKE :search
+            OR Instrumentation LIKE :search
+            OR Subtag LIKE :search
+            OR Origin LIKE :search
+            OR Mood LIKE :search
+        )
+        AND (
+            :subtag IS NULL
+            OR LOWER(TRIM(Subtag)) = LOWER(TRIM(:subtag))
+        )
+    ORDER BY {sort_column} ASC
+    LIMIT :limit OFFSET :offset
+""")
 
-                    WHERE Name LIKE :search OR Instrumentation LIKE :search OR Subtag LIKE :search OR Origin LIKE :search OR Mood LIKE :search
-                    AND (
-                        :subtag IS NULL
-                        OR LOWER(TRIM(Subtag)) = LOWER(TRIM(:subtag))
-                    )
-
-                    ORDER BY {sort_column} ASC
-                    LIMIT :limit OFFSET :offset
-                """)
 
             genres = [
                 dict(row._mapping)
