@@ -101,19 +101,53 @@ function Genres() {
                 ></h5>
                 <hr />
 
-                <p><strong>Mood:</strong> {genre.Mood}</p>
-                <p><strong>Instrumentation:</strong> {genre.Instrumentation || "N/A"}</p>
-                <p><strong>Subtag:</strong> {genre.Subtag || "N/A"}</p>
-                <p><strong>Origin:</strong> {genre.Origin || "N/A"}</p>
+                <p
+                  dangerouslySetInnerHTML={{
+                    __html: `<strong>Mood:</strong> ${highlightText(
+                      genre.Mood || "N/A",
+                      searchQuery
+                    )}`,
+                  }}
+                ></p>
 
-                <Link to={`/genres/${genre.genre_id}`} className="btn btn-secondary w-100">
-                  View Details
-                </Link>
-              </div>
-            </div>
-          </div>
-        ))}
+                <p
+                  dangerouslySetInnerHTML={{
+                    __html: `<strong>Instrumentation:</strong> ${highlightText(
+                      genre.Instrumentation || "N/A",
+                      searchQuery
+                    )}`,
+                  }}
+                ></p>
+
+                <p
+                  dangerouslySetInnerHTML={{
+                    __html: `<strong>Subtag:</strong> ${highlightText(
+                      genre.Subtag || "N/A",
+                      searchQuery
+                    )}`,
+                  }}
+                ></p>
+
+                <p
+                  dangerouslySetInnerHTML={{
+                    __html: `<strong>Origin:</strong> ${highlightText(
+                      genre.Origin || "N/A",
+                      searchQuery
+                    )}`,
+                  }}
+                ></p>
+
+          <Link
+            to={`/genres/${genre.genre_id}`}
+            className="btn btn-secondary w-100"
+          >
+            View Details
+          </Link>
+        </div>
       </div>
+    </div>
+  ))}
+</div>
 
       {/* Pagination */}
       <div className="d-flex justify-content-center mt-5 mb-5">

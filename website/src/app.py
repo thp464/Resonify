@@ -327,16 +327,18 @@ def get_all_concerts():
         with engine.connect() as conn:
             total_items = conn.execute(
 
-                text("""
-                    SELECT COUNT(*) 
-                    FROM event
-                    WHERE Event_name LIKE :search
-                    AND (:country IS NULL OR Country LIKE :country)
-                """),
-                {
-                    "search": search,
-                    "country": f"%{country_filter}%" if country_filter else None
-                }
+                text("""SELECT COUNT(*) FROM event e
+                    LEFT JOIN artist a ON e.artist_id = a.artist_id
+                    LEFT JOIN genre g ON a.genre_id = g.genre_id
+                    WHERE e.Event_name LIKE :search
+                    OR e.Venue_name LIKE :search
+                    OR e.City LIKE :search
+                    OR e.State LIKE :search
+                    OR e.Country LIKE :search
+                    OR g.Name like :search
+                    AND (:country IS NULL OR Country LIKE :country)"""),
+                {"search": search, 
+                 "country": f"%{country_filter}%" if country_filter else None}
             ).scalar()
 
             offset = (page - 1) * per_page
@@ -362,6 +364,11 @@ def get_all_concerts():
                 LEFT JOIN artist a ON e.artist_id = a.artist_id
                 LEFT JOIN genre g ON a.genre_id = g.genre_id
                 WHERE e.Event_name LIKE :search
+                    OR e.Venue_name LIKE :search
+                    OR e.City LIKE :search
+                    OR e.State LIKE :search
+                    OR e.Country LIKE :search
+                    OR g.Name like :search
                 AND (:country IS NULL OR e.Country LIKE :country)
 
 
@@ -428,20 +435,20 @@ def get_all_genres():
             # COUNT query
             total_items = conn.execute(
                 text("""
-                    SELECT COUNT(*)
-                    FROM genre
+                    SELECT COUNT(*) FROM genre
                     WHERE Name LIKE :search
+                    OR Instrumentation LIKE :search
+                    OR Subtag LIKE :search
+                    OR Origin LIKE :search
+                    OR Mood LIKE :search
                     AND (
                         :subtag IS NULL
                         OR LOWER(TRIM(Subtag)) = LOWER(TRIM(:subtag))
                     )
                 """),
-                {
-                    "search": search,
-                    "subtag": subtag_filter
-                }
-            ).scalar()
-
+                {"search": search, 
+                 "subtag": subtag_filter}
+            ).scalar() 
 
             offset = (page - 1) * per_page
             total_pages = (total_items + per_page - 1) // per_page
@@ -452,7 +459,7 @@ def get_all_genres():
                     SELECT *
                     FROM genre
 
-                    WHERE Name LIKE :search
+                    WHERE Name LIKE :search OR Instrumentation LIKE :search OR Subtag LIKE :search OR Origin LIKE :search OR Mood LIKE :search
                     AND (
                         :subtag IS NULL
                         OR LOWER(TRIM(Subtag)) = LOWER(TRIM(:subtag))
@@ -466,7 +473,7 @@ def get_all_genres():
                     SELECT *
                     FROM genre
 
-                    WHERE Name LIKE :search
+                    WHERE Name LIKE :search OR Instrumentation LIKE :search OR Subtag LIKE :search OR Origin LIKE :search OR Mood LIKE :search
                     AND (
                         :subtag IS NULL
                         OR LOWER(TRIM(Subtag)) = LOWER(TRIM(:subtag))
