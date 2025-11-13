@@ -128,7 +128,7 @@ def get_all_artists():
             count_query = text("""
                 SELECT COUNT(*) 
                 FROM artist
-                WHERE Name LIKE :search
+                WHERE (Name LIKE :search OR Genre LIKE :search)
                 AND (:genre IS NULL OR Genre = :genre)
                 AND (:follow_min IS NULL OR Followers >= :follow_min)
                 AND (:follow_max IS NULL OR Followers <= :follow_max)
@@ -148,7 +148,7 @@ def get_all_artists():
                 query = text("""
                     SELECT *
                     FROM artist
-                    WHERE Name LIKE :search
+                    WHERE (Name LIKE :search OR Genre LIKE :search)
                     AND (:genre IS NULL OR Genre = :genre)
                     AND (:follow_min IS NULL OR Followers >= :follow_min)
                     AND (:follow_max IS NULL OR Followers <= :follow_max)
@@ -158,7 +158,7 @@ def get_all_artists():
                 query = text(f"""
                     SELECT *
                     FROM artist
-                    WHERE Name LIKE :search
+                    WHERE (Name LIKE :search OR Genre LIKE :search)
                     AND (:genre IS NULL OR Genre = :genre)
                     AND (:follow_min IS NULL OR Followers >= :follow_min)
                     AND (:follow_max IS NULL OR Followers <= :follow_max)
