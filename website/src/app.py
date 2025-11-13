@@ -451,15 +451,13 @@ def get_all_genres():
                 query = text("""
                     SELECT *
                     FROM genre
-<<<<<<< Updated upstream
-                    WHERE Name LIKE :search OR Instrumentation LIKE :search OR Subtag LIKE :search OR Origin LIKE :search OR Mood LIKE :search
-=======
+
                     WHERE Name LIKE :search
                     AND (
                         :subtag IS NULL
                         OR LOWER(TRIM(Subtag)) = LOWER(TRIM(:subtag))
                     )
->>>>>>> Stashed changes
+
                     ORDER BY Name ASC
                     LIMIT :limit OFFSET :offset
                 """)
@@ -467,15 +465,13 @@ def get_all_genres():
                 query = text(f"""
                     SELECT *
                     FROM genre
-<<<<<<< Updated upstream
-                    WHERE Name LIKE :search OR Instrumentation LIKE :search OR Subtag LIKE :search OR Origin LIKE :search OR Mood LIKE :search
-=======
+
                     WHERE Name LIKE :search
                     AND (
                         :subtag IS NULL
                         OR LOWER(TRIM(Subtag)) = LOWER(TRIM(:subtag))
                     )
->>>>>>> Stashed changes
+
                     ORDER BY {sort_column} ASC
                     LIMIT :limit OFFSET :offset
                 """)
