@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import Home from '../pages/Home';
+import Home from '../pages/home';
 
 jest.mock('../components/search_bar', () => {
   return jest.fn(() => <div data-testid="search-bar-mock" />);
