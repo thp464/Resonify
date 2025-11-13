@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { renderWithRouter } from './test-utils';
+import { renderWithRouter } from '../test-utils';
 import About from "../pages/about";
 
 test("renders artists page header", () => {

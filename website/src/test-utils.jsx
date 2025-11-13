@@ -11,5 +11,4 @@ export function renderWithRouter(ui, { route = '/' } = {}) {
   );
 }
 
-// Re-export everything from @testing-library/react
 export * from '@testing-library/react';

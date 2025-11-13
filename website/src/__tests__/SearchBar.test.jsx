@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react';
-import { renderWithRouter } from './test-utils';  
+import { renderWithRouter } from '../test-utils';  
 import SearchBar from '../components/search_bar';
 
 test("renders search bar input", () => {
