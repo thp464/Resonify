@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import { MemoryRouter } from "react-router-dom"; // ✅ provides routing context
+import { MemoryRouter } from "react-router-dom"; 
 import Navbar from "../components/navbar";
 
 test("renders navbar links", () => {

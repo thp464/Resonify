@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import { renderWithRouter } from '../test-utils';
 import Concerts from '../pages/Concerts';
-import '@testing-library/jest-dom/extend-expect';
+import '@testing-library/jest-dom';
 
 
 test("renders concerts page header", () => {
