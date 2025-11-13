@@ -1,8 +1,12 @@
-import { render, screen } from "@testing-library/react";
-import "@testing-library/jest-dom";
-import Artists from "../pages/Artists";
+import { MemoryRouter } from 'react-router-dom';
+import { render, screen } from '@testing-library/react';
+import Artists from '../pages/Artists';
 
-test("renders artists page header", () => {
-  render(<Artists />);
+test('renders artists page header', () => {
+  render(
+    <MemoryRouter>
+      <Artists />
+    </MemoryRouter>
+  );
   expect(screen.getByText(/Artists/i)).toBeInTheDocument();
 });

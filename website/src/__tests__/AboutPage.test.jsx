@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/react";
 import { renderWithRouter } from "../test-utils";
-import About from "../pages/About";
+import About from "../pages/about.jsx";
 
 test("renders about page header", () => {
   renderWithRouter(<About />);
