@@ -45,7 +45,7 @@ selenium_tests:
     - npx serve -s dist -l 3000 &
     - sleep 5
   script:
-    - npm test
+    - npm run test:selenium
 
 frontend_tests:
   stage: test
