@@ -26,7 +26,9 @@ postman_tests:
     entrypoint: [""]   
   needs: [build]       
   script:
-  - newman run "ResonifyAPI.postman_tests.json"
+    - newman run "ResonifyAPI.postman_tests.json"
+  only:
+    - main
 
 frontend_tests:
   stage: test
