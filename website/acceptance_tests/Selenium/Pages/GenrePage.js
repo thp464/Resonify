@@ -1,21 +1,23 @@
 import { By, until } from 'selenium-webdriver';
 
-const WEBSITE_URL_HOME = 'http://resonify.me/genres';
+export async function ClickFirstGenre(driver, baseUrl = 'http://localhost:3000') {
+  const GENRES_URL = `${baseUrl}/genres`;
 
-export async function ClickFirstGenre(driver) {
-    try {
-        await driver.get(WEBSITE_URL_HOME);
-        await new Promise(resolve => setTimeout(resolve, 2000));
-        
-        let btn = await driver.wait(
-            until.elementIsVisible(driver.findElement(By.xpath("(//a[@class='btn btn-secondary w-100'])[1]"))),
-            10000
-        );
+  try {
+    await driver.get(GENRES_URL);
+    await new Promise(resolve => setTimeout(resolve, 2000));
 
-        await btn.click();
-        await new Promise(resolve => setTimeout(resolve, 2000));
-        console.log(`Successful!`);
-    } catch (error) {
-        console.error(error);
-    }
+    const btn = await driver.wait(
+      until.elementIsVisible(
+        driver.findElement(By.xpath("(//a[@class='btn btn-secondary w-100'])[1]"))
+      ),
+      10000
+    );
+
+    await btn.click();
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    console.log('First genre clicked successfully!');
+  } catch (error) {
+    console.error('Error clicking first genre:', error);
+  }
 }

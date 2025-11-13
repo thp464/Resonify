@@ -1,26 +1,24 @@
 import { By, until } from 'selenium-webdriver';
 
-const WEBSITE_URL_HOME = 'http://resonify.me/about';
+export async function ClickGitLabRepo(driver, baseUrl = 'http://localhost:3000') {
+  const ABOUT_PAGE_URL = `${baseUrl}/about`;
 
-export async function ClickGitLabRepo(driver) {
-    try {
-        await driver.get(WEBSITE_URL_HOME);
+  try {
+    await driver.get(ABOUT_PAGE_URL);
 
-        // Wait 2 seconds for initial page render
-        await new Promise(resolve => setTimeout(resolve, 2000));
+    await new Promise(resolve => setTimeout(resolve, 2000));
 
-        // Wait until element is located
-        let btn = await driver.wait(
-            until.elementLocated(By.xpath("//a[contains(text(), 'View')]")),
-            10000
-        );
+    const btn = await driver.wait(
+      until.elementLocated(By.xpath("//a[contains(text(), 'View')]")),
+      10000
+    );
 
-        await driver.executeScript("arguments[0].click();", btn);
+    await driver.executeScript("arguments[0].click();", btn);
 
-        await new Promise(resolve => setTimeout(resolve, 2000));
+    await new Promise(resolve => setTimeout(resolve, 2000));
 
-        console.log(`Clicked successfully!`);
-    } catch (error) {
-        console.error(error);
-    }
+    console.log('GitLab repository button clicked successfully!');
+  } catch (error) {
+    console.error('Error clicking GitLab repo button:', error);
+  }
 }

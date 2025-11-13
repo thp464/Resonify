@@ -20,7 +20,7 @@ module.exports = {
       displayName: "selenium",
       testEnvironment: "jsdom",
       setupFiles: ["<rootDir>/jest.setup.js"],
-      testMatch: ["**/acceptance_tests/Selenium/**/*.js"],
+      testMatch: ["**/acceptance_tests/Selenium/Tests/**/*.js"],
       testPathIgnorePatterns: ["/node_modules/"]
     }
   ]
