@@ -177,16 +177,49 @@ function Concerts() {
                 
                 <p className="mb-2">
                   <strong>Venue:</strong>{' '}
-                    {concert.Venue_name || 'N/A'}
+                  <span
+                    dangerouslySetInnerHTML={{
+                      __html: highlightText(concert.Venue_name || 'N/A', searchQuery),
+                    }}
+                  />
                 </p>
+
                 <p className="mb-2">
-                  <strong>Location:</strong> {concert.City}{`${concert.State ? ', ' + concert.State : ''}, ${concert.Country == 'United States Of America' ? 'USA' : concert.Country}`} 
+                  <strong>Location:</strong>{' '}
+                  <span
+                    dangerouslySetInnerHTML={{
+                      __html: highlightText(
+                        `${concert.City}${concert.State ? ', ' + concert.State : ''}, ${
+                          concert.Country === 'United States Of America' ? 'USA' : concert.Country
+                        }`,
+                        searchQuery
+                      ),
+                    }}
+                  />
                 </p>
+
                 <p className="mb-2">
-                  <strong>Genre:</strong> {concert.genre_id != null ? <Link to={`/genres/${concert.genre_id}`}> {concert.genre_name} </Link> : 'N/A'}
+                  <strong>Genre:</strong>{' '}
+                  {concert.genre_id != null ? (
+                    <Link
+                      to={`/genres/${concert.genre_id}`}
+                      className="text-decoration-none"
+                      dangerouslySetInnerHTML={{
+                        __html: highlightText(concert.genre_name || 'N/A', searchQuery),
+                      }}
+                    />
+                  ) : (
+                    'N/A'
+                  )}
                 </p>
+
                 <p className="mb-3">
-                  <strong>Date:</strong> {concert.Date}
+                  <strong>Date:</strong>{' '}
+                  <span
+                    dangerouslySetInnerHTML={{
+                      __html: highlightText(concert.Date || 'N/A', searchQuery),
+                    }}
+                  />
                 </p>
                 
                 {/* Link to instance page */}

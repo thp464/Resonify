@@ -42,14 +42,20 @@ codebase. When this happened, we decided to ignore it.
 
 ## Paste a before-and-after snippet showing where you changed your own code in response to AI guidance.
 Before:
-@app.route("/api")
-def homeAPI():
-    return jsonify({"message": "Resonify API is running!"})
+total_items = conn.execute(text("SELECT COUNT(*) FROM genre")).scalar()
 
 After:
-@app.route("/api", strict_slashes=False)
-def homeAPI():
-    return jsonify({"message": "Resonify API is running!"})
+total_items = conn.execute(
+                text("""
+                    SELECT COUNT(*) FROM genre
+                    WHERE Name LIKE :search
+                    OR Instrumentation LIKE :search
+                    OR Subtag LIKE :search
+                    OR Origin LIKE :search
+                    OR Mood LIKE :search
+                """),
+                {"search": search}
+            ).scalar()     
 
 ## In 2–3 sentences, explain what you learned by making this change.
 In our Flask app, we originally had our paths for the api as set paths, like "/api/artists" or "/api/genres".

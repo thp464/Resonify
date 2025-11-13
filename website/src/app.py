@@ -278,7 +278,15 @@ def get_all_concerts():
 
         with engine.connect() as conn:
             total_items = conn.execute(
-                text("""SELECT COUNT(*) FROM event WHERE Event_name LIKE :search"""),
+                text("""SELECT COUNT(*) FROM event e
+                    LEFT JOIN artist a ON e.artist_id = a.artist_id
+                    LEFT JOIN genre g ON a.genre_id = g.genre_id
+                    WHERE e.Event_name LIKE :search
+                    OR e.Venue_name LIKE :search
+                    OR e.City LIKE :search
+                    OR e.State LIKE :search
+                    OR e.Country LIKE :search
+                    OR g.Name like :search"""),
                 {"search": search}
             ).scalar()
 
@@ -305,6 +313,11 @@ def get_all_concerts():
                 LEFT JOIN artist a ON e.artist_id = a.artist_id
                 LEFT JOIN genre g ON a.genre_id = g.genre_id
                 WHERE e.Event_name LIKE :search
+                    OR e.Venue_name LIKE :search
+                    OR e.City LIKE :search
+                    OR e.State LIKE :search
+                    OR e.Country LIKE :search
+                    OR g.Name like :search
             """
 
             if not sort_column:
@@ -356,7 +369,17 @@ def get_all_genres():
         search = f"%{search_query}%" if search_query else "%%"
 
         with engine.connect() as conn:
-            total_items = conn.execute(text("SELECT COUNT(*) FROM genre")).scalar()
+            total_items = conn.execute(
+                text("""
+                    SELECT COUNT(*) FROM genre
+                    WHERE Name LIKE :search
+                    OR Instrumentation LIKE :search
+                    OR Subtag LIKE :search
+                    OR Origin LIKE :search
+                    OR Mood LIKE :search
+                """),
+                {"search": search}
+            ).scalar()     
             offset = (page - 1) * per_page
             total_pages = (total_items + per_page - 1) // per_page
 
@@ -364,7 +387,7 @@ def get_all_genres():
                 query = text("""
                     SELECT *
                     FROM genre
-                    WHERE Name LIKE :search
+                    WHERE Name LIKE :search OR Instrumentation LIKE :search OR Subtag LIKE :search OR Origin LIKE :search OR Mood LIKE :search
                     ORDER BY Name ASC
                     LIMIT :limit OFFSET :offset
                 """)
@@ -372,7 +395,7 @@ def get_all_genres():
                 query = text(f"""
                     SELECT *
                     FROM genre
-                    WHERE Name LIKE :search
+                    WHERE Name LIKE :search OR Instrumentation LIKE :search OR Subtag LIKE :search OR Origin LIKE :search OR Mood LIKE :search
                     ORDER BY {sort_column} ASC
                     LIMIT :limit OFFSET :offset
                 """)
