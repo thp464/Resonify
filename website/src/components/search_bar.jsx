@@ -46,6 +46,7 @@ function SearchBar({ onSearch, suggestionText, suggestions = [] }) {
           onBlur={() => setTimeout(() => setIsFocused(false), 200)}
         />
         <span
+          role="button"
           className="input-group-text bg-primary text-white"
           style={{ cursor: "pointer" }}
           onClick={() => handleSearch()}
