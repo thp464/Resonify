@@ -1,8 +1,10 @@
-# Resonify Technical Report - Phase II
+# Resonify Technical Report - Phase III
 
 **Team Members**: Nathan Tran, Andy Nguyen, Thai Pham, Aaron Zhao, Arnav Bhasin  
 **Group**: 55090_03  
-**Website**: https://www.resonify.me
+**Website**: https://www.resonify.me  
+**API**: https://resonify.me/api  
+**API Documentation**: https://documenter.getpostman.com/view/47081287/2sB3QRondg
 
 ---
 
@@ -16,97 +18,152 @@ Resonify serves as a central hub connecting music lovers with local, independent
 
 3. **Expand Musical Horizons**: Help users discover new artists and genres authentically, moving beyond the echo chamber of mainstream streaming platforms.
 
-The motivation stems from the difficulty independent artists face in reaching audiences and the challenge music enthusiasts encounter when trying to discover authentic, non-mainstream talent. By aggregating data from Spotify, Ticketmaster, and Last.fm, Resonify creates a comprehensive directory that benefits both artists seeking exposure and fans seeking discovery.
+The motivation stems from the difficulty independent artists face in reaching audiences and the challenge music enthusiasts encounter when trying to discover authentic, non-mainstream talent. By aggregating data from Spotify, Ticketmaster, and Eventbrite, Resonify creates a comprehensive directory that benefits both artists seeking exposure and fans seeking discovery.
 
 ---
 
-## 2. User Stories
+## 2. User Stories - Phase III
 
-We implemented 5 key user stories for Phase II:
+We implemented 5 key user stories for Phase III:
 
-We were given feedback on several aspects of the site that needed improvement. One of the main items was removing the term “underserved” from the artists page, so we updated the total count to simply display “artists” to keep the language neutral. Another task involved improving text readability against the multi-colored background, and we also made the About Us page consistent with the backgrounds on the other pages. We added a back button to all instance pages to make it easier for users to navigate and backtrack through links. Finally, we ensured that all clickable links now navigate to the top of each page so that page titles are visible first instead of random content.
+1. **"The user would like to be able to filter concerts by genre."**
+   - **Implementation**: Added genre filter dropdown on the Concerts page that dynamically populates with all available genres from our database. Users can select a genre to view only concerts matching that genre.
+
+2. **"The user would like to be able to search genres by mood."**
+   - **Implementation**: Implemented search functionality on the Genres page that searches across all genre attributes including mood. When users type mood-related keywords (e.g., "energetic", "melancholic"), results are filtered to show matching genres.
+
+3. **"The user would like to be able to search artists by genre."**
+   - **Implementation**: Added genre-based search capability on the Artists page. Users can filter the artist grid by selecting a specific genre from the dropdown menu, showing only artists that belong to that genre.
+
+4. **"This user is a bit confused about what to do on the home page. Adding some search suggestions would help the user to utilize the search bar on the home page."**
+   - **Implementation**: Added placeholder text and example search queries below the search bar on the homepage. Examples include "Search for 'rock artists'", "Try 'concerts in Austin'", "Explore 'energetic genres'". This guides new users on how to effectively use the global search feature.
+
+5. **"This user wants to be able to filter genres by their subtag."**
+   - **Implementation**: Implemented subtag filter on the Genres page. Users can filter genres by their subtag classification (e.g., "Electronic", "Rock", "Pop", "Folk") to narrow down genre exploration.
+
+**Phase III Feedback Implementation:**
+We incorporated all feedback from Phase II, including improving the search result highlighting, fixing pagination issues on instance pages, and ensuring consistent styling across all search results whether on model pages or the global search page.
 
 ---
 
 ## 3. API Documentation
 
-The API documentation for Resonify was created using Postman and is accessible at the following locations:
+The API documentation for Resonify was updated for Phase III using Postman and is accessible at:
 
-- **Postman Documentation**:https://documenter.getpostman.com/view/47081287/2sB3QRondg
-- **API Base URL**: `https://api.resonify.me/api`
+- **Postman Documentation**: https://documenter.getpostman.com/view/47081287/2sB3QRondg
+- **API Base URL**: `https://resonify.me/api`
 
 The documentation includes detailed information for all endpoints with example requests and responses. All endpoints follow RESTful conventions and return consistent JSON structures with pagination metadata.
 
 ### Key Endpoints:
 
 **Artists**:
-- `GET /api/artists` - List all artists with pagination and filtering
-- `GET /api/artists/{id}` - Get single artist details
+- `GET /api/artists` - List all artists with pagination, filtering, and sorting
+  - **Query Parameters**:
+    - `page` (integer): Page number (default: 1)
+    - `per_page` (integer): Results per page (default: 9)
+    - `search` (string): Search by artist name
+    - `sort` (string): Sort by Popularity, Name, Followers, or Upcoming_Event
+    - `genre` (string): Filter by genre name
+    - `follow_min` (integer): Minimum follower count
+    - `follow_max` (integer): Maximum follower count
+- `GET /api/artists/{artist_id}` - Get single artist details with related event
 
-**Events**:
-- `GET /api/events` - List all events with pagination and filtering
-- `GET /api/events/{id}` - Get single event details
+**Concerts (Events)**:
+- `GET /api/concerts` - List all concerts with pagination, filtering, and sorting
+  - **Query Parameters**:
+    - `page` (integer): Page number (default: 1)
+    - `per_page` (integer): Results per page (default: 9)
+    - `search` (string): Search by event name
+    - `sort` (string): Sort by Name, Date, Venue, City, or Country
+- `GET /api/concerts/{event_id}` - Get single concert details with related artist and genre
 
 **Genres**:
-- `GET /api/genres` - List all genres with pagination
-- `GET /api/genres/{id}` - Get single genre details
+- `GET /api/genres` - List all genres with pagination, filtering, and sorting
+  - **Query Parameters**:
+    - `page` (integer): Page number (default: 1)
+    - `per_page` (integer): Results per page (default: 9)
+    - `search` (string): Search by genre name
+    - `sort` (string): Sort by Name, Instrumentation, Origin, Mood, or Genre_ID
+- `GET /api/genres/{genre_id}` - Get single genre details with related artists and concerts
 
-All collection endpoints support pagination with `page` and `per_page` parameters. Filter and sort parameters are documented for each endpoint in Postman.
+All collection endpoints support pagination with `page` and `per_page` parameters. Filter and sort parameters are fully documented for each endpoint in Postman with example queries.
 
 ---
 
 ## 4. Models
 
-We have 3 core models on Resonify:
+We have 3 core models on Resonify with enhanced relationships implemented in Phase III:
 
 ### Model 1: Artists
 
-The Artists model represents musical artists, primarily independent and emerging talent from Spotify. 
+The Artists model represents musical artists, primarily independent and emerging talent from Spotify.
 
 **Attributes**:
+- **artist_id**: Primary key (auto-increment integer)
 - **Name**: Artist's display name
 - **Popularity**: Spotify popularity score (0-100)
-- **Genre**: Primary musical genre
-- **Language**: Primary language of music
-- **Upcoming_Event**: Boolean indicating if artist has scheduled events
-- **Spotify_ID**: Unique Spotify identifier
-- **Image_URL**: Artist profile image
-- **Spotify_URL**: Link to Spotify profile
+- **Genre**: Primary musical genre (string reference to Genre model)
+- **Language**: Primary language of music (English/Non-English)
+- **Upcoming_Event**: Boolean (0 or 1) indicating if artist has scheduled events
 - **Followers**: Spotify follower count
+- **Spotify_ID**: Unique Spotify identifier
+- **spotify_url**: Link to Spotify profile
+- **image_url**: Artist profile image
+- **event_id**: Foreign key to next upcoming event (nullable)
+- **genre_id**: Foreign key to Genre model (nullable)
 
-**Connections**: Artists connect to Genres (by genre name) and Events (via Upcoming_Event flag and future junction tables).
+**Connections**: 
+- Artists connect to Genres via `genre_id` foreign key (many-to-one relationship)
+- Artists connect to Events via `event_id` foreign key showing their next upcoming event (one-to-one relationship)
+- Database enforces these relationships with foreign key constraints
 
-### Model 2: Events
+### Model 2: Concerts (Events)
 
-The Events model contains information about live music concerts and festivals from Ticketmaster.
+The Concerts model contains information about live music concerts and festivals from Ticketmaster and Eventbrite.
 
 **Attributes**:
-- **Name**: Event/concert name
-- **Date**: Event date and time
+- **event_id**: Primary key (Ticketmaster/Eventbrite ID string)
+- **Event_name**: Event/concert name
+- **Date**: Event date and time (GMT timestamp)
 - **Venue_name**: Venue where event takes place
 - **City**: City location
-- **State**: State abbreviation (e.g., "TX")
-- **Country**: Country code
-- **Genre**: Musical genre of event
-- **Min_price**: Minimum ticket price
-- **Max_price**: Maximum ticket price
-- **URL**: Ticketmaster purchase link
-- **Image_URL**: Event promotional image
+- **State**: State abbreviation (nullable for international events)
+- **Country**: Country name
+- **url**: Ticketmaster/Eventbrite purchase link
+- **Min_price**: Minimum ticket price (nullable)
+- **Max_price**: Maximum ticket price (nullable)
+- **event_image**: Event promotional image
+- **artist_id**: Foreign key to Artist model (nullable)
+- **genre_id**: Foreign key to Genre model (nullable)
 
-**Connections**: Events connect to Genres (by genre name) and Artists (future: through artist_events junction table showing which artists perform at which events).
+**Connections**: 
+- Events connect to Genres via `genre_id` foreign key (many-to-one relationship)
+- Events connect to Artists via `artist_id` foreign key (many-to-one relationship)
+- Genre instances display all related concerts
+- Artist instances display their next upcoming concert
 
 ### Model 3: Genres
 
-The Genres model provides comprehensive information about musical genres from Last.fm.
+The Genres model provides comprehensive information about musical genres with enhanced metadata.
 
 **Attributes**:
+- **genre_id**: Primary key (auto-increment integer)
 - **Name**: Genre name (unique)
-- **Reach**: Total listener reach/popularity metric
-- **Total**: Number of artists in this genre
-- **Wiki_summary**: Short Wikipedia description
-- **Wiki_content**: Full Wikipedia article content
+- **Mood**: Genre mood/feeling (e.g., "Energetic", "Melancholic", "Upbeat")
+- **Instrumentation**: Common instruments used in genre
+- **Origin**: Geographic origin of genre
+- **Subtag**: Genre subcategory classification
 
-**Connections**: Genres connect to Artists (artists in that genre) and Events (events featuring that genre). Currently connected via string matching on genre names; future phases will use many-to-many junction tables.
+**Connections**: 
+- Genres connect to Artists (one-to-many): Multiple artists can belong to one genre
+- Genres connect to Events (one-to-many): Multiple events can feature one genre
+- Genre instance pages display all related artists and concerts with counts
+
+**Database Statistics**:
+- Total Artists: 193
+- Total Concerts: 57
+- Total Genres: 99
 
 ---
 
@@ -122,91 +179,209 @@ When users click an artist card, they see a detailed page with:
 - Primary genre (clickable link to genre page)
 - Language
 - "Has Upcoming Events" indicator
+- Next upcoming event details (if available):
+  - Event name, date, venue
+  - Event location with city and country
+  - Link to event instance page
+  - Event promotional image
 - Direct link to Spotify profile
-- Related events section (currently empty, Phase III will populate via junction tables)
+- Back button to return to Artists page
 
-**Example**: Arctic Monkeys (artist_id: 1)
-- Shows popularity of 85, genre "Rock" (links to Rock genre page)
-- Displays profile image from Spotify
-- Links to their Spotify artist page
-- Shows they have upcoming events
+**Example**: HammerFall (artist_id: 2)
+- Popularity: 53, Followers: 692,944
+- Genre: "power metal" (links to power metal genre page)
+- Language: Non-English
+- Next Event: "HELLOWEEN" on October 24, 2025 at O2 Arena in Praha 9, Czech Republic
+- All links navigate to proper instance pages
 
-### Event Instance Pages
+### Concert Instance Pages
 
-Event instance pages display:
+Concert instance pages display:
 - Event name and promotional image
-- Date and time of event
-- Venue name and full address
-- City, state, and country
-- Genre classification (clickable link to genre page)
-- Ticket price range (minimum to maximum)
-- Purchase link to Ticketmaster
-- Related artists section (Phase III will show performing artists)
+- Date and time of event (formatted for readability)
+- Venue name
+- City, state (if applicable), and country
+- Associated artist information (if matched):
+  - Artist name with link to artist page
+  - Artist image
+  - Spotify profile link
+  - Popularity score
+  - Language
+- Genre classification with additional details (if matched):
+  - Mood
+  - Instrumentation
+  - Origin
+- Ticket price range (if available)
+- Purchase link to Ticketmaster/Eventbrite
+- Back button to return to Concerts page
 
-**Example**: Austin City Limits Music Festival (event_id: vvG1YZKS8xmKdI)
-- Date: November 15, 2025
-- Location: Zilker Park, Austin, TX
-- Price range: $75 - $350
-- Genre: Rock (links to Rock genre page)
+**Example**: Between Friends (event_id: Z7r9jZ1A7bNJ4)
+- Date: Thursday, October 23, 2025
+- Location: Trees, Dallas, TX, USA
+- Artist: BETWEEN FRIENDS (Popularity: 60, links to artist instance)
+- Direct purchase link to Ticketmaster
+- No price information available (displayed as "Price: TBA")
 
 ### Genre Instance Pages
 
 Genre pages include:
 - Genre name
-- Reach metric (popularity/listener count)
-- Total number of artists in genre
-- Wikipedia summary (short description)
-- Full Wikipedia content (expandable for history and details)
-- Related artists grid showing top artists in that genre
-- Related events section (Phase III)
+- Mood descriptor (e.g., "Energetic", "Upbeat")
+- Instrumentation details
+- Geographic origin
+- Subtag classification
+- Artist count: Total number of artists in this genre
+- Concert count: Total number of upcoming concerts for this genre
+- Related artists grid showing artists in that genre:
+  - Artist images
+  - Artist names (clickable links)
+  - Popularity scores
+  - Paginated display
+- Related concerts section:
+  - Concert names, dates, and cities
+  - Concert images
+  - Links to concert instance pages
+- Back button to return to Genres page
 
-**Example**: Rock (genre_id: 1)
-- Reach: 15,000,000 listeners
-- Total: 145 artists
-- Shows top rock artists like Arctic Monkeys, The Strokes
-- Full Wikipedia article about rock music history
+**Example**: drum and bass (genre_id: 22)
+- Mood: Energetic
+- Instrumentation: Synthesizer, Bass, Drums
+- Origin: UK
+- Subtag: Electronic
+- Artist count: 3 artists (goddard., High Contrast, Nu-La)
+- Concert count: 1 upcoming concert (Joe Goddard in Denver, November 1, 2025)
 
-All instance pages include images and maintain consistent styling with hover effects and responsive design.
+All instance pages maintain consistent styling with hover effects, responsive design, and proper image loading. The "Related Instances" sections properly query the database using foreign key relationships established in Phase III.
 
 ---
 
-## 6. Toolchains
+## 6. Search, Sort, and Filter Implementation
+
+Phase III introduced comprehensive search, sort, and filter functionality across all model pages and a global search feature.
+
+### Model-Specific Searching and Filtering
+
+**Artists Page**:
+- **Search**: Full-text search across artist names
+- **Filter Options**:
+  - Genre dropdown (filters artists by selected genre)
+- **Sort Options**:
+  - Name (A-Z, Z-A)
+  - Popularity (High to Low, Low to High)
+  - Followers (High to Low, Low to High)
+  - Upcoming Event (Yes/No)
+
+**Concerts Page**:
+- **Search**: Full-text search across event names
+- **Filter Options**:
+  - Status dropdown (filters by event status)
+- **Sort Options**:
+  - Name (A-Z, Z-A)
+  - Date (Upcoming first, Latest first)
+  - Venue (A-Z, Z-A)
+  - City (A-Z, Z-A)
+  - Country (A-Z, Z-A)
+
+**Genres Page**:
+- **Search**: Full-text search across genre names, moods, instrumentation, and origin
+- **Filter Options**:
+  - Subtag dropdown (Electronic, Rock, Pop, Folk, etc.)
+- **Sort Options**:
+  - Name (A-Z, Z-A)
+  - Instrumentation (A-Z, Z-A)
+  - Origin (A-Z, Z-A)
+  - Mood (A-Z, Z-A)
+  - Genre_ID (Ascending, Descending)
+
+### Global Search Implementation
+
+Implemented a dedicated search page accessible from the homepage that searches across all three models simultaneously.
+
+**Search Algorithm**:
+
+**Search Fields by Model**:
+- **Artists**: Name, Genre, Language
+- **Concerts**: Event_name, Venue_name, City, Country
+- **Genres**: Name, Mood, Instrumentation, Origin, Subtag
+
+**Search Results Display**:
+- Results grouped by model type (Artists, Concerts, Genres) with clear section headers
+- Each result card displays:
+  - Model type badge for easy identification
+  - Instance image
+  - Primary attributes (name, location, popularity, etc.)
+  - Highlighted matching text (yellow background)
+  - Clickable link to full instance page
+- Pagination: 9 results per page per model
+- Results maintain identical card styling as model pages (component code reuse)
+- Total result count displayed for each model type
+
+### Highlighting Implementation
+
+### Backend API Implementation
+
+
+All sorting and filtering options are fully documented in the Postman API documentation with example queries and expected responses.
+
+---
+
+## 7. Toolchains
 
 Our development toolchain consists of the following technologies:
 
 ### Frontend
-- **React 18.x**: Component-based UI framework
+- **React 18.x**: Component-based UI framework for building interactive user interfaces
 - **Vite 4.x**: Fast build tool and development server with hot module replacement
-- **Bootstrap 5**: CSS framework for responsive design
-- **React Router v6**: Client-side routing between pages
+- **Bootstrap 5**: CSS framework for responsive design and pre-built components
+- **React Router v6**: Client-side routing for navigation between pages
 - **JavaScript/ES6+**: Primary programming language
+- **Axios**: HTTP client for making API requests
+- **React Testing Library**: Component testing framework
+- **Jest**: JavaScript testing framework for unit tests
+- **Selenium WebDriver**: Browser automation for acceptance testing
 - **HTML5 & CSS3**: Markup and styling
 
 ### Backend
 - **Python 3.10+**: Server-side programming language
-- **Flask 3.x**: Lightweight web framework for RESTful API
-- **SQLAlchemy 2.x**: ORM for database operations
-- **PyMySQL**: MySQL database driver
+- **Flask 3.x**: Lightweight web framework for building RESTful API
+- **SQLAlchemy 2.x**: ORM (Object-Relational Mapping) for database operations
+- **PyMySQL**: MySQL database driver for Python
 - **Flask-CORS**: Cross-origin resource sharing middleware
-- **python-dotenv**: Environment variable management
+- **python-dotenv**: Environment variable management for configuration
+- **pytest**: Python testing framework for backend tests
+- **unittest**: Built-in Python testing module
 
 ### Database
-- **Google Cloud SQL**: MySQL database hosted in the cloud
+- **MySQL 8.0**: Relational database management system
+- **Google Cloud SQL**: Cloud-hosted MySQL database instance
+- **Foreign Key Constraints**: Database-level enforcement of relationships between models
+
+### Testing Tools
+- **Postman**: API endpoint testing and documentation generation
+- **Newman**: Command-line Postman test runner for CI/CD integration
+- **Jest**: Frontend unit testing (10+ tests implemented)
+- **Selenium**: Frontend acceptance testing (10+ tests implemented)
+- **pytest**: Backend endpoint testing (15+ tests implemented)
 
 ### Development Tools
 - **Node.js & npm**: JavaScript runtime and package manager
 - **pip**: Python package manager
 - **Git**: Version control system
-- **GitLab**: Repository hosting and CI/CD
-- **Postman**: API testing and documentation
+- **GitLab**: Repository hosting and CI/CD platform
+- **GitLab CI/CD**: Automated testing and deployment pipeline
 - **VS Code**: Primary code editor
-- **Docker**: Containerization for consistent environments
+- **Docker**: Containerization for consistent development environments
+- **Docker Compose**: Multi-container orchestration for local development
 
 ### Build & Deployment
-- **Docker Compose**: Multi-container orchestration
 - **AWS S3**: Static website hosting for frontend
-- **AWS CloudFront**: Content delivery network (CDN)
-- **AWS EC2/Elastic Beanstalk**: Backend server hosting
+- **AWS CloudFront**: Content delivery network (CDN) for global distribution
+- **AWS EC2**: Backend server hosting
+- **Nginx**: Reverse proxy and load balancer
+- **Gunicorn**: WSGI HTTP server for serving Flask application
+- **SSL/TLS**: HTTPS encryption via Let's Encrypt
+
+### Makefile Commands
 
 We created a Makefile to simplify common development tasks:
 ```makefile
@@ -230,11 +405,11 @@ docker-down:
     docker-compose down
 ```
 
-GitLab CI/CD pipeline automatically tests and deploys changes pushed to the main branch.
+GitLab CI/CD pipeline automatically tests and deploys changes pushed to the main branch, running all unit tests, acceptance tests, and API tests before deployment to ensure code quality and prevent regressions.
 
 ---
 
-## 7. Hosting
+## 8. Hosting
 
 ### Frontend Hosting
 The frontend is hosted on **AWS S3** as a static website with **AWS CloudFront** as the content delivery network.
@@ -243,8 +418,8 @@ The frontend is hosted on **AWS S3** as a static website with **AWS CloudFront**
 - S3 Bucket: `resonify-website-bucket`
 - Public read access enabled for website files
 - Static website hosting enabled on bucket
-- CloudFront distribution for global CDN with HTTPS
-- Custom domain: `www.resonify.me`
+- CloudFront distribution for global CDN with HTTPS support
+- Custom domain: `www.resonify.me` and `resonify.me`
 
 **Deployment Process**:
 1. Build production bundle: `npm run build` (creates optimized `dist/` folder)
@@ -255,60 +430,209 @@ The frontend is hosted on **AWS S3** as a static website with **AWS CloudFront**
 **Challenge**: CloudFront caches files for 24 hours by default, so changes don't appear immediately. We solved this by invalidating the cache after every deployment, though this incurs a small AWS cost per invalidation.
 
 ### Backend Hosting
-The backend Flask API is currently running on an **AWS EC2** instance for development. For production, we plan to use **AWS Elastic Beanstalk** for easier scaling and management.
+The backend Flask API is hosted on an **AWS EC2** instance.
 
 **Configuration**:
 - EC2 instance type: t2.micro (free tier)
-- Running Gunicorn with 4 workers
-- Nginx reverse proxy for port 80/443
-- API accessible at: `https://api.resonify.me`
+- Running Gunicorn with 4 worker processes
+- Nginx reverse proxy for port 80/443 handling
+- API accessible at: `https://resonify.me/api`
+
+**Security**:
+- SSL/TLS encryption enabled via Let's Encrypt
+- Automatic certificate renewal configured
+- Security groups restrict access to necessary ports only
+- Environment variables stored securely, not in version control
 
 ### Database Hosting
-The MySQL database is hosted on **Google Cloud**.
+The MySQL database is hosted on **Google Cloud SQL**.
 
 **Configuration**:
+- Cloud SQL instance with MySQL 8.0
+- Private IP connectivity for enhanced security
+- Automated daily backups
+- Connection pooling for efficient resource usage
 
 **Security**:
 - Database credentials stored in `.env` file (not committed to Git)
-- Production secrets managed via AWS Secrets Manager
-- Security group allows connections only from EC2 backend servers
+- Production secrets managed securely
+- Authorized networks: Only EC2 backend servers can connect
 - Encrypted connections via SSL/TLS
-
-### Domain Configuration
-
-
-The website automatically updates every time we push changes to the main branch of our GitLab repository through the CI/CD pipeline. If there are deployment issues, we see them in the AWS Amplify/EC2 dashboard with error logs for debugging.
 
 ---
 
-## 8. Architecture of Website
-# Architecture
-  Folder/File Structure: 
-      The "frontend" folder (really need to think a better name) contain all the actual code that makes up the website. Everything else is either configuration files or documentation.
+## 9. Backend Implementation
 
-  Inside "frontend":
-      ./index.html - is the html page that our React files use to display content on the website via routes.
+We implemented our backend using **Flask** as our web framework and **MySQL** as our database, hosted on Google Cloud SQL.
 
-      ./public - a folder containing shared meida used on the website. Currently, it contain profile picture of group members
+### Database Setup
 
-      ./src - a folder containing the source code (API logic, React components, CSS styles, ect...)
+**Database Schema**:
+- Created MySQL database with 3 main tables: `artist`, `concert`, and `genres`
+- Used SQLAlchemy for ORM (Object-Relational Mapping) to interact with database
+- Connection string stored in environment variable for security
+- Database schema designed with proper data types and constraints:
+  - `artist_id` (INT, auto-increment primary key)
+  - `event_id` (VARCHAR, Ticketmaster/Eventbrite ID as primary key)
+  - `genre_id` (INT, auto-increment primary key)
+- Foreign key relationships established:
+  - Artists reference Genres via `genre_id`
+  - Artists reference Events via `event_id` (next upcoming event)
+  - Events reference Artists via `artist_id`
+  - Events reference Genres via `genre_id`
 
-      ./src/api - a folder containing API logic
+### RESTful API Design
 
-      ./src/components - a folder containing commonly used website components (i.e. navbar)
+**API Principles**:
+- All endpoints follow REST conventions (GET for retrieval)
+- Consistent JSON response format with pagination metadata:
+```json
+{
+  "current_page": 1,
+  "total_pages": 6,
+  "total_items": 193,
+  "artists": [...]
+}
+```
+- Error responses include descriptive error messages and proper HTTP status codes (400, 404, 500)
+- CORS enabled for frontend communication from different origin
 
-      ./src/data - a folder containing data use by our React files
+### Pagination Implementation
 
-      ./src/pages - a folder containing individual pages of Resonify
+**Pagination Features**:
+- Every collection endpoint supports pagination with `page` and `per_page` query parameters
+- Default: 9 instances per page (matching frontend grid layout)
+- Implemented using SQL LIMIT and OFFSET:
+```python
+offset = (page - 1) * per_page
+query = query.limit(per_page).offset(offset)
+```
+- Response includes:
+  - `current_page`: Current page number
+  - `total_pages`: Calculated total number of pages
+  - `total_items`: Total count of matching items
+  - Enables frontend to build pagination controls
 
-      ./src/styles - a folder containing CSS styles
+---
 
-      ./app.jsx, ./main.jsx - main two react files that render and connect our react files to index.html
-      
-### Navigation Structure
+## 10. Data Scraping
+
+We scraped data from 3 external sources to populate our database with real, up-to-date information.
+
+### Source 1: Spotify Web API
+
+**Implementation**: Used `api/spotifyAPI.py` script
+
+**Authentication**: OAuth2 client credentials flow with API key
+
+**Data Collected**: Artist names, genres, popularity scores, images, follower counts, Spotify URLs
+
+**Challenges**: 
+- Rate limiting (1000 requests/hour) required adding delays between requests
+- Not all artists have complete metadata, needed null value handling
+
+**Result**: Collected 193 artist instances across multiple genres
+
+### Source 2: Ticketmaster and Eventbrite APIs
+
+**Implementation**: Used `api/ticketmasterAPI.py` and similar scripts
+
+**Authentication**: API key in query parameter
+
+**Data Collected**: Event names, dates, venues, locations, pricing, genres, images, purchase URLs
+
+**Challenges**: 
+- Inconsistent price data (not all events have prices listed)
+- Timezone conversions required for standardized date storage
+- Matching event data to existing artists/genres required fuzzy string matching
+
+**Result**: Collected 57 concert instances across multiple locations
+
+### Source 3: Last.fm API
+
+**Implementation**: Used `api/lastfmAPI.py` script
+
+**Authentication**: API key in query parameter
+
+**Data Collected**: Genre names, popularity metrics, mood, instrumentation, origin, subtags
+
+**Challenges**: 
+- Not all genres have complete metadata, required manual curation
+- Needed to standardize genre names for matching with artists/events
+
+**Result**: Collected 99 genre instances with comprehensive metadata
+
+### Data Pipeline Process
+
+1. Run scraping scripts: `python api/spotifyAPI.py`, etc.
+2. Scripts fetch data from external APIs with rate limiting
+3. Parse JSON responses and extract needed fields
+4. Validate data (check for required fields, handle missing values)
+5. Transform data to match our database schema
+6. Insert into MySQL database using SQLAlchemy ORM
+7. Log success/failure for each insertion for debugging
+8. Handle duplicates using UPSERT logic (insert or update if exists)
+
+### Data Quality Measures
+
+- **Deduplication**: Used unique IDs from source APIs (spotify_id, event_id from Ticketmaster)
+- **Validation**: Checked for required fields before insertion, skipped incomplete records
+- **Cleaning**: Removed special characters, trimmed whitespace, standardized formats
+- **Image URLs**: Validated URLs to ensure they return valid images
+- **Relationship Matching**: Implemented fuzzy matching algorithms to connect artists, events, and genres
+
+---
+
+## 11. Challenges and Solutions
+
+Throughout Phase III development, we encountered several technical challenges that required creative problem-solving.
+
+### Challenge 1: Google-Like Search Implementation
+
+**Problem**: Implementing a relevance-based search algorithm that mimics Google's behavior was complex. We needed to:
+- Match exact phrases with highest priority
+- Handle multi-word queries intelligently
+- Rank results by relevance
+- Search across multiple models and fields simultaneously
+
+**Solution**: We developed a custom relevance scoring system:
+1. Split search queries into individual terms and preserve the full phrase
+2. Search each model's text fields using SQL ILIKE for case-insensitive matching
+3. Assign relevance scores based on match type:
+   - Exact phrase match: 100 points
+   - All words present (non-contiguous): 75 points
+   - Individual word matches: 50 points per word
+4. Aggregate results from all models, sort by relevance score
+5. Group results by model type for clear presentation
+
+This approach gave us Google-like search results where the most relevant matches appear first.
+
+### Challenge 2: Database Query Optimization
+
+**Problem**: Our initial implementation of filtering and sorting caused issues:
+- Some queries were returning incorrect results
+- Complex joins between artists, events, and genres were slow
+- Inconsistent handling of NULL values in foreign keys
+- Pagination was breaking when combined with multiple filters
+
+**Solution**: We restructured our database queries:
+1. **Fixed NULL Handling**: Added explicit NULL checks in SQL queries:
+```python
+query = query.filter((Artist.genre_id == genre_id) | (Artist.genre_id.is_(None)))
+```
+
+2. **Optimized Joins**: Instead of complex multi-table joins, we:
+   - Used separate queries for related data
+   - Cached frequently accessed relationships
+   - Added database indexes on foreign key columns
+
+This resolved our query issues and significantly improved search performance.
+
+## 12. Architecture and Navigation
+
+### Website Architecture
 
 Our website follows a **cyclical graph structure** with interconnected models:
-
 - **Home Page** (`/`): Entry point with hero section, featured artists, and upcoming events
 - **Artists Page** (`/artists`): Grid of 25 artist cards per page
   - Clicking an artist → **Artist Instance Page** (`/artists/{id}`)
@@ -320,8 +644,7 @@ Our website follows a **cyclical graph structure** with interconnected models:
   - Clicking a genre → **Genre Instance Page** (`/genres/{id}`)
   - Genre instance shows → Related artists and events
 - **About Page** (`/about`): Team information and GitLab statistics
-
-**Navigation Bar**: Present on every page, provides quick access to all model pages and home/about pages. Responsive design collapses to hamburger menu on mobile.
+- **Navigation Bar**: Present on every page, provides quick access to all model pages and home/about pages. Responsive design collapses to hamburger menu on mobile.
 
 **Instance Relationships**:
 - Every artist instance has a genre → links to that genre's page
@@ -331,167 +654,64 @@ Our website follows a **cyclical graph structure** with interconnected models:
 
 This creates a web of interconnected content where users can naturally explore related instances across models.
 
+**Folder Structure**:
+```
+frontend/
+├── public/          # Static assets (images, icons)
+├── src/
+│   ├── api/         # API service layer
+│   ├── components/  # Reusable React components (Navbar, Cards, SearchBar)
+│   ├── pages/       # Page components (Artists, Concerts, Genres, Home, About, Search)
+│   ├── styles/      # CSS stylesheets
+│   ├── App.jsx      # Main application component with routing
+│   └── main.jsx     # Application entry point
+├── index.html       # HTML template
+└── package.json     # Dependencies and scripts
+```
 ---
 
-## 9. Challenges
-- Some challenges we faced were just how finicky some of the hosting tools were. Setting up MySQL on Google Cloud
-and allowing for other to utilize took a while, and so did hosting our backend on AWS Elastic Beanstalk and allow it
-to communicate the api to anything that needed it. While these took a while and were challenging to navigate,
-we were able to overcome them by trying different things until they worked.
+**13. Testing**
+Phase III implemented comprehensive testing across all layers of the application to ensure reliability and correctness.
+**Frontend Unit Tests (Jest/React Testing Library)**
+Implemented 10+ unit tests covering:
+-   Component rendering tests
+-   Search functionality tests
+-   Filter and sort logic tests
+-   Pagination component tests
+-   API service layer tests
+-   State management tests
 
-### Backend Implementation
+**Frontend Acceptance Tests (Selenium)**
+Implemented 10+ acceptance tests covering:
+- User navigation flows
+- Search functionality end-to-end
+- Filter and sort interactions
+- Pagination navigation
+- Instance page navigation
+- Cross-model linking verification
 
-We implemented our backend using **Flask** as our web framework and **MySQL** as our database, hosted on Google Cloud.
+**Backend Unit Tests (pytest)**
+Implemented 15+ backend tests covering:
+- All API endpoints (GET requests)
+- Pagination functionality
+- Filter and sort query parameters
+- Database query logic
+- Error handling (404, 400, 500 responses)
+- Data validation
 
-**Database Setup**:
-- Created MySQL database with 3 main tables: `artist`, `event`, and `genres`
-- Used SQLAlchemy for ORM (Object-Relational Mapping) to interact with database
-- Connection string stored in environment variable for security
-- Database schema designed with proper data types and constraints:
-  - `artist_id` (INT, auto-increment primary key)
-  - `event_id` (VARCHAR, Ticketmaster ID as primary key)
-  - `genre_id` (INT, auto-increment primary key)
+**API Tests (Postman/Newman)**
+Implemented comprehensive Postman collection with 20+ tests covering:
+- All GET endpoints for each model
+- Query parameter validation
+- Response schema validation
+- Error response testing
+- Performance benchmarking
+- Search functionality
+- Filter and sort combinations
 
-**RESTful API Design**:
-- All endpoints follow REST conventions (GET for retrieval)
-- Consistent JSON response format with pagination metadata:
-```json
-{
-  "page": 1,
-  "per_page": 25,
-  "total": 150,
-  "total_pages": 6,
-  "data": [...]
-}
-```
-- Error responses include descriptive error messages and proper HTTP status codes (400, 404, 500)
-- CORS enabled for frontend communication
 
-**Pagination Implementation**:
-- Every collection endpoint supports pagination with `page` and `per_page` query parameters
-- Default: 25 instances per page (max 100)
-- Implemented using SQL LIMIT and OFFSET:
-```python
-offset = (page - 1) * per_page
-query = query.limit(per_page).offset(offset)
-```
-- Response includes total count and calculated total_pages for frontend pagination controls
+14. Conclusion
+Resonify Phase III successfully delivered a comprehensive music discovery platform with advanced search, filter, and sort capabilities. We implemented a Google-like search algorithm that searches across all three models (Artists, Concerts, Genres) with relevance-based ranking and result highlighting.
 
-### Data Scraping
 
-We scraped data from 3 sources to populate our database:
 
-**Source 1: Spotify Web API**
-- **Implementation**: Used `api/spotifyAPI.py` script
-- **Authentication**: OAuth2 client credentials flow with API key
-- **Data Collected**: Artist names, genres, popularity scores, images, follower counts, Spotify URLs
-- **Method**: 
-  1. Search for artists by genre: `/v1/search?type=artist&q=genre:rock&limit=50`
-  2. For each artist, fetch detailed info: `/v1/artists/{id}`
-  3. Extract relevant fields and store in list
-  4. Write to database using SQLAlchemy insert statements
-- **Challenges**: Rate limiting (1000 requests/hour), required adding delays between requests
-- **Result**: Collected ~150 artist instances across multiple genres
-
-**Source 2: Ticketmaster Discovery API**
-- **Implementation**: Used `api/ticketmasterAPI.py` script
-- **Authentication**: API key in query parameter
-- **Data Collected**: Event names, dates, venues, locations, pricing, genres, images, purchase URLs
-- **Method**:
-  1. Search events by location: `/discovery/v2/events?city=Austin&classificationName=music`
-  2. Loop through result pages (20 events per page)
-  3. Parse embedded venue data for location details
-  4. Extract price ranges from priceRanges array
-  5. Insert into database with event_id as primary key
-- **Challenges**: Inconsistent price data (not all events have prices), timezone conversions
-- **Result**: Collected ~87 event instances in Texas area
-
-**Source 3: Last.fm API**
-- **Implementation**: Used `api/lastmfAPI.py` script
-- **Authentication**: API key in query parameter
-- **Data Collected**: Genre names, popularity metrics (reach/listeners), Wikipedia content
-- **Method**:
-  1. Fetch top tags (genres): `/2.0/?method=chart.getTopTags&limit=100`
-  2. For each tag, get detailed info: `/2.0/?method=tag.getInfo&tag={name}`
-  3. Extract reach (listener count) and wiki content
-  4. Clean HTML formatting from wiki text
-  5. Insert into genres table
-- **Challenges**: Not all genres have Wikipedia content, required handling null values
-- **Result**: Collected ~78 genre instances with metadata
-
-**Data Pipeline Process**:
-1. Run scraping scripts: `python api/spotifyAPI.py`, etc.
-2. Scripts fetch data from external APIs
-3. Parse JSON responses and extract needed fields
-4. Validate data (check for required fields, handle missing values)
-5. Transform data to match our database schema
-6. Insert into MySQL database using SQLAlchemy
-7. Log success/failure for each insertion
-8. Handle duplicates using UPSERT logic (insert or update if exists)
-
-**Data Quality**:
-- Deduplication: Used unique IDs from source APIs (spotify_id, event_id from Ticketmaster)
-- Validation: Checked for required fields before insertion
-- Cleaning: Removed special characters, trimmed whitespace, standardized formats
-- Image URLs: Validated URLs return 200 status before storing
-
-### Frontend Implementation
-
-**Component Architecture**:
-- Built reusable components in `src/components/` for consistency
-- Page components in `src/pages/` use these building blocks
-- Service layer in `src/services/api.js` centralizes all API calls
-
-**State Management**:
-- Used React's `useState` hook for component state (pagination, filters, data)
-- Used `useEffect` hook for data fetching on component mount
-- Example from Artists.jsx:
-```javascript
-const [artists, setArtists] = useState([]);
-const [page, setPage] = useState(1);
-const [filters, setFilters] = useState({});
-
-useEffect(() => {
-  fetchAllArtists({ page, ...filters }).then(data => {
-    setArtists(data.data);
-  });
-}, [page, filters]);
-```
-
-**Routing**:
-- React Router v6 for client-side navigation
-- Route definitions in `App.jsx`:
-```javascript
-<Routes>
-  <Route path="/" element={<Home />} />
-  <Route path="/artists" element={<Artists />} />
-  <Route path="/artists/:id" element={<ArtistPage />} />
-  <Route path="/events" element={<Events />} />
-  <Route path="/events/:id" element={<EventPage />} />
-  <Route path="/genres" element={<Genres />} />
-  <Route path="/genres/:id" element={<GenrePage />} />
-  <Route path="/about" element={<About />} />
-</Routes>
-```
-
-**Related Instances**:
-- Artist pages link to genre page (click on genre name)
-- Genre pages display grid of related artists (up to 20 artists per genre)
-- Event pages link to genre page
-- Future: Artist pages will show events they're performing at (Phase III with junction tables)
-- Implementation: Fetch related data in instance page's `useEffect`, pass artist IDs or event IDs to API call
-
-**Responsive Design**:
-- Bootstrap grid system for responsive layouts
-- Custom media queries for mobile optimization
-- Tested on desktop (1920x1080), tablet (768x1024), and mobile (375x667) resolutions
-
----
-
-## Conclusion
-
-Resonify successfully connects music lovers with independent artists and live events through a comprehensive web platform. We implemented a full-stack solution with React frontend, Flask backend, and MySQL database, scraped data from three major APIs, and deployed to AWS infrastructure.
-
-Phase II delivered core functionality including pagination, filtering, sorting, and model relationships. Future phases will implement many-to-many relationships via junction tables, search functionality, user accounts, and personalized recommendations.
-
-For questions or to contribute, visit our GitLab repository or contact the team.
