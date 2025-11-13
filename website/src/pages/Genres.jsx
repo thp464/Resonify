@@ -170,16 +170,39 @@ function Genres() {
                     5+ ATTRIBUTES (Phase II requirement)
                     ======================================== */}
                 <p className="mb-2">
-                  <strong>Mood:</strong> {genre.Mood}
+                  <strong>Mood:</strong>{' '}
+                  <span
+                    dangerouslySetInnerHTML={{
+                      __html: highlightText(genre.Mood || 'N/A', searchQuery),
+                    }}
+                  />
                 </p>
+
                 <p className="mb-2">
-                  <strong>Instrumentation:</strong> {genre.Instrumentation || 'N/A'}
+                  <strong>Instrumentation:</strong>{' '}
+                  <span
+                    dangerouslySetInnerHTML={{
+                      __html: highlightText(genre.Instrumentation || 'N/A', searchQuery),
+                    }}
+                  />
                 </p>
+
                 <p className="mb-2">
-                  <strong>Subtag:</strong> {genre.Subtag || 'N/A'}
+                  <strong>Subtag:</strong>{' '}
+                  <span
+                    dangerouslySetInnerHTML={{
+                      __html: highlightText(genre.Subtag || 'N/A', searchQuery),
+                    }}
+                  />
                 </p>
+
                 <p className="mb-2">
-                  <strong>Origin:</strong> {genre.Origin || 'N/A'}
+                  <strong>Origin:</strong>{' '}
+                  <span
+                    dangerouslySetInnerHTML={{
+                      __html: highlightText(genre.Origin || 'N/A', searchQuery),
+                    }}
+                  />
                 </p>
                 
                 {/* ========================================
