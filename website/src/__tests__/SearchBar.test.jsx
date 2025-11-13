@@ -1,9 +1,9 @@
-import { render, screen } from "@testing-library/react";
-import "@testing-library/jest-dom";
-import SearchBar from "../components/search_bar";
+import { screen } from '@testing-library/react';
+import { renderWithRouter } from './test-utils';  
+import SearchBar from '../components/search_bar';
 
 test("renders search bar input", () => {
-  render(<SearchBar />);
+  renderWithRouter(<SearchBar />);
   const input = screen.getByRole("textbox");
   expect(input).toBeInTheDocument();
 });

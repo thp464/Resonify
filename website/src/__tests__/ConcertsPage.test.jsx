@@ -1,8 +1,8 @@
-import { render, screen } from "@testing-library/react";
-import "@testing-library/jest-dom";
-import Concerts from "../pages/Concerts";
+import { screen } from '@testing-library/react';
+import { renderWithRouter } from './test-utils';
+import Concerts from '../pages/Concerts';
 
 test("renders concerts page header", () => {
-  render(<Concerts />);
+  renderWithRouter(<Concerts />);  
   expect(screen.getByText(/Concerts/i)).toBeInTheDocument();
 });
