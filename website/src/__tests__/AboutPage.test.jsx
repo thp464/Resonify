@@ -1,8 +1,8 @@
-import { render, screen } from "@testing-library/react";
-import { renderWithRouter } from '../test-utils';
-import About from "../pages/about";
+import { screen } from "@testing-library/react";
+import { renderWithRouter } from "../test-utils";
+import About from "../pages/About";
 
-test("renders artists page header", () => {
-  renderWithRouter(<Artists />); 
-  expect(screen.getByText(/Artists/i)).toBeInTheDocument();
+test("renders about page header", () => {
+  renderWithRouter(<About />);
+  expect(screen.getByText(/About/i)).toBeInTheDocument();
 });
