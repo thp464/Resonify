@@ -27,7 +27,10 @@
 
 **Phase Leader:** Thai Pham
 *Responsibilities:*
-- 
+- Organizing meetings and responsibilities
+- Creating issues and keeping track of features
+- Facilitating communication within group
+- Specifically repsonsible for refining all unit test, API, and API documentation.
 
 
 # Completion Time
@@ -44,6 +47,9 @@
 - Actual time:  hours
 
 # Comments
+Testing the new filter, search, and sorting features to ensure they worked correctly ended up being
+the biggest time sink. Additionally, refining the old unit tests to reflect changes in the current
+implementation and making sure all test cases passed took up most of the time as well.
 
 # Phase 2
 

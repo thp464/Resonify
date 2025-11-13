@@ -17,7 +17,16 @@ function Home() {
           </h1>
 
           <div style={{ maxWidth: "500px", margin: "20px auto" }}>
-            <SearchBar />
+            <SearchBar 
+              suggestionText="Search for artists, genres, or songs..."
+              suggestions={[
+                "Hip Hop artists in Austin",
+                "Jazz concerts this week",
+                "Rock bands near me",
+                "R&B live performances",
+                "Indie artists in Texas"
+              ]}
+            />
           </div>
 
           <Link to="/artists" id="get_started_btn" className="btn btn-lg fs-2 fw-bold mt-3">
