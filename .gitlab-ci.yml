@@ -35,7 +35,7 @@ frontend_tests:
     - cd website
     - npm ci
   script:
-    - npx jest --selectProjects frontend --verbose
+    - npx jest --config jest.config.cjs --selectProjects frontend --verbose
   only:
     - main
     - merge_requests
@@ -56,7 +56,7 @@ selenium_tests:
     - npx serve -s dist -l 3000 &
     - sleep 5
   script:
-    - npx jest --selectProjects selenium --verbose
+    - npx jest --config jest.config.cjs --selectProjects selenium --verbose
 
 backend_tests:
   stage: test
