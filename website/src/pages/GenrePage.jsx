@@ -134,7 +134,6 @@ function GenrePage() {
           {genre.artists && genre.artists.length > 0 ? (
             <Row>
               {genre.artists.slice(0, 6).map((artist) => (
-                console.log(artist),
                 <Col md={4} key={artist.artist_id} className="mb-3">
                   <Card>
                     <Card.Img 
