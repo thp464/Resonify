@@ -28,6 +28,18 @@ postman_tests:
   script:
   - newman run "ResonifyAPI.postman_tests.json"
 
+frontend_tests:
+  stage: test
+  image: node:20
+  before_script:
+    - cd website
+    - npm ci
+  script:
+    - npm run test:frontend
+  only:
+    - main
+    - merge_requests
+
 selenium_tests:
   stage: test
   image: node:20
@@ -37,7 +49,6 @@ selenium_tests:
   variables:
     SELENIUM_HOST: selenium
     SELENIUM_PORT: 4444
-    BASE_URL: "https://resonify.me"
   before_script:
     - cd website
     - npm ci
@@ -46,18 +57,6 @@ selenium_tests:
     - sleep 5
   script:
     - npm run test:selenium
-
-frontend_tests:
-  stage: test
-  image: node:20
-  before_script:
-    - cd website
-    - npm ci
-  script:
-    - npm test
-  only:
-    - main
-    - merge_requests
 
 backend_tests:
   stage: test
