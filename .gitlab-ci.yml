@@ -53,6 +53,7 @@ selenium_tests:
   before_script:
     - cd website
     - npm ci
+    - npm install --save-dev jest-fetch-mock
     - npm run build
     - npx serve -s dist -l 3000 &
     - sleep 5
