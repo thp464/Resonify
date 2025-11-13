@@ -140,6 +140,97 @@ def test_get_artist_by_id_not_found(mock_connect, client):
     assert 'error' in data
 
 # ========================================
+# ARTIST: FILTER, SEARCH, SORT TESTS
+# ========================================
+
+@patch('app.engine.connect')
+def test_get_artists_filter_genre(mock_connect, client):
+    mock_conn = MagicMock()
+    mock_connect.return_value.__enter__.return_value = mock_conn
+
+    mock_count_result = MagicMock()
+    mock_count_result.scalar.return_value = 1 
+
+    mock_artist_row = MagicMock()
+    mock_artist_row._mapping = {
+        'artist_id': 1,
+        'Name': 'Jazz Artist',
+        'Genre': 'Jazz',
+        'Followers': 5000,
+        'Popularity': 70
+    }
+
+    mock_conn.execute.side_effect = [
+        mock_count_result,
+        [mock_artist_row]
+    ]
+
+    response = client.get('/api/artists?genre=Jazz')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    assert all(artist['Genre'] == 'Jazz' for artist in data['artists'])
+
+@patch('app.engine.connect')
+def test_get_artists_search_name(mock_connect, client):
+    mock_conn = MagicMock()
+    mock_connect.return_value.__enter__.return_value = mock_conn
+
+    mock_count_result = MagicMock()
+    mock_count_result.scalar.return_value = 1
+
+    mock_artist_row = MagicMock()
+    mock_artist_row._mapping = {
+        'artist_id': 2,
+        'Name': 'Hip Hop Star',
+        'Genre': 'Hip Hop',
+        'Followers': 10000,
+        'Popularity': 80
+    }
+
+    mock_conn.execute.side_effect = [
+        mock_count_result,
+        [mock_artist_row]
+    ]
+
+    response = client.get('/api/artists?search=Hip+Hop')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    assert all('hip hop' in artist['Name'].lower() for artist in data['artists'])
+
+@patch('app.engine.connect')
+def test_get_artists_sort_popularity(mock_connect, client):
+    mock_conn = MagicMock()
+    mock_connect.return_value.__enter__.return_value = mock_conn
+
+    mock_count_result = MagicMock()
+    mock_count_result.scalar.return_value = 2
+
+    mock_artist_row1 = MagicMock()
+    mock_artist_row1._mapping = {
+        'artist_id': 1,
+        'Name': 'Artist A',
+        'Popularity': 50
+    }
+    mock_artist_row2 = MagicMock()
+    mock_artist_row2._mapping = {
+        'artist_id': 2,
+        'Name': 'Artist B',
+        'Popularity': 80
+    }
+
+    mock_conn.execute.side_effect = [
+        mock_count_result,
+        [mock_artist_row1, mock_artist_row2]
+    ]
+
+    response = client.get('/api/artists?sort=Popularity')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    popularities = [artist['Popularity'] for artist in data['artists']]
+    assert popularities == sorted(popularities)
+
+
+# ========================================
 # CONCERT ENDPOINTS TESTS
 # ========================================
 
@@ -245,6 +336,81 @@ def test_get_concert_by_id_not_found(mock_connect, client):
     assert response.status_code == 404
     data = json.loads(response.data)
     assert 'error' in data
+
+# ========================================
+# CONCERTS: FILTER, SEARCH, SORT TESTS
+# ========================================
+
+@patch('app.engine.connect')
+def test_get_concerts_filter_city(mock_connect, client):
+    """Test filtering concerts by City"""
+    mock_conn = MagicMock()
+    mock_connect.return_value.__enter__.return_value = mock_conn
+
+    mock_count_result = MagicMock()
+    mock_count_result.scalar.return_value = 1
+
+    mock_concert_row = MagicMock()
+    mock_concert_row._mapping = {
+        'event_id': 'test1',
+        'Event_name': 'Rock Night',
+        'City': 'Dallas'
+    }
+
+    mock_conn.execute.side_effect = [mock_count_result, [mock_concert_row]]
+
+    response = client.get('/api/concerts?city=Dallas')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    assert all(concert['City'] == 'Dallas' for concert in data['concerts'])
+
+
+@patch('app.engine.connect')
+def test_get_concerts_search_name(mock_connect, client):
+    """Test searching concerts by Event_name"""
+    mock_conn = MagicMock()
+    mock_connect.return_value.__enter__.return_value = mock_conn
+
+    mock_count_result = MagicMock()
+    mock_count_result.scalar.return_value = 1
+
+    mock_concert_row = MagicMock()
+    mock_concert_row._mapping = {
+        'event_id': 'test2',
+        'Event_name': 'Hip Hop Live',
+        'City': 'NYC'
+    }
+
+    mock_conn.execute.side_effect = [mock_count_result, [mock_concert_row]]
+
+    response = client.get('/api/concerts?search=Hip+Hop')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    assert all('hip hop' in concert['Event_name'].lower() for concert in data['concerts'])
+
+
+@patch('app.engine.connect')
+def test_get_concerts_sort_date(mock_connect, client):
+    """Test sorting concerts by Date"""
+    mock_conn = MagicMock()
+    mock_connect.return_value.__enter__.return_value = mock_conn
+
+    mock_count_result = MagicMock()
+    mock_count_result.scalar.return_value = 2
+
+    mock_concert_row1 = MagicMock()
+    mock_concert_row1._mapping = {'event_id': '1', 'Event_name': 'Concert A', 'Date': '2025-10-23'}
+    mock_concert_row2 = MagicMock()
+    mock_concert_row2._mapping = {'event_id': '2', 'Event_name': 'Concert B', 'Date': '2025-11-01'}
+
+    mock_conn.execute.side_effect = [mock_count_result, [mock_concert_row1, mock_concert_row2]]
+
+    response = client.get('/api/concerts?sort=Date')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    dates = [concert['Date'] for concert in data['concerts']]
+    assert dates == sorted(dates)
+
 
 # ========================================
 # GENRE ENDPOINTS TESTS
@@ -415,6 +581,83 @@ def test_get_genre_by_name_not_found(mock_connect, client):
     assert data['reach'] == 0
     assert data['total'] == 0
     assert data['related_artists'] == []
+
+# ========================================
+# GENRES: FILTER, SEARCH, SORT TESTS
+# ========================================
+
+@patch('app.engine.connect')
+def test_get_genres_filter_origin(mock_connect, client):
+    """Test filtering genres by Origin"""
+    mock_conn = MagicMock()
+    mock_connect.return_value.__enter__.return_value = mock_conn
+
+    mock_count_result = MagicMock()
+    mock_count_result.scalar.return_value = 1
+
+    mock_genre_row = MagicMock()
+    mock_genre_row._mapping = {
+        'genre_id': 1,
+        'Name': 'drum and bass',
+        'Origin': 'UK',
+        'Mood': 'Energetic'
+    }
+
+    mock_conn.execute.side_effect = [mock_count_result, [mock_genre_row]]
+
+    response = client.get('/api/genres?origin=UK')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    assert all(genre['Origin'] == 'UK' for genre in data['genres'])
+
+
+@patch('app.engine.connect')
+def test_get_genres_search_name(mock_connect, client):
+    """Test searching genres by name"""
+    mock_conn = MagicMock()
+    mock_connect.return_value.__enter__.return_value = mock_conn
+
+    mock_count_result = MagicMock()
+    mock_count_result.scalar.return_value = 1
+
+    mock_genre_row = MagicMock()
+    mock_genre_row._mapping = {
+        'genre_id': 2,
+        'Name': 'rock',
+        'Origin': 'USA'
+    }
+
+    mock_conn.execute.side_effect = [mock_count_result, [mock_genre_row]]
+
+    response = client.get('/api/genres?search=rock')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    assert all('rock' in genre['Name'].lower() for genre in data['genres'])
+
+
+@patch('app.engine.connect')
+def test_get_genres_sort_name(mock_connect, client):
+    """Test sorting genres by Name"""
+    mock_conn = MagicMock()
+    mock_connect.return_value.__enter__.return_value = mock_conn
+
+    mock_count_result = MagicMock()
+    mock_count_result.scalar.return_value = 2
+
+    mock_genre_row1 = MagicMock()
+    mock_genre_row1._mapping = {'genre_id': 1, 'Name': 'Jazz'}
+    mock_genre_row2 = MagicMock()
+    mock_genre_row2._mapping = {'genre_id': 2, 'Name': 'Rock'}
+
+    mock_conn.execute.side_effect = [mock_count_result, [mock_genre_row1, mock_genre_row2]]
+
+    response = client.get('/api/genres?sort=Name')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    names = [genre['Name'] for genre in data['genres']]
+    assert names == sorted(names)
+
+
 
 # ========================================
 # PARAMETRIZED TESTS 
