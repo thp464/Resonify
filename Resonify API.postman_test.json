@@ -1,0 +1,1421 @@
+{
+	"info": {
+		"_postman_id": "70494bcd-3531-4b28-a77d-7058537b6e6b",
+		"name": "Resonify API",
+		"description": "Complete API documentation for Resonify - A music discovery platform connecting users with independent artists and local live music events.\n\n**Base URL:** `https://resonify.me/api`\n\n**Features:**\n\n- Discover independent artists from Spotify\n    \n- Find live music events from Ticketmaster and Eventbrite\n    \n- Explore music genres with popularity metrics\n    \n- Search venues across the United States\n    \n\n**Rate Limiting:** 1000 requests per hour per IP  \n**Response Format:** JSON (UTF-8)  \n**Authentication:** Public API (no key required)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "47081287",
+		"_collection_link": "https://spacecraft-astronomer-54454894-3468765.postman.co/workspace/Resonify-~0f889818-06c5-4ed8-8646-f2ee0dfa4dfe/collection/47081287-70494bcd-3531-4b28-a77d-7058537b6e6b?action=share&source=collection_link&creator=47081287"
+	},
+	"item": [
+		{
+			"name": "Artists",
+			"item": [
+				{
+					"name": "Get All Artists",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Parse response once",
+									"const jsonData = pm.response.json();",
+									"",
+									"// 1. HTTP Status",
+									"pm.test(\"Status code is 200\", () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// 2. Response Time",
+									"pm.test(\"Response time < 2000ms\", () => {",
+									"    pm.expect(pm.response.responseTime).to.be.below(2000);",
+									"});",
+									"",
+									"// 3. Content Type",
+									"pm.test(\"Content-Type is application/json\", () => {",
+									"    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+									"});",
+									"",
+									"// 4. Required Top-Level Properties",
+									"pm.test(\"Has required properties\", () => {",
+									"    pm.expect(jsonData).to.have.all.keys(\"artists\", \"current_page\", \"total_items\", \"total_pages\");",
+									"});",
+									"",
+									"// 5. Pagination Logic",
+									"pm.test(\"Pagination is valid\", () => {",
+									"    pm.expect(jsonData.current_page).to.be.at.least(1);",
+									"    pm.expect(jsonData.current_page).to.be.at.most(jsonData.total_pages);",
+									"    pm.expect(jsonData.total_items).to.be.at.least(0);",
+									"    pm.expect(jsonData.total_pages).to.be.at.least(0);",
+									"});",
+									"",
+									"// 6. Artists Array",
+									"pm.test(\"Artists array is not empty\", () => {",
+									"    pm.expect(jsonData.artists).to.be.an(\"array\").with.lengthOf.at.least(1);",
+									"});",
+									"",
+									"// 7. Artist Properties",
+									"pm.test(\"Each artist has required properties\", () => {",
+									"    const required = [\"artist_id\", \"Name\", \"Genre\", \"Followers\", \"Popularity\", ",
+									"                      \"Language\", \"Upcoming_Event\", \"event_id\", \"genre_id\",",
+									"                      \"spotify_id\", \"spotify_url\", \"image_url\"];",
+									"    jsonData.artists.forEach(artist => {",
+									"        required.forEach(prop => pm.expect(artist).to.have.property(prop));",
+									"    });",
+									"});",
+									"",
+									"// 8. Data Types (with null handling)",
+									"pm.test(\"All artist data types are correct\", () => {",
+									"    jsonData.artists.forEach(artist => {",
+									"        // Always present fields",
+									"        pm.expect(artist.artist_id).to.be.a(\"number\");",
+									"        pm.expect(artist.Name).to.be.a(\"string\");",
+									"        pm.expect(artist.Genre).to.be.a(\"string\");",
+									"        pm.expect(artist.Followers).to.be.a(\"number\");",
+									"        pm.expect(artist.Popularity).to.be.a(\"number\").within(0, 100);",
+									"        pm.expect(artist.Language).to.be.a(\"string\");",
+									"        pm.expect(artist.Upcoming_Event).to.be.a(\"number\").within(0, 1);",
+									"        pm.expect(artist.spotify_id).to.be.a(\"string\");",
+									"        pm.expect(artist.spotify_url).to.be.a(\"string\");",
+									"        pm.expect(artist.image_url).to.be.a(\"string\");",
+									"        ",
+									"        // Nullable fields",
+									"        if (artist.event_id !== null) {",
+									"            pm.expect(artist.event_id).to.be.a(\"string\");",
+									"        }",
+									"        if (artist.genre_id !== null) {",
+									"            pm.expect(artist.genre_id).to.be.a(\"number\");",
+									"        }",
+									"    });",
+									"});",
+									"",
+									"// 9. Unique Artist IDs",
+									"pm.test(\"Artist IDs are unique\", () => {",
+									"    const ids = jsonData.artists.map(a => a.artist_id);",
+									"    pm.expect(new Set(ids).size).to.equal(ids.length);",
+									"});",
+									"",
+									"// 10. Valid Spotify URLs and Image URLs",
+									"pm.test(\"Spotify URLs and image URLs are valid\", () => {",
+									"    jsonData.artists.forEach(artist => {",
+									"        pm.expect(artist.spotify_url).to.match(/^https:\\/\\/open\\.spotify\\.com\\/artist\\/.+$/);",
+									"        pm.expect(artist.spotify_url).to.include(artist.spotify_id);",
+									"        pm.expect(artist.image_url).to.match(/^https:\\/\\/.+/);",
+									"    });",
+									"});",
+									"",
+									"// 11. Upcoming Event Consistency",
+									"pm.test(\"Upcoming_Event and event_id are consistent\", () => {",
+									"    jsonData.artists.forEach(artist => {",
+									"        if (artist.Upcoming_Event === 1) {",
+									"            pm.expect(artist.event_id).to.not.be.null;",
+									"            pm.expect(artist.event_id).to.be.a(\"string\").with.lengthOf.at.least(1);",
+									"        }",
+									"        if (artist.Upcoming_Event === 0) {",
+									"            pm.expect(artist.event_id).to.be.null;",
+									"        }",
+									"    });",
+									"});",
+									"",
+									"// 12. Genre Consistency",
+									"pm.test(\"Genre and genre_id are consistent\", () => {",
+									"    jsonData.artists.forEach(artist => {",
+									"        if (artist.Genre === \"undefined\") {",
+									"            pm.expect(artist.genre_id).to.be.null;",
+									"        }",
+									"        if (artist.genre_id !== null) {",
+									"            pm.expect(artist.Genre).to.not.equal(\"undefined\");",
+									"        }",
+									"    });",
+									"});",
+									"",
+									"// 13. Follower Count Validation",
+									"pm.test(\"Follower counts are valid\", () => {",
+									"    jsonData.artists.forEach(artist => {",
+									"        pm.expect(artist.Followers).to.be.at.least(0);",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://resonify.me/api/artists/",
+							"protocol": "https",
+							"host": [
+								"resonify",
+								"me"
+							],
+							"path": [
+								"api",
+								"artists",
+								""
+							]
+						},
+						"description": "Retrieve all artists with pagination and filtering.\n\n**Query Parameters:**\n\n- `page` (integer): Page number (default: 1)\n    \n- `per_page` (integer): Results per page (default: 9)\n    \n- `search` (string): Search by artist name\n    \n- `sort` (string): Sort field - Options: `Popularity`, `Name`, `Followers`, `Upcoming_Event`\n    \n- `genre` (string): Filter by genre name\n    \n- `follow_min` (integer): Minimum follower count\n    \n- `follow_max` (integer): Maximum follower count\n    \n\n**Response Fields:**\n\n- `artists` (array): Array of artist objects\n    \n    - `artist_id` (integer): Unique artist identifier\n        \n    - `Name` (string): Artist name\n        \n    - `Genre` (string): Genre name (can be \"undefined\" if no genre match)\n        \n    - `Popularity` (integer): Spotify popularity score (0-100)\n        \n    - `Followers` (integer): Spotify follower count\n        \n    - `Language` (string): Primary language\n        \n    - `Upcoming_Event` (integer): Boolean flag (0 or 1) indicating if artist has upcoming events\n        \n    - `event_id` (string|null): ID of upcoming event (null if no events)\n        \n    - `genre_id` (integer|null): Associated genre ID (null if no genre match)\n        \n    - `spotify_id` (string): Spotify artist ID\n        \n    - `spotify_url` (string): Spotify artist URL\n        \n    - `image_url` (string): Artist image URL\n        \n- `current_page` (integer): Current page number\n    \n- `total_pages` (integer): Total number of pages\n    \n- `total_items` (integer): Total number of artists"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "https://resonify.me/api/artists?page=1&per_page=9",
+									"protocol": "https",
+									"host": [
+										"resonify",
+										"me"
+									],
+									"path": [
+										"api",
+										"artists"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "1"
+										},
+										{
+											"key": "per_page",
+											"value": "9"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": null,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Date",
+									"value": "Tue, 11 Nov 2025 23:43:14 GMT"
+								},
+								{
+									"key": "Access-Control-Allow-Origin",
+									"value": "http://localhost:5173"
+								},
+								{
+									"key": "Vary",
+									"value": "Origin"
+								},
+								{
+									"key": "vary",
+									"value": "accept-encoding"
+								},
+								{
+									"key": "Server",
+									"value": "nginx"
+								},
+								{
+									"key": "content-encoding",
+									"value": "gzip"
+								},
+								{
+									"key": "X-Cache",
+									"value": "Miss from cloudfront"
+								},
+								{
+									"key": "Via",
+									"value": "1.1 7be60d02009d61b26bbf43fa8ade0eca.cloudfront.net (CloudFront)"
+								},
+								{
+									"key": "X-Amz-Cf-Pop",
+									"value": "DFW59-P7"
+								},
+								{
+									"key": "X-Amz-Cf-Id",
+									"value": "QaUtjTlVqiIC42bt7-973VEcDXxYcUAepEaForrTMUrcSCkquQx24A=="
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"artists\": [\n        {\n            \"Followers\": 230858,\n            \"Genre\": \"drum and bass\",\n            \"Language\": \"Non-English\",\n            \"Name\": \"High Contrast\",\n            \"Popularity\": 52,\n            \"Upcoming_Event\": 0,\n            \"artist_id\": 1,\n            \"event_id\": null,\n            \"genre_id\": 22,\n            \"image_url\": \"https://i.scdn.co/image/ab6761610000e5eb54139693d79d7794e1c769f3\",\n            \"spotify_id\": \"0bxHci3JIhhKA53n8rH3tT\",\n            \"spotify_url\": \"https://open.spotify.com/artist/0bxHci3JIhhKA53n8rH3tT\"\n        },\n        {\n            \"Followers\": 692944,\n            \"Genre\": \"power metal\",\n            \"Language\": \"Non-English\",\n            \"Name\": \"HammerFall\",\n            \"Popularity\": 53,\n            \"Upcoming_Event\": 1,\n            \"artist_id\": 2,\n            \"event_id\": \"Z698xZu0ZaGPq\",\n            \"genre_id\": 23,\n            \"image_url\": \"https://i.scdn.co/image/ab6761610000e5eb9a0164f238589f0c0ca31088\",\n            \"spotify_id\": \"2o18h28enlHxj887tATc58\",\n            \"spotify_url\": \"https://open.spotify.com/artist/2o18h28enlHxj887tATc58\"\n        },\n        {\n            \"Followers\": 857480,\n            \"Genre\": \"anatolian rock\",\n            \"Language\": \"Non-English\",\n            \"Name\": \"Hayko Cepkin\",\n            \"Popularity\": 58,\n            \"Upcoming_Event\": 1,\n            \"artist_id\": 3,\n            \"event_id\": \"Z6HyzZyMZGkvCt9Zv\",\n            \"genre_id\": 24,\n            \"image_url\": \"https://i.scdn.co/image/ab6761610000e5eb231f96eae7457aaa7cf20fc4\",\n            \"spotify_id\": \"3hzijSzD6IwOV4SY2SiWQp\",\n            \"spotify_url\": \"https://open.spotify.com/artist/3hzijSzD6IwOV4SY2SiWQp\"\n        },\n        {\n            \"Followers\": 769864,\n            \"Genre\": \"mizrahi\",\n            \"Language\": \"Non-English\",\n            \"Name\": \"חנן בן ארי\",\n            \"Popularity\": 51,\n            \"Upcoming_Event\": 0,\n            \"artist_id\": 4,\n            \"event_id\": null,\n            \"genre_id\": 25,\n            \"image_url\": \"https://i.scdn.co/image/ab6761610000e5eb651ab62ce2d9e5baf6e485e5\",\n            \"spotify_id\": \"343YYaA5MSjiZZ5cGyTr4u\",\n            \"spotify_url\": \"https://open.spotify.com/artist/343YYaA5MSjiZZ5cGyTr4u\"\n        },\n        {\n            \"Followers\": 391251,\n            \"Genre\": \"chilean trap\",\n            \"Language\": \"Non-English\",\n            \"Name\": \"Harry Nach\",\n            \"Popularity\": 56,\n            \"Upcoming_Event\": 0,\n            \"artist_id\": 5,\n            \"event_id\": null,\n            \"genre_id\": 26,\n            \"image_url\": \"https://i.scdn.co/image/ab6761610000e5eb1889c327e240a6f9fedb11ad\",\n            \"spotify_id\": \"0NnUMWDCDi1snuMja6IdxH\",\n            \"spotify_url\": \"https://open.spotify.com/artist/0NnUMWDCDi1snuMja6IdxH\"\n        },\n        {\n            \"Followers\": 585134,\n            \"Genre\": \"undefined\",\n            \"Language\": \"Non-English\",\n            \"Name\": \"Hayedeh\",\n            \"Popularity\": 49,\n            \"Upcoming_Event\": 0,\n            \"artist_id\": 6,\n            \"event_id\": null,\n            \"genre_id\": null,\n            \"image_url\": \"https://i.scdn.co/image/ab6761610000e5ebd006781a276d204676940e57\",\n            \"spotify_id\": \"5b1CDxqOGnXr5M1DUn2XQh\",\n            \"spotify_url\": \"https://open.spotify.com/artist/5b1CDxqOGnXr5M1DUn2XQh\"\n        },\n        {\n            \"Followers\": 717005,\n            \"Genre\": \"vocaloid\",\n            \"Language\": \"Non-English\",\n            \"Name\": \"HoneyWorks\",\n            \"Popularity\": 54,\n            \"Upcoming_Event\": 0,\n            \"artist_id\": 7,\n            \"event_id\": null,\n            \"genre_id\": 27,\n            \"image_url\": \"https://i.scdn.co/image/ab6761610000e5ebcc7b1d24a5cec3a30c4db7aa\",\n            \"spotify_id\": \"40oxjbVm3kdeyJEiGsKrmd\",\n            \"spotify_url\": \"https://open.spotify.com/artist/40oxjbVm3kdeyJEiGsKrmd\"\n        },\n        {\n            \"Followers\": 3258778,\n            \"Genre\": \"egyptian pop\",\n            \"Language\": \"Non-English\",\n            \"Name\": \"Hamza Namira\",\n            \"Popularity\": 54,\n            \"Upcoming_Event\": 0,\n            \"artist_id\": 8,\n            \"event_id\": null,\n            \"genre_id\": 28,\n            \"image_url\": \"https://i.scdn.co/image/ab6761610000e5eb215fead4294c5701a14fe0ed\",\n            \"spotify_id\": \"2N72bJ8IYB4KZmKmxz5Xkk\",\n            \"spotify_url\": \"https://open.spotify.com/artist/2N72bJ8IYB4KZmKmxz5Xkk\"\n        },\n        {\n            \"Followers\": 1093632,\n            \"Genre\": \"j-pop\",\n            \"Language\": \"Non-English\",\n            \"Name\": \"EXILE\",\n            \"Popularity\": 57,\n            \"Upcoming_Event\": 1,\n            \"artist_id\": 9,\n            \"event_id\": \"G5dIZbVM7TIbx\",\n            \"genre_id\": 29,\n            \"image_url\": \"https://i.scdn.co/image/ab6761610000e5eb069e939c824a867e45b4a61b\",\n            \"spotify_id\": \"6zGmypGQUBXD4ZC9EbfMme\",\n            \"spotify_url\": \"https://open.spotify.com/artist/6zGmypGQUBXD4ZC9EbfMme\"\n        }\n    ],\n    \"current_page\": 1,\n    \"total_items\": 193,\n    \"total_pages\": 22\n}"
+						}
+					]
+				},
+				{
+					"name": "Get Artist by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Parse response once",
+									"const jsonData = pm.response.json();",
+									"",
+									"// 1. HTTP Status",
+									"pm.test(\"Status code is 200\", () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// 2. Response Time",
+									"pm.test(\"Response time < 2000ms\", () => {",
+									"    pm.expect(pm.response.responseTime).to.be.below(2000);",
+									"});",
+									"",
+									"// 3. Content Type",
+									"pm.test(\"Content-Type is application/json\", () => {",
+									"    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+									"});",
+									"",
+									"// 4. Response Structure",
+									"pm.test(\"Response is an object (not array)\", () => {",
+									"    pm.expect(jsonData).to.be.an(\"object\");",
+									"    pm.expect(jsonData).to.not.be.an(\"array\");",
+									"});",
+									"",
+									"// 5. Required Properties",
+									"pm.test(\"Has all required properties\", () => {",
+									"    const required = [\"artist_id\", \"Name\", \"Genre\", \"Followers\", \"Popularity\", ",
+									"                      \"Language\", \"Upcoming_Event\", \"spotify_id\", \"spotify_url\", ",
+									"                      \"artist_image\", \"event_id\", \"genre_id\",",
+									"                      \"Event_name\", \"Date\", \"Venue_name\", \"City\", \"State\", \"Country\",",
+									"                      \"url\", \"Min_price\", \"Max_price\", \"event_image\", \"image_url\"];",
+									"    required.forEach(prop => pm.expect(jsonData).to.have.property(prop));",
+									"});",
+									"",
+									"// 6. Artist ID Validation",
+									"pm.test(\"Artist ID is valid\", () => {",
+									"    pm.expect(jsonData.artist_id).to.be.a(\"number\").above(0);",
+									"});",
+									"",
+									"// 7. Data Types (with null handling)",
+									"pm.test(\"All properties have correct data types\", () => {",
+									"    // Always present artist fields",
+									"    pm.expect(jsonData.artist_id).to.be.a(\"number\");",
+									"    pm.expect(jsonData.Name).to.be.a(\"string\");",
+									"    pm.expect(jsonData.Genre).to.be.a(\"string\");",
+									"    pm.expect(jsonData.Followers).to.be.a(\"number\");",
+									"    pm.expect(jsonData.Popularity).to.be.a(\"number\").within(0, 100);",
+									"    pm.expect(jsonData.Language).to.be.a(\"string\");",
+									"    pm.expect(jsonData.Upcoming_Event).to.be.a(\"number\").within(0, 1);",
+									"    pm.expect(jsonData.spotify_id).to.be.a(\"string\");",
+									"    pm.expect(jsonData.spotify_url).to.be.a(\"string\");",
+									"    pm.expect(jsonData.artist_image).to.be.a(\"string\");",
+									"",
+									"    // Nullable fields",
+									"    if (jsonData.genre_id !== null) pm.expect(jsonData.genre_id).to.be.a(\"number\");",
+									"    if (jsonData.event_id !== null) pm.expect(jsonData.event_id).to.be.a(\"string\");",
+									"    if (jsonData.Event_name !== null) pm.expect(jsonData.Event_name).to.be.a(\"string\");",
+									"    if (jsonData.Date !== null) pm.expect(jsonData.Date).to.be.a(\"string\");",
+									"    if (jsonData.Venue_name !== null) pm.expect(jsonData.Venue_name).to.be.a(\"string\");",
+									"    if (jsonData.City !== null) pm.expect(jsonData.City).to.be.a(\"string\");",
+									"    if (jsonData.State !== null) pm.expect(jsonData.State).to.be.a(\"string\");",
+									"    if (jsonData.Country !== null) pm.expect(jsonData.Country).to.be.a(\"string\");",
+									"    if (jsonData.url !== null) pm.expect(jsonData.url).to.be.a(\"string\");",
+									"    if (jsonData.Min_price !== null) pm.expect(jsonData.Min_price).to.be.a(\"number\");",
+									"    if (jsonData.Max_price !== null) pm.expect(jsonData.Max_price).to.be.a(\"number\");",
+									"    if (jsonData.event_image !== null) pm.expect(jsonData.event_image).to.be.a(\"string\");",
+									"    if (jsonData.image_url !== null) pm.expect(jsonData.image_url).to.be.a(\"string\");",
+									"});",
+									"",
+									"// 8. Expected Values Match (for HammerFall example)",
+									"pm.test(\"HammerFall artist data is correct\", () => {",
+									"    pm.expect(jsonData.artist_id).to.equal(2);",
+									"    pm.expect(jsonData.Name).to.equal(\"HammerFall\");",
+									"    pm.expect(jsonData.Genre).to.equal(\"power metal\");",
+									"    pm.expect(jsonData.Language).to.equal(\"Non-English\");",
+									"    pm.expect(jsonData.spotify_id).to.equal(\"2o18h28enlHxj887tATc58\");",
+									"    pm.expect(jsonData.genre_id).to.equal(23);",
+									"    pm.expect(jsonData.Followers).to.equal(692944);",
+									"    pm.expect(jsonData.Popularity).to.equal(53);",
+									"});",
+									"",
+									"// 9. Business Logic Validation",
+									"pm.test(\"Numeric values are within valid ranges\", () => {",
+									"    pm.expect(jsonData.Popularity).to.be.within(0, 100);",
+									"    pm.expect(jsonData.Followers).to.be.at.least(0);",
+									"    pm.expect(jsonData.Upcoming_Event).to.be.within(0, 1);",
+									"    if (jsonData.Min_price !== null) pm.expect(jsonData.Min_price).to.be.at.least(0);",
+									"    if (jsonData.Max_price !== null) pm.expect(jsonData.Max_price).to.be.at.least(0);",
+									"});",
+									"",
+									"// 10. URL Validation",
+									"pm.test(\"URLs are valid and match IDs\", () => {",
+									"    pm.expect(jsonData.spotify_url).to.match(/^https:\\/\\/open\\.spotify\\.com\\/artist\\/.+$/);",
+									"    pm.expect(jsonData.spotify_url).to.include(jsonData.spotify_id);",
+									"    pm.expect(jsonData.artist_image).to.match(/^https:\\/\\/.+/);",
+									"    ",
+									"    if (jsonData.url !== null) {",
+									"        pm.expect(jsonData.url).to.match(/^https:\\/\\/.+/);",
+									"    }",
+									"    if (jsonData.event_image !== null) {",
+									"        pm.expect(jsonData.event_image).to.match(/^https:\\/\\/.+/);",
+									"    }",
+									"    if (jsonData.image_url !== null) {",
+									"        pm.expect(jsonData.image_url).to.match(/^https:\\/\\/.+/);",
+									"    }",
+									"});",
+									"",
+									"// 11. Upcoming Event Consistency",
+									"pm.test(\"Upcoming_Event and event data are consistent\", () => {",
+									"    if (jsonData.Upcoming_Event === 1) {",
+									"        pm.expect(jsonData.event_id).to.not.be.null;",
+									"        pm.expect(jsonData.Event_name).to.not.be.null;",
+									"        pm.expect(jsonData.Date).to.not.be.null;",
+									"        pm.expect(jsonData.Venue_name).to.not.be.null;",
+									"        pm.expect(jsonData.City).to.not.be.null;",
+									"        pm.expect(jsonData.Country).to.not.be.null;",
+									"    }",
+									"    if (jsonData.Upcoming_Event === 0) {",
+									"        pm.expect(jsonData.event_id).to.be.null;",
+									"        pm.expect(jsonData.Event_name).to.be.null;",
+									"        pm.expect(jsonData.Date).to.be.null;",
+									"    }",
+									"});",
+									"",
+									"// 12. Date Format Validation",
+									"pm.test(\"Date is properly formatted when present\", () => {",
+									"    if (jsonData.Date !== null) {",
+									"        pm.expect(jsonData.Date).to.match(/^[A-Z][a-z]{2}, \\d{2} [A-Z][a-z]{2} \\d{4} \\d{2}:\\d{2}:\\d{2} GMT$/);",
+									"        const date = new Date(jsonData.Date);",
+									"        pm.expect(date.toString()).to.not.equal(\"Invalid Date\");",
+									"    }",
+									"});",
+									"",
+									"// 13. Image URL Consistency",
+									"pm.test(\"Event image fields are consistent\", () => {",
+									"    // Both event_image and image_url appear to contain the same data",
+									"    if (jsonData.event_image !== null && jsonData.image_url !== null) {",
+									"        pm.expect(jsonData.event_image).to.equal(jsonData.image_url);",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://resonify.me/api/artists/:artist_id/",
+							"protocol": "https",
+							"host": [
+								"resonify",
+								"me"
+							],
+							"path": [
+								"api",
+								"artists",
+								":artist_id",
+								""
+							],
+							"variable": [
+								{
+									"key": "artist_id",
+									"value": "2"
+								}
+							]
+						},
+						"description": "Retrieve detailed information about a specific artist, including their next upcoming event if available.\n\n**Path Parameters:**\n\n- `artist_id` (integer, required): Unique artist identifier\n    \n\n**Response Fields:**\n\n- `artist_id` (integer): Unique artist identifier\n    \n- `Name` (string): Artist name\n    \n- `Genre` (string): Genre name\n    \n- `Popularity` (integer): Spotify popularity score (0-100)\n    \n- `Followers` (integer): Spotify follower count\n    \n- `Language` (string): Primary language\n    \n- `Upcoming_Event` (integer): Boolean flag (0 or 1) indicating if artist has upcoming events\n    \n- `genre_id` (integer|null): Associated genre ID\n    \n- `spotify_id` (string): Spotify artist ID\n    \n- `spotify_url` (string): Spotify artist URL\n    \n- `artist_image` (string): Artist image URL\n    \n- `event_id` (string|null): ID of next upcoming event (null if no events)\n    \n- `Event_name` (string|null): Name of next upcoming event\n    \n- `Date` (string|null): Event date (GMT timestamp format)\n    \n- `Venue_name` (string|null): Venue name\n    \n- `City` (string|null): Event city\n    \n- `State` (string|null): State/province (null for international events)\n    \n- `Country` (string|null): Country name\n    \n- `url` (string|null): Ticketmaster event URL\n    \n- `Min_price` (float|null): Minimum ticket price\n    \n- `Max_price` (float|null): Maximum ticket price\n    \n- `event_image` (string|null): Event image URL\n    \n- `image_url` (string|null): Alternative event image URL (appears to be duplicate of event_image)"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "https://resonify.me/api/artists/:artist_id/",
+									"protocol": "https",
+									"host": [
+										"resonify",
+										"me"
+									],
+									"path": [
+										"api",
+										"artists",
+										":artist_id",
+										""
+									],
+									"variable": [
+										{
+											"key": "artist_id",
+											"value": "2"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": null,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								},
+								{
+									"key": "Content-Length",
+									"value": "849"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Date",
+									"value": "Tue, 11 Nov 2025 23:46:03 GMT"
+								},
+								{
+									"key": "Vary",
+									"value": "Origin"
+								},
+								{
+									"key": "Server",
+									"value": "nginx"
+								},
+								{
+									"key": "Access-Control-Allow-Origin",
+									"value": "http://localhost:5173"
+								},
+								{
+									"key": "X-Cache",
+									"value": "Miss from cloudfront"
+								},
+								{
+									"key": "Via",
+									"value": "1.1 4a62e0868d89b7e0b9965b6bf46b888e.cloudfront.net (CloudFront)"
+								},
+								{
+									"key": "X-Amz-Cf-Pop",
+									"value": "DFW59-P7"
+								},
+								{
+									"key": "X-Amz-Cf-Id",
+									"value": "fzPUeIAPiDvGpKGfS8oWq3JQdXW8q0gQr1TA7NG3BgwRhssu_dnDdA=="
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"City\": \"Praha 9\",\n    \"Country\": \"Czech Republic\",\n    \"Date\": \"Fri, 24 Oct 2025 00:00:00 GMT\",\n    \"Event_name\": \"HELLOWEEN\",\n    \"Followers\": 692944,\n    \"Genre\": \"power metal\",\n    \"Language\": \"Non-English\",\n    \"Max_price\": null,\n    \"Min_price\": null,\n    \"Name\": \"HammerFall\",\n    \"Popularity\": 53,\n    \"State\": null,\n    \"Upcoming_Event\": 1,\n    \"Venue_name\": \"O2 Arena\",\n    \"artist_id\": 2,\n    \"artist_image\": \"https://i.scdn.co/image/ab6761610000e5eb9a0164f238589f0c0ca31088\",\n    \"event_id\": \"Z698xZu0ZaGPq\",\n    \"event_image\": \"https://s1.ticketm.net/dam/a/8ee/970f5768-fa59-4b3d-abda-d14b59ea08ee_RETINA_PORTRAIT_16_9.jpg\",\n    \"genre_id\": 23,\n    \"image_url\": \"https://s1.ticketm.net/dam/a/8ee/970f5768-fa59-4b3d-abda-d14b59ea08ee_RETINA_PORTRAIT_16_9.jpg\",\n    \"spotify_id\": \"2o18h28enlHxj887tATc58\",\n    \"spotify_url\": \"https://open.spotify.com/artist/2o18h28enlHxj887tATc58\",\n    \"url\": \"https://www.ticketmaster.cz/event/helloween-tickets/51549?language=en-us\"\n}"
+						}
+					]
+				}
+			],
+			"description": "Endpoints for discovering and retrieving artist information from Spotify"
+		},
+		{
+			"name": "Concerts",
+			"item": [
+				{
+					"name": "Get All Concerts",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Parse response once",
+									"const jsonData = pm.response.json();",
+									"",
+									"// 1. HTTP Status",
+									"pm.test(\"Status code is 200\", () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// 2. Response Time",
+									"pm.test(\"Response time < 2000ms\", () => {",
+									"    pm.expect(pm.response.responseTime).to.be.below(2000);",
+									"});",
+									"",
+									"// 3. Content Type",
+									"pm.test(\"Content-Type is application/json\", () => {",
+									"    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+									"});",
+									"",
+									"// 4. Required Top-Level Properties",
+									"pm.test(\"Has required top-level properties\", () => {",
+									"    pm.expect(jsonData).to.have.all.keys(\"concerts\", \"current_page\", \"total_items\", \"total_pages\");",
+									"});",
+									"",
+									"// 5. Pagination Logic",
+									"pm.test(\"Pagination is valid\", () => {",
+									"    pm.expect(jsonData.current_page).to.be.at.least(1);",
+									"    pm.expect(jsonData.current_page).to.be.at.most(jsonData.total_pages);",
+									"    pm.expect(jsonData.total_items).to.be.at.least(0);",
+									"    pm.expect(jsonData.total_pages).to.be.at.least(0);",
+									"});",
+									"",
+									"// 6. Concerts Array",
+									"pm.test(\"Concerts array is not empty\", () => {",
+									"    pm.expect(jsonData.concerts).to.be.an(\"array\").with.lengthOf.at.least(1);",
+									"});",
+									"",
+									"// 7. Concert Properties",
+									"pm.test(\"Each concert has required properties\", () => {",
+									"    const required = [\"event_id\", \"Event_name\", \"City\", \"State\", \"Country\", \"Venue_name\",",
+									"                      \"Date\", \"event_image\", \"artist_id\", \"artist_name\", \"artist_image\",",
+									"                      \"genre_id\", \"genre_name\", \"Genre\"];",
+									"    jsonData.concerts.forEach(concert => {",
+									"        required.forEach(prop => pm.expect(concert).to.have.property(prop));",
+									"    });",
+									"});",
+									"",
+									"// 8. Data Types (nullable-safe)",
+									"pm.test(\"Concert data types are correct\", () => {",
+									"    jsonData.concerts.forEach(concert => {",
+									"        // event_id is always a string (Ticketmaster ID)",
+									"        pm.expect(concert.event_id).to.be.a(\"string\");",
+									"        ",
+									"        // These fields are always strings",
+									"        pm.expect(concert.Event_name).to.be.a(\"string\");",
+									"        pm.expect(concert.City).to.be.a(\"string\");",
+									"        pm.expect(concert.Country).to.be.a(\"string\");",
+									"        pm.expect(concert.Venue_name).to.be.a(\"string\");",
+									"        pm.expect(concert.Date).to.be.a(\"string\");",
+									"        pm.expect(concert.event_image).to.be.a(\"string\");",
+									"        ",
+									"        // These can be null",
+									"        if (concert.State !== null) pm.expect(concert.State).to.be.a(\"string\");",
+									"        if (concert.artist_id !== null) pm.expect(concert.artist_id).to.be.a(\"number\");",
+									"        if (concert.artist_name !== null) pm.expect(concert.artist_name).to.be.a(\"string\");",
+									"        if (concert.artist_image !== null) pm.expect(concert.artist_image).to.be.a(\"string\");",
+									"        if (concert.genre_id !== null) pm.expect(concert.genre_id).to.be.a(\"number\");",
+									"        if (concert.genre_name !== null) pm.expect(concert.genre_name).to.be.a(\"string\");",
+									"        if (concert.Genre !== null) pm.expect(concert.Genre).to.be.a(\"string\");",
+									"    });",
+									"});",
+									"",
+									"// 9. Unique Event IDs",
+									"pm.test(\"Event IDs are unique\", () => {",
+									"    const ids = jsonData.concerts.map(c => c.event_id);",
+									"    pm.expect(new Set(ids).size).to.equal(ids.length);",
+									"});",
+									"",
+									"// 10. Image URLs and Date Format",
+									"pm.test(\"Image URLs and dates are valid\", () => {",
+									"    jsonData.concerts.forEach(concert => {",
+									"        // event_image is always present",
+									"        pm.expect(concert.event_image).to.match(/^https:\\/\\/.+/);",
+									"        ",
+									"        // artist_image can be null",
+									"        if (concert.artist_image !== null) {",
+									"            pm.expect(concert.artist_image).to.match(/^https:\\/\\/.+/);",
+									"        }",
+									"        ",
+									"        // Date format: \"Fri, 24 Oct 2025 00:00:00 GMT\"",
+									"        pm.expect(concert.Date).to.match(/^[A-Z][a-z]{2}, \\d{2} [A-Z][a-z]{2} \\d{4} \\d{2}:\\d{2}:\\d{2} GMT$/);",
+									"    });",
+									"});",
+									"",
+									"// 11. Genre Consistency",
+									"pm.test(\"Genre fields are consistent when present\", () => {",
+									"    jsonData.concerts.forEach(concert => {",
+									"        // When genre_name is not null, Genre should match it",
+									"        if (concert.genre_name !== null && concert.Genre !== null) {",
+									"            pm.expect(concert.Genre).to.equal(concert.genre_name);",
+									"        }",
+									"        // When genre_id exists, genre_name should also exist",
+									"        if (concert.genre_id !== null) {",
+									"            pm.expect(concert.genre_name).to.not.be.null;",
+									"        }",
+									"    });",
+									"});",
+									"",
+									"// 12. Artist Consistency",
+									"pm.test(\"Artist fields are consistent when present\", () => {",
+									"    jsonData.concerts.forEach(concert => {",
+									"        // When artist_id exists, artist_name should also exist",
+									"        if (concert.artist_id !== null) {",
+									"            pm.expect(concert.artist_name).to.not.be.null;",
+									"        }",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://resonify.me/api/concerts/",
+							"protocol": "https",
+							"host": [
+								"resonify",
+								"me"
+							],
+							"path": [
+								"api",
+								"concerts",
+								""
+							]
+						},
+						"description": "Retrieve all events with pagination and filtering.\n\n**Query Parameters:**\n\n- `page` (integer): Page number (default: 1)\n    \n- `per_page` (integer): Results per page (default: 9)\n    \n- `search` (string): Search by event name\n    \n- `sort` (string): Sort field - Options: `Name`, `Date`, `Venue`,`City`, and `Country`\n    \n\n**Response Fields:**\n\n- `concerts` (array): Array of concert/event objects\n    \n    - `event_id` (string): Unique event identifier (Ticketmaster ID)\n        \n    - `Event_name` (string): Concert/event name\n        \n    - `Date` (string): Event date (GMT timestamp format)\n        \n    - `Venue_name` (string): Venue name\n        \n    - `City` (string): Event city\n        \n    - `State` (string|null): State/province (null for non-US events)\n        \n    - `Country` (string): Country name\n        \n    - `event_image` (string): Event image URL\n        \n    - `artist_id` (integer|null): Associated artist ID (null if no artist match)\n        \n    - `artist_name` (string|null): Artist name (null if no artist match)\n        \n    - `artist_image` (string|null): Artist image URL (null if no artist match)\n        \n    - `genre_id` (integer|null): Genre ID (null if no genre match)\n        \n    - `genre_name` (string|null): Genre name (null if no genre match)\n        \n    - `Genre` (string|null): Genre name (duplicate field, null if no genre match)\n        \n- `current_page` (integer): Current page number\n    \n- `total_pages` (integer): Total number of pages\n    \n- `total_items` (integer): Total number of concerts"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "https://resonify.me/api/concerts?page=1&per_page=9",
+									"protocol": "https",
+									"host": [
+										"resonify",
+										"me"
+									],
+									"path": [
+										"api",
+										"concerts"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "1"
+										},
+										{
+											"key": "per_page",
+											"value": "9"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": null,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Date",
+									"value": "Tue, 11 Nov 2025 23:35:05 GMT"
+								},
+								{
+									"key": "Access-Control-Allow-Origin",
+									"value": "http://localhost:5173"
+								},
+								{
+									"key": "Vary",
+									"value": "Origin"
+								},
+								{
+									"key": "vary",
+									"value": "accept-encoding"
+								},
+								{
+									"key": "Server",
+									"value": "nginx"
+								},
+								{
+									"key": "content-encoding",
+									"value": "gzip"
+								},
+								{
+									"key": "X-Cache",
+									"value": "Miss from cloudfront"
+								},
+								{
+									"key": "Via",
+									"value": "1.1 9485615792f5f5ecef76608e38635192.cloudfront.net (CloudFront)"
+								},
+								{
+									"key": "X-Amz-Cf-Pop",
+									"value": "DFW59-P7"
+								},
+								{
+									"key": "X-Amz-Cf-Id",
+									"value": "kQGxGL2Rc7Y_ASgetnb9JRF1-uCsOy1CC3kxDSpx_cBok6JusJwXmA=="
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"concerts\": [\n        {\n            \"City\": \"Amsterdam\",\n            \"Country\": \"Netherlands\",\n            \"Date\": \"Fri, 24 Oct 2025 00:00:00 GMT\",\n            \"Event_name\": \"20 Years of Dave Clarke Presents\",\n            \"Genre\": null,\n            \"State\": null,\n            \"Venue_name\": \"Melkweg\",\n            \"artist_id\": null,\n            \"artist_image\": null,\n            \"artist_name\": null,\n            \"event_id\": \"Z698xZbpZ16vbyf0A4\",\n            \"event_image\": \"https://s1.ticketm.net/dam/c/df8/81eadad8-4449-412e-a2b1-3d8bbb78edf8_106181_RECOMENDATION_16_9.jpg\",\n            \"genre_id\": null,\n            \"genre_name\": null\n        },\n        {\n            \"City\": \"Adana\",\n            \"Country\": \"Turkey\",\n            \"Date\": \"Thu, 23 Oct 2025 00:00:00 GMT\",\n            \"Event_name\": \"An Epic Symphony & Hayko Cepkin\",\n            \"Genre\": \"anatolian rock\",\n            \"State\": null,\n            \"Venue_name\": \"Mimar Sinan Açık Hava Tiyatrosu\",\n            \"artist_id\": 3,\n            \"artist_image\": \"https://i.scdn.co/image/ab6761610000e5eb231f96eae7457aaa7cf20fc4\",\n            \"artist_name\": \"Hayko Cepkin\",\n            \"event_id\": \"Z6HyzZyMZGkvCt9Zv\",\n            \"event_image\": \"https://s1.ticketm.net/dam/c/fbc/b293c0ad-c904-4215-bc59-8d7f2414dfbc_106141_ARTIST_PAGE_3_2.jpg\",\n            \"genre_id\": 24,\n            \"genre_name\": \"anatolian rock\"\n        },\n        {\n            \"City\": \"West Melbourne\",\n            \"Country\": \"Australia\",\n            \"Date\": \"Mon, 08 Dec 2025 00:00:00 GMT\",\n            \"Event_name\": \"ATARASHII GAKKO! - THE MARCHING OF AG! TOUR\",\n            \"Genre\": \"j-pop\",\n            \"State\": \"Victoria\",\n            \"Venue_name\": \"Festival Hall Melbourne\",\n            \"artist_id\": 34,\n            \"artist_image\": \"https://i.scdn.co/image/ab6761610000e5eb15facd842713f3427a862b0f\",\n            \"artist_name\": \"ATARASHII GAKKO!\",\n            \"event_id\": \"16vGZbsQ6G7U-4p\",\n            \"event_image\": \"https://s1.ticketm.net/dam/a/7fb/f8810655-8012-4117-b37a-e59639fe77fb_SOURCE\",\n            \"genre_id\": 29,\n            \"genre_name\": \"j-pop\"\n        },\n        {\n            \"City\": \"Birmingham\",\n            \"Country\": \"United States Of America\",\n            \"Date\": \"Sat, 06 Dec 2025 00:00:00 GMT\",\n            \"Event_name\": \"Bad Guru with Blood Moon Riot + Galactic Engineers\",\n            \"Genre\": \"jazz rap\",\n            \"State\": \"Alabama\",\n            \"Venue_name\": \"The Nick\",\n            \"artist_id\": 117,\n            \"artist_image\": \"https://i.scdn.co/image/ab6761610000e5eba52ca5ab39f130ff72647ebb\",\n            \"artist_name\": \"Guru\",\n            \"event_id\": \"rZ7HnEZ1AKjI37\",\n            \"event_image\": \"https://s1.ticketm.net/dam/c/797/5e693c26-2881-4776-8f0c-3aa94bfa3797_106511_ARTIST_PAGE_3_2.jpg\",\n            \"genre_id\": 62,\n            \"genre_name\": \"jazz rap\"\n        },\n        {\n            \"City\": \"Boston\",\n            \"Country\": \"United States Of America\",\n            \"Date\": \"Thu, 23 Oct 2025 00:00:00 GMT\",\n            \"Event_name\": \"Bernstein, Copland, and Prokofiev with Yuja Wang\",\n            \"Genre\": \"classical piano\",\n            \"State\": \"Massachusetts\",\n            \"Venue_name\": \"Boston Symphony Hall\",\n            \"artist_id\": 160,\n            \"artist_image\": \"https://i.scdn.co/image/ab6772690000c46c5aacb00e1dadee74425c2a87\",\n            \"artist_name\": \"Yuja Wang\",\n            \"event_id\": \"Z7r9jZ1A7_V8z\",\n            \"event_image\": \"https://s1.ticketm.net/dam/c/f7b/ef64d601-8740-43cd-86ea-ed9b392e4f7b_105961_TABLET_LANDSCAPE_3_2.jpg\",\n            \"genre_id\": 106,\n            \"genre_name\": \"classical piano\"\n        },\n        {\n            \"City\": \"Dallas\",\n            \"Country\": \"United States Of America\",\n            \"Date\": \"Thu, 23 Oct 2025 00:00:00 GMT\",\n            \"Event_name\": \"Between Friends\",\n            \"Genre\": null,\n            \"State\": \"Texas\",\n            \"Venue_name\": \"Trees\",\n            \"artist_id\": 72,\n            \"artist_image\": \"https://i.scdn.co/image/ab6761610000e5eb20d75570b0e6c6e124d2a3fa\",\n            \"artist_name\": \"BETWEEN FRIENDS\",\n            \"event_id\": \"Z7r9jZ1A7bNJ4\",\n            \"event_image\": \"https://s1.ticketm.net/dam/a/db5/4209f830-85b7-4caa-a0bb-069394d75db5_RETINA_PORTRAIT_3_2.jpg\",\n            \"genre_id\": null,\n            \"genre_name\": null\n        },\n        {\n            \"City\": \"Dallas\",\n            \"Country\": \"United States Of America\",\n            \"Date\": \"Sat, 08 Nov 2025 00:00:00 GMT\",\n            \"Event_name\": \"Big Gigantic and Gramatik (18 and Over)\",\n            \"Genre\": \"electro swing\",\n            \"State\": \"Texas\",\n            \"Venue_name\": \"SILO\",\n            \"artist_id\": 100,\n            \"artist_image\": \"https://i.scdn.co/image/ab6761610000e5ebc0883730e279693f5e606c33\",\n            \"artist_name\": \"Gramatik\",\n            \"event_id\": \"Z7r9jZ1A7Qda9\",\n            \"event_image\": \"https://s1.ticketm.net/dam/a/3a7/1093cf92-c5c4-4deb-aa37-1058d01c83a7_SOURCE\",\n            \"genre_id\": 81,\n            \"genre_name\": \"electro swing\"\n        },\n        {\n            \"City\": \"Austin\",\n            \"Country\": \"United States Of America\",\n            \"Date\": \"Thu, 23 Oct 2025 00:00:00 GMT\",\n            \"Event_name\": \"Dax\",\n            \"Genre\": null,\n            \"State\": \"Texas\",\n            \"Venue_name\": \"Empire Control Room\",\n            \"artist_id\": null,\n            \"artist_image\": null,\n            \"artist_name\": null,\n            \"event_id\": \"Z7r9jZ1A7bta7\",\n            \"event_image\": \"https://s1.ticketm.net/dam/a/616/760637dc-0c1e-4da1-90f1-974615e38616_1198281_EVENT_DETAIL_PAGE_16_9.jpg\",\n            \"genre_id\": null,\n            \"genre_name\": null\n        },\n        {\n            \"City\": \"St Kilda\",\n            \"Country\": \"Australia\",\n            \"Date\": \"Fri, 24 Oct 2025 00:00:00 GMT\",\n            \"Event_name\": \"Demon Slayer: Kimetsu no Yaiba In Concert\",\n            \"Genre\": \"anime\",\n            \"State\": \"Victoria\",\n            \"Venue_name\": \"Palais Theatre\",\n            \"artist_id\": 184,\n            \"artist_image\": \"https://i.scdn.co/image/ab6761610000e5eb8e68e58f55b2411945d3c377\",\n            \"artist_name\": \"YAIBA\",\n            \"event_id\": \"1avGZbNk3A8Zd8uu\",\n            \"event_image\": \"https://s1.ticketm.net/dam/a/3a4/e999b1a7-b632-4e64-adea-edc4dba1d3a4_SOURCE\",\n            \"genre_id\": 61,\n            \"genre_name\": \"anime\"\n        }\n    ],\n    \"current_page\": 1,\n    \"total_items\": 57,\n    \"total_pages\": 7\n}"
+						}
+					]
+				},
+				{
+					"name": "Get Concerts by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Parse response once",
+									"const jsonData = pm.response.json();",
+									"",
+									"// 1. HTTP Status",
+									"pm.test(\"Status code is 200\", () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// 2. Response Time",
+									"pm.test(\"Response time < 2000ms\", () => {",
+									"    pm.expect(pm.response.responseTime).to.be.below(2000);",
+									"});",
+									"",
+									"// 3. Content Type",
+									"pm.test(\"Content-Type is application/json\", () => {",
+									"    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+									"});",
+									"",
+									"// 4. Response Structure",
+									"pm.test(\"Response is an object (not array)\", () => {",
+									"    pm.expect(jsonData).to.be.an(\"object\");",
+									"    pm.expect(jsonData).to.not.be.an(\"array\");",
+									"});",
+									"",
+									"// 5. Required Properties",
+									"pm.test(\"Has all required properties\", () => {",
+									"    const required = [\"event_id\", \"Event_name\", \"City\", \"State\", \"Country\", ",
+									"                      \"Venue_name\", \"Date\", \"Min_price\", \"Max_price\", ",
+									"                      \"url\", \"event_image\", \"artist_id\", \"artist_name\", \"artist_image\",",
+									"                      \"spotify_url\", \"Popularity\", \"Language\", \"genre_id\", \"genre_name\",",
+									"                      \"Mood\", \"Instrumentation\", \"Origin\"];",
+									"    required.forEach(prop => pm.expect(jsonData).to.have.property(prop));",
+									"});",
+									"",
+									"// 6. Correct Event ID",
+									"pm.test(\"Event ID is Z7r9jZ1A7bNJ4\", () => {",
+									"    pm.expect(jsonData.event_id).to.equal(\"Z7r9jZ1A7bNJ4\");",
+									"});",
+									"",
+									"// 7. Data Types (with null handling)",
+									"pm.test(\"All properties have correct data types\", () => {",
+									"    // Always present fields",
+									"    pm.expect(jsonData.event_id).to.be.a(\"string\");",
+									"    pm.expect(jsonData.Event_name).to.be.a(\"string\");",
+									"    pm.expect(jsonData.City).to.be.a(\"string\");",
+									"    pm.expect(jsonData.Country).to.be.a(\"string\");",
+									"    pm.expect(jsonData.Venue_name).to.be.a(\"string\");",
+									"    pm.expect(jsonData.Date).to.be.a(\"string\");",
+									"    pm.expect(jsonData.url).to.be.a(\"string\");",
+									"    pm.expect(jsonData.event_image).to.be.a(\"string\");",
+									"    ",
+									"    // Nullable fields",
+									"    if (jsonData.State !== null) pm.expect(jsonData.State).to.be.a(\"string\");",
+									"    if (jsonData.Min_price !== null) pm.expect(jsonData.Min_price).to.be.a(\"number\");",
+									"    if (jsonData.Max_price !== null) pm.expect(jsonData.Max_price).to.be.a(\"number\");",
+									"    if (jsonData.artist_id !== null) pm.expect(jsonData.artist_id).to.be.a(\"number\");",
+									"    if (jsonData.artist_name !== null) pm.expect(jsonData.artist_name).to.be.a(\"string\");",
+									"    if (jsonData.artist_image !== null) pm.expect(jsonData.artist_image).to.be.a(\"string\");",
+									"    if (jsonData.spotify_url !== null) pm.expect(jsonData.spotify_url).to.be.a(\"string\");",
+									"    if (jsonData.Popularity !== null) pm.expect(jsonData.Popularity).to.be.a(\"number\");",
+									"    if (jsonData.Language !== null) pm.expect(jsonData.Language).to.be.a(\"string\");",
+									"    if (jsonData.genre_id !== null) pm.expect(jsonData.genre_id).to.be.a(\"number\");",
+									"    if (jsonData.genre_name !== null) pm.expect(jsonData.genre_name).to.be.a(\"string\");",
+									"    if (jsonData.Mood !== null) pm.expect(jsonData.Mood).to.be.a(\"string\");",
+									"    if (jsonData.Instrumentation !== null) pm.expect(jsonData.Instrumentation).to.be.a(\"string\");",
+									"    if (jsonData.Origin !== null) pm.expect(jsonData.Origin).to.be.a(\"string\");",
+									"});",
+									"",
+									"// 8. Expected Values Match",
+									"pm.test(\"Between Friends concert data is correct\", () => {",
+									"    pm.expect(jsonData.Event_name).to.equal(\"Between Friends\");",
+									"    pm.expect(jsonData.City).to.equal(\"Dallas\");",
+									"    pm.expect(jsonData.State).to.equal(\"Texas\");",
+									"    pm.expect(jsonData.Country).to.equal(\"United States Of America\");",
+									"    pm.expect(jsonData.Venue_name).to.equal(\"Trees\");",
+									"    pm.expect(jsonData.artist_id).to.equal(72);",
+									"    pm.expect(jsonData.artist_name).to.equal(\"BETWEEN FRIENDS\");",
+									"});",
+									"",
+									"// 9. Date Format Validation",
+									"pm.test(\"Date is properly formatted\", () => {",
+									"    pm.expect(jsonData.Date).to.match(/^[A-Z][a-z]{2}, \\d{2} [A-Z][a-z]{2} \\d{4} \\d{2}:\\d{2}:\\d{2} GMT$/);",
+									"    const date = new Date(jsonData.Date);",
+									"    pm.expect(date.toString()).to.not.equal(\"Invalid Date\");",
+									"});",
+									"",
+									"// 10. URL Validation",
+									"pm.test(\"URLs are valid and event ID matches\", () => {",
+									"    pm.expect(jsonData.url).to.match(/^https:\\/\\/.+/);",
+									"    pm.expect(jsonData.event_image).to.match(/^https:\\/\\/.+/);",
+									"    pm.expect(jsonData.url).to.include(jsonData.event_id);",
+									"    ",
+									"    if (jsonData.artist_image !== null) {",
+									"        pm.expect(jsonData.artist_image).to.match(/^https:\\/\\/.+/);",
+									"    }",
+									"    if (jsonData.spotify_url !== null) {",
+									"        pm.expect(jsonData.spotify_url).to.match(/^https:\\/\\/open\\.spotify\\.com\\/artist\\/.+$/);",
+									"    }",
+									"});",
+									"",
+									"// 11. Artist Data Validation",
+									"pm.test(\"Artist data is valid when present\", () => {",
+									"    if (jsonData.artist_id !== null) {",
+									"        pm.expect(jsonData.artist_id).to.be.above(0);",
+									"        pm.expect(jsonData.artist_name).to.not.be.null;",
+									"    }",
+									"    if (jsonData.Popularity !== null) {",
+									"        pm.expect(jsonData.Popularity).to.be.within(0, 100);",
+									"    }",
+									"});",
+									"",
+									"// 12. Genre Data Consistency",
+									"pm.test(\"Genre data is consistent\", () => {",
+									"    // If genre_id exists, genre_name should exist",
+									"    if (jsonData.genre_id !== null) {",
+									"        pm.expect(jsonData.genre_name).to.not.be.null;",
+									"    }",
+									"    // If genre_id is null, genre fields should also be null",
+									"    if (jsonData.genre_id === null) {",
+									"        pm.expect(jsonData.genre_name).to.be.null;",
+									"        pm.expect(jsonData.Mood).to.be.null;",
+									"        pm.expect(jsonData.Instrumentation).to.be.null;",
+									"        pm.expect(jsonData.Origin).to.be.null;",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://resonify.me/api/concerts/:event_id/",
+							"protocol": "https",
+							"host": [
+								"resonify",
+								"me"
+							],
+							"path": [
+								"api",
+								"concerts",
+								":event_id",
+								""
+							],
+							"variable": [
+								{
+									"key": "event_id",
+									"value": "Z7r9jZ1A7bNJ4"
+								}
+							]
+						},
+						"description": "Retrieve detailed information about a specific concert/event, including associated artist and genre data.\n\n**Path Parameters:**\n\n- `event_id` (string, required): Unique event identifier (Ticketmaster ID)\n    \n\n**Response Fields:**\n\n- `event_id` (string): Unique event identifier (Ticketmaster ID)\n    \n- `Event_name` (string): Concert/event name\n    \n- `Date` (string): Event date (GMT timestamp format)\n    \n- `Venue_name` (string): Venue name\n    \n- `City` (string): Event city\n    \n- `State` (string|null): State/province (null for international events)\n    \n- `Country` (string): Country name\n    \n- `url` (string): Ticketmaster event URL\n    \n- `Min_price` (float|null): Minimum ticket price\n    \n- `Max_price` (float|null): Maximum ticket price\n    \n- `event_image` (string): Event image URL\n    \n- `artist_id` (integer|null): Associated artist ID (null if no artist match)\n    \n- `artist_name` (string|null): Artist name (null if no artist match)\n    \n- `artist_image` (string|null): Artist image URL (null if no artist match)\n    \n- `spotify_url` (string|null): Artist's Spotify URL (null if no artist match)\n    \n- `Popularity` (integer|null): Artist's Spotify popularity score (0-100)\n    \n- `Language` (string|null): Artist's primary language\n    \n- `genre_id` (integer|null): Genre ID (null if no genre match)\n    \n- `genre_name` (string|null): Genre name (null if no genre match)\n    \n- `Mood` (string|null): Genre mood\n    \n- `Instrumentation` (string|null): Genre instrumentation\n    \n- `Origin` (string|null): Genre origin"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "https://resonify.me/api/concerts/Z7r9jZ1A7bNJ4",
+									"protocol": "https",
+									"host": [
+										"resonify",
+										"me"
+									],
+									"path": [
+										"api",
+										"concerts",
+										"Z7r9jZ1A7bNJ4"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": null,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								},
+								{
+									"key": "Content-Length",
+									"value": "714"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Date",
+									"value": "Tue, 11 Nov 2025 23:38:41 GMT"
+								},
+								{
+									"key": "Vary",
+									"value": "Origin"
+								},
+								{
+									"key": "Server",
+									"value": "nginx"
+								},
+								{
+									"key": "Access-Control-Allow-Origin",
+									"value": "http://localhost:5173"
+								},
+								{
+									"key": "X-Cache",
+									"value": "Miss from cloudfront"
+								},
+								{
+									"key": "Via",
+									"value": "1.1 1d7588fe5b30934144e1c1374bd136ee.cloudfront.net (CloudFront)"
+								},
+								{
+									"key": "X-Amz-Cf-Pop",
+									"value": "DFW59-P7"
+								},
+								{
+									"key": "X-Amz-Cf-Id",
+									"value": "IhriNlkYNgvIzvReFkgTnrCggyLdqehXGgoKi5wMlS0IHxxZjwZ0Tw=="
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"City\": \"Dallas\",\n    \"Country\": \"United States Of America\",\n    \"Date\": \"Thu, 23 Oct 2025 00:00:00 GMT\",\n    \"Event_name\": \"Between Friends\",\n    \"Instrumentation\": null,\n    \"Language\": \"Non-English\",\n    \"Max_price\": null,\n    \"Min_price\": null,\n    \"Mood\": null,\n    \"Origin\": null,\n    \"Popularity\": 60,\n    \"State\": \"Texas\",\n    \"Venue_name\": \"Trees\",\n    \"artist_id\": 72,\n    \"artist_image\": \"https://i.scdn.co/image/ab6761610000e5eb20d75570b0e6c6e124d2a3fa\",\n    \"artist_name\": \"BETWEEN FRIENDS\",\n    \"event_id\": \"Z7r9jZ1A7bNJ4\",\n    \"event_image\": \"https://s1.ticketm.net/dam/a/db5/4209f830-85b7-4caa-a0bb-069394d75db5_RETINA_PORTRAIT_3_2.jpg\",\n    \"genre_id\": null,\n    \"genre_name\": null,\n    \"spotify_url\": \"https://open.spotify.com/artist/2HkSsS8O2U2gPhnCGVN5vn\",\n    \"url\": \"https://www.ticketmaster.com/event/Z7r9jZ1A7bNJ4\"\n}"
+						}
+					]
+				}
+			],
+			"description": "Endpoints for discovering live music events from Ticketmaster and Eventbrite"
+		},
+		{
+			"name": "Genres",
+			"item": [
+				{
+					"name": "Get All Genres",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Parse response once",
+									"const jsonData = pm.response.json();",
+									"",
+									"// 1. HTTP Status",
+									"pm.test(\"Status code is 200\", () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// 2. Response Time",
+									"pm.test(\"Response time < 2000ms\", () => {",
+									"    pm.expect(pm.response.responseTime).to.be.below(2000);",
+									"});",
+									"",
+									"// 3. Content Type",
+									"pm.test(\"Content-Type is application/json\", () => {",
+									"    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+									"});",
+									"",
+									"// 4. Required Top-Level Properties",
+									"pm.test(\"Has required properties\", () => {",
+									"    pm.expect(jsonData).to.have.all.keys(\"genres\", \"current_page\", \"total_items\", \"total_pages\");",
+									"});",
+									"",
+									"// 5. Pagination Logic",
+									"pm.test(\"Pagination is valid\", () => {",
+									"    pm.expect(jsonData.current_page).to.be.at.least(1);",
+									"    pm.expect(jsonData.current_page).to.be.at.most(jsonData.total_pages);",
+									"    pm.expect(jsonData.total_items).to.be.at.least(0);",
+									"});",
+									"",
+									"// 6. Genres Array",
+									"pm.test(\"Genres array is not empty\", () => {",
+									"    pm.expect(jsonData.genres).to.be.an(\"array\").with.lengthOf.at.least(1);",
+									"});",
+									"",
+									"// 7. Genre Properties",
+									"pm.test(\"Each genre has required properties\", () => {",
+									"    const required = [\"genre_id\", \"Name\", \"Subtag\", \"Origin\", \"Mood\", \"Instrumentation\"];",
+									"    jsonData.genres.forEach(genre => {",
+									"        required.forEach(prop => pm.expect(genre).to.have.property(prop));",
+									"    });",
+									"});",
+									"",
+									"// 8. Data Types",
+									"pm.test(\"All genre data types are correct\", () => {",
+									"    jsonData.genres.forEach(genre => {",
+									"        pm.expect(genre.genre_id).to.be.a(\"number\");",
+									"        pm.expect(genre.Name).to.be.a(\"string\");",
+									"        pm.expect(genre.Subtag).to.be.a(\"string\");",
+									"        pm.expect(genre.Origin).to.be.a(\"string\");",
+									"        pm.expect(genre.Mood).to.be.a(\"string\");",
+									"        pm.expect(genre.Instrumentation).to.be.a(\"string\");",
+									"    });",
+									"});",
+									"",
+									"// 9. Unique Genre IDs",
+									"pm.test(\"Genre IDs are unique and positive\", () => {",
+									"    const ids = jsonData.genres.map(g => g.genre_id);",
+									"    pm.expect(new Set(ids).size).to.equal(ids.length);",
+									"    jsonData.genres.forEach(genre => {",
+									"        pm.expect(genre.genre_id).to.be.above(0);",
+									"    });",
+									"});",
+									"",
+									"// 10. Data Quality Validation",
+									"pm.test(\"Genre names and properties are not empty\", () => {",
+									"    jsonData.genres.forEach(genre => {",
+									"        pm.expect(genre.Name.trim()).to.have.lengthOf.at.least(1);",
+									"        pm.expect(genre.Subtag.trim()).to.have.lengthOf.at.least(1);",
+									"        pm.expect(genre.Origin.trim()).to.have.lengthOf.at.least(1);",
+									"        pm.expect(genre.Mood.trim()).to.have.lengthOf.at.least(1);",
+									"        pm.expect(genre.Instrumentation.trim()).to.have.lengthOf.at.least(1);",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://resonify.me/api/genres",
+							"protocol": "https",
+							"host": [
+								"resonify",
+								"me"
+							],
+							"path": [
+								"api",
+								"genres"
+							]
+						},
+						"description": "**Query Parameters:**\n\n- `page` (integer): Page number (default: 1)\n    \n- `per_page` (integer): Results per page (default: 9)\n    \n- `search` (string): Search by genre name\n    \n- `sort` (string): Sort field - Options: `Name`, `Instrumentation`, `Origin`, `Mood`, and `Genre_ID`\n    \n\n**Response Fields:**\n\n- `genres` (array): Array of genre objects\n    \n    - `genre_id` (integer): Unique genre identifier\n        \n    - `Name` (string): Genre name\n        \n    - `Mood` (string): Genre mood/feeling\n        \n    - `Instrumentation` (string): Common instruments used\n        \n    - `Origin` (string): Geographic origin\n        \n    - `Subtag` (string): Genre subcategory\n        \n- `current_page` (integer): Current page number\n    \n- `total_pages` (integer): Total number of pages\n    \n- `total_items` (integer): Total number of genres"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "https://resonify.me/api/genres?page=1&per_page=9",
+									"protocol": "https",
+									"host": [
+										"resonify",
+										"me"
+									],
+									"path": [
+										"api",
+										"genres"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "1"
+										},
+										{
+											"key": "per_page",
+											"value": "9"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": null,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Date",
+									"value": "Tue, 11 Nov 2025 23:09:12 GMT"
+								},
+								{
+									"key": "Access-Control-Allow-Origin",
+									"value": "http://localhost:5173"
+								},
+								{
+									"key": "Vary",
+									"value": "Origin"
+								},
+								{
+									"key": "vary",
+									"value": "accept-encoding"
+								},
+								{
+									"key": "Server",
+									"value": "nginx"
+								},
+								{
+									"key": "content-encoding",
+									"value": "gzip"
+								},
+								{
+									"key": "X-Cache",
+									"value": "Miss from cloudfront"
+								},
+								{
+									"key": "Via",
+									"value": "1.1 3008b9a578c3977f537823c42fddc23c.cloudfront.net (CloudFront)"
+								},
+								{
+									"key": "X-Amz-Cf-Pop",
+									"value": "DFW59-P7"
+								},
+								{
+									"key": "X-Amz-Cf-Id",
+									"value": "_4eConZqhHVKdyTRdwmiP0Fgf0qa1C49lMO_1Ymqj-XlDohWVt37wA=="
+								}
+							],
+							"cookie": [],
+							"body": "    {\n        \"current_page\": 1,\n        \"genres\": [\n            {\n                \"Instrumentation\": \"Synth, Bass, Drums\",\n                \"Mood\": \"Upbeat\",\n                \"Name\": \"afro house\",\n                \"Origin\": \"Global\",\n                \"Subtag\": \"House\",\n                \"genre_id\": 58\n            },\n            {\n                \"Instrumentation\": \"Synth, Percussion, Vocals\",\n                \"Mood\": \"Upbeat\",\n                \"Name\": \"afrobeats\",\n                \"Origin\": \"West Africa\",\n                \"Subtag\": \"Afrobeats\",\n                \"genre_id\": 43\n            },\n            {\n                \"Instrumentation\": \"Acoustic Guitar, Banjo, Drums\",\n                \"Mood\": \"Nostalgic\",\n                \"Name\": \"americana\",\n                \"Origin\": \"USA\",\n                \"Subtag\": \"Folk/Rock\",\n                \"genre_id\": 36\n            },\n            {\n                \"Instrumentation\": \"Electric Guitar, Oud, Drums\",\n                \"Mood\": \"Dramatic\",\n                \"Name\": \"anatolian rock\",\n                \"Origin\": \"Turkey\",\n                \"Subtag\": \"Rock\",\n                \"genre_id\": 24\n            },\n            {\n                \"Instrumentation\": \"Synth, Vocals, Guitar\",\n                \"Mood\": \"Playful\",\n                \"Name\": \"anime\",\n                \"Origin\": \"Japan\",\n                \"Subtag\": \"Anime\",\n                \"genre_id\": 61\n            },\n            {\n                \"Instrumentation\": \"Guitar, Keyboard, Drums, Vocals\",\n                \"Mood\": \"Upbeat\",\n                \"Name\": \"bangla pop\",\n                \"Origin\": \"Bangladesh\",\n                \"Subtag\": \"Pop\",\n                \"genre_id\": 32\n            },\n            {\n                \"Instrumentation\": \"Synth, Bass, Drums\",\n                \"Mood\": \"Energetic\",\n                \"Name\": \"bassline\",\n                \"Origin\": \"UK\",\n                \"Subtag\": \"Electronic\",\n                \"genre_id\": 90\n            },\n            {\n                \"Instrumentation\": \"Banjo, Fiddle, Guitar, Vocals\",\n                \"Mood\": \"Upbeat\",\n                \"Name\": \"bluegrass\",\n                \"Origin\": \"USA\",\n                \"Subtag\": \"Folk\",\n                \"genre_id\": 89\n            },\n            {\n                \"Instrumentation\": \"Vocals, Sitar, Percussion\",\n                \"Mood\": \"Dramatic\",\n                \"Name\": \"bollywood\",\n                \"Origin\": \"India\",\n                \"Subtag\": \"Bollywood\",\n                \"genre_id\": 53\n            }\n        ],\n        \"total_items\": 99,\n        \"total_pages\": 11\n    }"
+						}
+					]
+				},
+				{
+					"name": "Get Genre by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Parse response once",
+									"const jsonData = pm.response.json();",
+									"",
+									"// 1. HTTP Status",
+									"pm.test(\"Status code is 200\", () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// 2. Response Time",
+									"pm.test(\"Response time < 2000ms\", () => {",
+									"    pm.expect(pm.response.responseTime).to.be.below(2000);",
+									"});",
+									"",
+									"// 3. Content Type",
+									"pm.test(\"Content-Type is application/json\", () => {",
+									"    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+									"});",
+									"",
+									"// 4. Response Structure",
+									"pm.test(\"Response is an object (not array)\", () => {",
+									"    pm.expect(jsonData).to.be.an(\"object\");",
+									"    pm.expect(jsonData).to.not.be.an(\"array\");",
+									"});",
+									"",
+									"// 5. Required Properties",
+									"pm.test(\"Has all required properties\", () => {",
+									"    const required = [\"genre_id\", \"genre_name\", \"Subtag\", \"Origin\", \"Mood\", ",
+									"                      \"Instrumentation\", \"artist_count\", \"concert_count\", \"artists\", \"concerts\"];",
+									"    required.forEach(prop => pm.expect(jsonData).to.have.property(prop));",
+									"});",
+									"",
+									"// 6. Correct Genre ID",
+									"pm.test(\"Genre ID is 22\", () => {",
+									"    pm.expect(jsonData.genre_id).to.equal(22);",
+									"});",
+									"",
+									"// 7. Data Types",
+									"pm.test(\"All properties have correct data types\", () => {",
+									"    pm.expect(jsonData.genre_id).to.be.a(\"number\");",
+									"    pm.expect(jsonData.genre_name).to.be.a(\"string\");",
+									"    pm.expect(jsonData.Subtag).to.be.a(\"string\");",
+									"    pm.expect(jsonData.Origin).to.be.a(\"string\");",
+									"    pm.expect(jsonData.Mood).to.be.a(\"string\");",
+									"    pm.expect(jsonData.Instrumentation).to.be.a(\"string\");",
+									"    pm.expect(jsonData.artist_count).to.be.a(\"number\");",
+									"    pm.expect(jsonData.concert_count).to.be.a(\"number\");",
+									"    pm.expect(jsonData.artists).to.be.an(\"array\");",
+									"    pm.expect(jsonData.concerts).to.be.an(\"array\");",
+									"});",
+									"",
+									"// 8. Expected Values Match",
+									"pm.test(\"Drum and bass genre data is correct\", () => {",
+									"    pm.expect(jsonData.genre_name).to.equal(\"drum and bass\");",
+									"    pm.expect(jsonData.Subtag).to.equal(\"Electronic\");",
+									"    pm.expect(jsonData.Origin).to.equal(\"UK\");",
+									"    pm.expect(jsonData.Mood).to.equal(\"Energetic\");",
+									"    pm.expect(jsonData.Instrumentation).to.equal(\"Synthesizer, Bass, Drums\");",
+									"    pm.expect(jsonData.artist_count).to.equal(3);",
+									"});",
+									"",
+									"// 9. Artists Array Validation",
+									"pm.test(\"Artists array matches artist_count and has required properties\", () => {",
+									"    pm.expect(jsonData.artists.length).to.equal(jsonData.artist_count);",
+									"    const required = [\"artist_id\", \"artist_name\", \"artist_image\", \"Popularity\"];",
+									"    jsonData.artists.forEach(artist => {",
+									"        required.forEach(prop => pm.expect(artist).to.have.property(prop));",
+									"    });",
+									"});",
+									"",
+									"// 10. Artist Data Validation",
+									"pm.test(\"All artists have valid data types and values\", () => {",
+									"    jsonData.artists.forEach(artist => {",
+									"        pm.expect(artist.artist_id).to.be.a(\"number\").above(0);",
+									"        pm.expect(artist.artist_name).to.be.a(\"string\").with.lengthOf.at.least(1);",
+									"        pm.expect(artist.Popularity).to.be.a(\"number\").within(0, 100);",
+									"        pm.expect(artist.artist_image).to.be.a(\"string\").that.matches(/^https?:\\/\\/.+/);",
+									"    });",
+									"});",
+									"",
+									"// 11. Concerts Array Validation",
+									"pm.test(\"Concerts array matches concert_count and has required properties\", () => {",
+									"    pm.expect(jsonData.concerts.length).to.equal(jsonData.concert_count);",
+									"    const required = [\"event_id\", \"Event_name\", \"Date\", \"City\", \"event_image\"];",
+									"    jsonData.concerts.forEach(concert => {",
+									"        required.forEach(prop => pm.expect(concert).to.have.property(prop));",
+									"    });",
+									"});",
+									"",
+									"// 12. Concert Data Validation",
+									"pm.test(\"All concerts have valid data types and values\", () => {",
+									"    jsonData.concerts.forEach(concert => {",
+									"        pm.expect(concert.event_id).to.be.a(\"string\").with.lengthOf.at.least(1);",
+									"        pm.expect(concert.Event_name).to.be.a(\"string\").with.lengthOf.at.least(1);",
+									"        pm.expect(concert.Date).to.be.a(\"string\");",
+									"        pm.expect(concert.City).to.be.a(\"string\").with.lengthOf.at.least(1);",
+									"        pm.expect(concert.event_image).to.be.a(\"string\").that.matches(/^https?:\\/\\/.+/);",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://resonify.me/api/genres/:genre_id/",
+							"protocol": "https",
+							"host": [
+								"resonify",
+								"me"
+							],
+							"path": [
+								"api",
+								"genres",
+								":genre_id",
+								""
+							],
+							"variable": [
+								{
+									"key": "genre_id",
+									"value": "22"
+								}
+							]
+						},
+						"description": "Retrieve detailed information about a specific genre.\n\n**Path Parameters:**\n\n- `genre_id` (integer, required): Unique genre identifier\n    \n\n**Response Fields:**\n\n- `genre_id` (integer): Unique genre identifier\n    \n- `genre_name` (string): Genre name\n    \n- `Mood` (string): Genre mood/feeling\n    \n- `Instrumentation` (string): Common instruments used\n    \n- `Subtag` (string): Genre subcategory\n    \n- `Origin` (string): Geographic origin\n    \n- `artist_count` (integer): Number of artists in this genre\n    \n- `concert_count` (integer): Number of upcoming concerts for this genre\n    \n- `artists` (array): Array of artist objects\n    \n    - `artist_id` (integer): Unique artist identifier\n        \n    - `artist_name` (string): Artist name\n        \n    - `artist_image` (string): Artist image URL\n        \n    - `Popularity` (integer): Spotify popularity score (0-100)\n        \n- `concerts` (array): Array of concert objects\n    \n    - `event_id` (string): Unique event identifier (Ticketmaster ID)\n        \n    - `Event_name` (string): Concert/event name\n        \n    - `Date` (string): Event date (GMT timestamp format)\n        \n    - `City` (string): Event city\n        \n    - `event_image` (string): Event image URL"
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "https://resonify.me/api/genres/22",
+									"protocol": "https",
+									"host": [
+										"resonify",
+										"me"
+									],
+									"path": [
+										"api",
+										"genres",
+										"22"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": null,
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								},
+								{
+									"key": "Content-Length",
+									"value": "864"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Date",
+									"value": "Tue, 11 Nov 2025 23:14:15 GMT"
+								},
+								{
+									"key": "Vary",
+									"value": "Origin"
+								},
+								{
+									"key": "Server",
+									"value": "nginx"
+								},
+								{
+									"key": "Access-Control-Allow-Origin",
+									"value": "http://localhost:5173"
+								},
+								{
+									"key": "X-Cache",
+									"value": "Miss from cloudfront"
+								},
+								{
+									"key": "Via",
+									"value": "1.1 3008b9a578c3977f537823c42fddc23c.cloudfront.net (CloudFront)"
+								},
+								{
+									"key": "X-Amz-Cf-Pop",
+									"value": "DFW59-P7"
+								},
+								{
+									"key": "X-Amz-Cf-Id",
+									"value": "6Ey56LLVaZyZ-m-6WAgTQ9m_bTmdkcPD47JCQJjaLKrQnsYsaSHYPA=="
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"Instrumentation\": \"Synthesizer, Bass, Drums\",\n    \"Mood\": \"Energetic\",\n    \"Origin\": \"UK\",\n    \"Subtag\": \"Electronic\",\n    \"artist_count\": 3,\n    \"artists\": [\n        {\n            \"Popularity\": 58,\n            \"artist_id\": 112,\n            \"artist_image\": \"https://i.scdn.co/image/ab6761610000e5eb1fba4b35ab9af3c4cd4b331e\",\n            \"artist_name\": \"goddard.\"\n        },\n        {\n            \"Popularity\": 52,\n            \"artist_id\": 1,\n            \"artist_image\": \"https://i.scdn.co/image/ab6761610000e5eb54139693d79d7794e1c769f3\",\n            \"artist_name\": \"High Contrast\"\n        },\n        {\n            \"Popularity\": 52,\n            \"artist_id\": 45,\n            \"artist_image\": \"https://i.scdn.co/image/ab6761610000e5eb85532c59364782aca461afb7\",\n            \"artist_name\": \"Nu-La\"\n        }\n    ],\n    \"concert_count\": 1,\n    \"concerts\": [\n        {\n            \"City\": \"Denver\",\n            \"Date\": \"Sat, 01 Nov 2025 00:00:00 GMT\",\n            \"Event_name\": \"Joe Goddard\",\n            \"event_id\": \"rZ7HnEZ1Aff38K\",\n            \"event_image\": \"https://s1.ticketm.net/dam/a/391/94c1ebd9-d293-4656-8d88-0f0874108391_359811_TABLET_LANDSCAPE_LARGE_16_9.jpg\"\n        }\n    ],\n    \"genre_id\": 22,\n    \"genre_name\": \"drum and bass\"\n}"
+						}
+					]
+				}
+			],
+			"description": "Endpoints for exploring music genres with popularity metrics"
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "https://api.resonify.me",
+			"type": "string"
+		}
+	]
+}
