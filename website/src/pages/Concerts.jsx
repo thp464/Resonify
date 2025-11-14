@@ -8,6 +8,7 @@ import { setSortOptionAPI, setIsFiltered } from '../services/filterAPI';
 import '../styles/model.css';
 import { useLocation } from "react-router-dom";
 import { highlightText } from "../utils/highlight";
+import { clearFilterOptionAPI } from "../services/filterAPI";
 
 
 
@@ -37,6 +38,17 @@ function Concerts() {
   // Search Bar
   // ========================================
   const [searchQuery, setsearchQuery] = useState("");
+
+  // ========================================
+// AUTO-RESET FILTERS WHEN LEAVING PAGE
+// ========================================
+useEffect(() => {
+  return () => {
+    clearFilterOptionAPI();
+    setIsFiltered(false);
+    setSortOptionAPI("");
+  };
+}, []);
 
   // Reset states when URL changes
   useEffect(() => {
