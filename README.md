@@ -36,15 +36,15 @@
 # Completion Time
 | Member | Estimated (hours) | Actual (hours) |
 | ------ | ------ | ------ |
-| **Nathan Tran** | 6 |  |
-| **Andy Nguyen** | 8 |  |
-| **Thai Pham** | 6 |  |
-| **Aaron Zhao** | 7 |  |
-| **Arnav Bhasin** | 7 |  |  
+| **Nathan Tran** | 6 | 5 |
+| **Andy Nguyen** | 8 | 9 |
+| **Thai Pham** | 6 | 5 |
+| **Aaron Zhao** | 7 | 9 |
+| **Arnav Bhasin** | 7 | 0 |  
 
 **User Stories**  
 - Expected time: 4 hours
-- Actual time:  hours
+- Actual time: 4 hours
 
 # Comments
 Testing the new filter, search, and sorting features to ensure they worked correctly ended up being

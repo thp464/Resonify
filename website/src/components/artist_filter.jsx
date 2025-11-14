@@ -49,7 +49,7 @@ function ArtistFilter({ show, onClose, onApplyFilter }) {
 useEffect(() => {
   async function loadGenres() {
     try {
-      const res = await fetch("http://localhost:5000/api/genres?page=1&per_page=999");
+      const res = await fetch("https://www.resonify.me/api/genres?page=1&per_page=999");
       const data = await res.json();
       if (data && data.genres) {
         setGenreList(data.genres);

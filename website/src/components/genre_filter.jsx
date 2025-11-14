@@ -27,7 +27,7 @@ function GenreFilter({ show, onClose, onApplyFilter }) {
   useEffect(() => {
     async function loadSubtags() {
       try {
-        const res = await fetch("http://localhost:5000/api/genres/subtags");
+        const res = await fetch("https://www.resonify.me/api/genres/subtags");
         const data = await res.json();
         setSubtagList(data);
       } catch (err) {

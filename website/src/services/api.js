@@ -6,10 +6,10 @@ import { getIsFiltered, getSortOptionAPI, getFilterOptionAPI } from "./filterAPI
 
 // Local backend
 // REPLACE WITH 5000 FOR LOCAHOST, 8080 FOR DOCKER HOST
-const API_BASE_URL = "http://localhost:5000/api";
+// const API_BASE_URL = "http://localhost:5000/api";
 
 // Cloud backend
-// const API_BASE_URL = "https://www.resonify.me/api";
+const API_BASE_URL = "https://www.resonify.me/api";
 
 // ========================================
 // ARTISTS

@@ -29,7 +29,7 @@ function ConcertFilter({ show, onClose, onApplyFilter }) {
   useEffect(() => {
     async function loadGenres() {
       try {
-        const res = await fetch("http://localhost:5000/api/distinct/genres");
+        const res = await fetch("https://www.resonify.me/api/distinct/genres");
         const data = await res.json();
 
         const genres = data.genres || data || [];
