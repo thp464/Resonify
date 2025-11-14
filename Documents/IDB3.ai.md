@@ -5,29 +5,27 @@
 
 ## Debugging help
 - These AI tools helped us figure out issues relating to the project and our own implementation mistakes,
-such as having extra imports, wrong syntax, or implementation issues themselves, such as with connecting our Flask app
-to our database on Google Cloud
+such as having extra imports, wrong syntax, or implementation issues themselves, such as with connecting setting up the
+queries for searching and filtering.
 
 ## Conceptual clarification
 - We used these tools to clarify certain things we were unsure about and things that were new to us,
-such as how things work with connecting our AWS S3 frontend and our Flask backend.
+such as how things work with SQLAlchemy queries.
 
 ## Code improvement
 - We used AI tools to help improve our code, making it more readable and more efficient. It would
 help us trim down our code while achieving the same result.
 
 ## Alternative approaches
-- The AI tools also helped us think of other ways to do things. For example with the Docker Files, it
-recommended we utilize gunicorn to run the app when we make the Docker container. Thanks to the alternative approaches,
-we were able to choose one and implement it.
+- The AI tools also helped us think of other ways to do things. For example with the Google style search,
+it suggested we utilize a scoring method to rank search results.
 
 ---
 
 # Reflection on Use
 
 ## What specific improvements to your code or understanding came from this AI interaction?
-- It helped us understand how to utilize Flask as our backend and connect it with our MySQL databse. Some of the
-things we just didn't know.
+- It helped us understand how to utilize SQLAlchemy with SQL commands to simulate searching and filtering.
 
 ## How did you decide what to keep or ignore from the AI’s suggestions?
 - Sometimes, the AI would just not make sense, or its suggestions didn't work with the rest of our
@@ -58,11 +56,8 @@ total_items = conn.execute(
             ).scalar()     
 
 ## In 2–3 sentences, explain what you learned by making this change.
-In our Flask app, we originally had our paths for the api as set paths, like "/api/artists" or "/api/genres".
-However because of this about because of our path "/api", paths that ended in a "/" just wouldn't work and would
-instead lead you to our frontend. ChatGPT suggested we utlize the line "strict_slashes = False" to allow
-these paths to lead to the correct place.
-
+In our Flask backend, we tried to think of ways to collect the total count of items based on a search.
+Our code was pretty different, so it helped us figure out how to change our code to allow for this.
 ---
 
 # Integrity Statement
