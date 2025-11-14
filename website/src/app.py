@@ -310,10 +310,17 @@ def get_all_concerts():
         per_page = request.args.get('per_page', 9, type=int)
         sort_option = request.args.get('sort', type=str)
         search_query = request.args.get('search', type=str)
+
         country_filter = request.args.get('country', type=str)
         if country_filter == "":
             country_filter = None
 
+        status_filter = None
+
+        genre_filter = request.args.get("genre")
+        if genre_filter == "":
+            genre_filter = None
+ 
         valid_sort_columns = {
             "Event_name": "Event_name",
             "Date": "Date",
@@ -322,28 +329,48 @@ def get_all_concerts():
             "Country": "Country"
         }
         sort_column = valid_sort_columns.get(sort_option)
+
+        # Empty search => wildcard
         search = f"%{search_query}%" if search_query else "%%"
 
         with engine.connect() as conn:
-            total_items = conn.execute(
+            # ---------- shared params ----------
+            params = {
+                "search": search,
+                "country": f"%{country_filter}%" if country_filter else None,
+                "genre": genre_filter,
+                "limit": per_page,
+                "offset": (page - 1) * per_page,
+            }
 
-                text("""SELECT COUNT(*) FROM event e
-                    LEFT JOIN artist a ON e.artist_id = a.artist_id
-                    LEFT JOIN genre g ON a.genre_id = g.genre_id
-                    WHERE e.Event_name LIKE :search
+            # ---------- COUNT query ----------
+            count_sql = """
+                SELECT COUNT(*) 
+                FROM event e
+                LEFT JOIN artist a ON e.artist_id = a.artist_id
+                LEFT JOIN genre g ON a.genre_id = g.genre_id
+                WHERE 
+                (
+                    e.Event_name LIKE :search
                     OR e.Venue_name LIKE :search
                     OR e.City LIKE :search
                     OR e.State LIKE :search
                     OR e.Country LIKE :search
-                    OR g.Name like :search
-                    AND (:country IS NULL OR Country LIKE :country)"""),
-                {"search": search, 
-                 "country": f"%{country_filter}%" if country_filter else None}
-            ).scalar()
+                    OR g.Name LIKE :search
+                )
+                AND (:country IS NULL OR e.Country LIKE :country)
+                AND (:genre IS NULL OR g.Name = :genre)
+            """
 
-            offset = (page - 1) * per_page
+            # Only apply status filter if a value was actually provided
+            if status_filter is not None:
+                count_sql += " AND e.Status = :status"
+
+            total_items = conn.execute(text(count_sql), params).scalar()
+
             total_pages = (total_items + per_page - 1) // per_page
 
+            # ---------- MAIN SELECT query ----------
             base_sql = """
                 SELECT 
                     e.event_id,
@@ -363,32 +390,35 @@ def get_all_concerts():
                 FROM event e
                 LEFT JOIN artist a ON e.artist_id = a.artist_id
                 LEFT JOIN genre g ON a.genre_id = g.genre_id
-                WHERE e.Event_name LIKE :search
+                WHERE 
+                (
+                    e.Event_name LIKE :search
                     OR e.Venue_name LIKE :search
                     OR e.City LIKE :search
                     OR e.State LIKE :search
                     OR e.Country LIKE :search
-                    OR g.Name like :search
+                    OR g.Name LIKE :search
+                )
                 AND (:country IS NULL OR e.Country LIKE :country)
-
-
+                AND (:genre IS NULL OR g.Name = :genre)
             """
 
-            if not sort_column:
-                base_sql += " ORDER BY e.Event_name ASC LIMIT :limit OFFSET :offset"
+            if status_filter is not None:
+                base_sql += " AND e.Status = :status"
+
+            # Sorting
+            if sort_column:
+                base_sql += f" ORDER BY {sort_column} ASC"
             else:
-                base_sql += f" ORDER BY {sort_column} ASC LIMIT :limit OFFSET :offset"
+                base_sql += " ORDER BY e.Event_name ASC"
+
+            base_sql += " LIMIT :limit OFFSET :offset"
 
             query = text(base_sql)
 
             concerts = [
                 dict(row._mapping)
-                for row in conn.execute(query, {
-                    "limit": per_page,
-                    "offset": offset,
-                    "search": search,
-                    "country": f"%{country_filter}%" if country_filter else None
-                })
+                for row in conn.execute(query, params)
             ]
 
             return jsonify({
@@ -398,13 +428,15 @@ def get_all_concerts():
                 'total_items': total_items
             })
 
-    except Exception:
+    except Exception as e:
+        print("ERROR in get_all_concerts:", e)
         return jsonify({
+            'error': str(e),
             'concerts': [], 
             'total_pages': 0, 
             'current_page': 1, 
             'total_items': 0
-        })
+        }), 500
 
 @app.route("/api/genres", strict_slashes=False)
 def get_all_genres():
