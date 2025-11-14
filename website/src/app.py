@@ -15,7 +15,11 @@ DB_NAME = os.getenv("DB_NAME")
 DATABASE_URL = f"mysql+pymysql://{DB_USER}:{DB_PASS}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
 
 app = Flask(__name__)
-CORS(app, origins=["https://www.resonify.me", "http://localhost:5173"])
+CORS(app, origins=[
+    "https://resonify.me",
+    "https://www.resonify.me",
+    "http://localhost:5173"
+])
 application = app
 
 engine = create_engine(DATABASE_URL)
