@@ -21,7 +21,7 @@
 
 # Phase 3
 
-**Git SHA:** 
+**Git SHA:** 7db8247ada67f256733b2c42121e4ecfe02516e1  
 
 **GitLab Pipeline:** https://gitlab.com/cs373-group-55090_03/cs373-fall-2025-55090_03/pipelines
 
