@@ -38,6 +38,12 @@ function NavBar() {
                     <li className="nav-item">
                         <Link to="/genres" className="nav-link px-4" >Genres</Link>
                     </li>
+                    <li className="nav-item">
+                        <Link to="/visualization" className="nav-link px-4" >Visualizations</Link>
+                    </li>
+                    <li className="nav-item">
+                        <Link to="/provider_visualization" className="nav-link px-4" >Provider Visualization</Link>
+                    </li>
                 </ul>
             </div>
             </div>

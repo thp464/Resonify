@@ -177,3 +177,101 @@ export async function searchAll(query) {
     return { artists: [], concerts: [], genres: [] };
   }
 }
+
+export async function fetchGenreCounts() {
+  try {
+    const res = await fetch(`${API_BASE_URL}/genre-counts`);
+    if (!res.ok) throw new Error("Failed to fetch genre counts");
+    return res.json();
+  } catch (err) {
+    console.error("Error fetching genre counts:", err);
+    return [];
+  }
+}
+
+export async function fetchGenreOrigin() {
+  try {
+    const res = await fetch(`${API_BASE_URL}/genre-origin`);
+    if (!res.ok) throw new Error("Failed to fetch genre counts");
+    return res.json();
+  } catch (err) {
+    console.error("Error fetching genre counts:", err);
+    return [];
+  }
+}
+
+export async function fetchConcertInstrumentation() {
+  try {
+    const res = await fetch(`${API_BASE_URL}/concert-instrumentation`);
+    if (!res.ok) throw new Error("Failed to fetch genre counts");
+    return res.json();
+  } catch (err) {
+    console.error("Error fetching genre counts:", err);
+    return [];
+  }
+}
+
+export async function fetchCrimeType() {
+  try {
+    const res = await fetch(`http://api.bevoguard.me/locations`);
+    if (!res.ok) throw new Error("Failed to fetch genre counts");
+    const json = await res.json();
+    const allRisks = json.items.flatMap(item =>
+      item.risk
+        ? item.risk.split(",").map(r => r.trim())
+        : [] 
+    );
+
+    const riskCounts = allRisks.reduce((acc, risk) => {
+      acc[risk] = (acc[risk] || 0) + 1;
+      return acc;
+    }, {});
+
+    return riskCounts;
+
+  } catch (err) {
+    console.error("Error fetching genre counts:", err);
+    return [];
+  }
+}
+
+export async function fetchSeverityLevels() {
+  try {
+    const res = await fetch(`https://api.bevoguard.me/events?per_page=200`);
+    if (!res.ok) throw new Error("Failed to fetch genre counts");
+    const json = await res.json();
+    const allSeverities = json.items.map(item => item.severity);
+
+    const severityCounts = allSeverities.reduce((acc, level) => {
+      if (!level) return acc; 
+      acc[level] = (acc[level] || 0) + 1;
+      return acc;
+    }, {});
+
+    return Object.entries(severityCounts).map(([name, value]) => ({ name, value }));
+
+  } catch (err) {
+    console.error("Error fetching genre counts:", err);
+    return [];
+  }
+}
+export async function fetchStatusTypes() {
+  try {
+    const res = await fetch(`https://api.bevoguard.me/events?per_page=200`);
+    if (!res.ok) throw new Error("Failed to fetch genre counts");
+    const json = await res.json();
+    const allstatus = json.items.map(item => item.status);
+
+    const statusCounts = allstatus.reduce((acc, level) => {
+      if (!level) return acc; 
+      acc[level] = (acc[level] || 0) + 1;
+      return acc;
+    }, {});
+
+    return Object.entries(statusCounts).map(([name, value]) => ({ name, value }));
+
+  } catch (err) {
+    console.error("Error fetching genre counts:", err);
+    return [];
+  }
+}

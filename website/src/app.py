@@ -3,6 +3,7 @@ from flask import Flask, jsonify, request
 from flask_cors import CORS
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
+from data.visualizationData import getGenreTypeCount, getGenreOrigin, getConcertInstrumentation
 
 load_dotenv()
 
@@ -668,6 +669,22 @@ def debug_genre(genre_id):
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+    
+@app.get("/api/genre-counts")
+def genre_counts():
+    data = getGenreTypeCount(engine)
+    return jsonify(data)
+
+@app.get("/api/genre-origin")
+def genre_origin():
+    data = getGenreOrigin(engine)
+    return jsonify(data)
+
+@app.get("/api/concert-instrumentation")
+def concert_instrumentation():
+    data = getConcertInstrumentation(engine)
+    return jsonify(data)
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
