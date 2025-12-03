@@ -3,7 +3,6 @@ from flask import Flask, jsonify, request
 from flask_cors import CORS
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
-from data.visualizationData import getGenreTypeCount, getGenreOrigin, getConcertInstrumentation
 
 load_dotenv()
 
@@ -653,7 +652,7 @@ def get_genre_by_name(genre_name):
     except Exception as e:
         return jsonify({"error": str(e)}), 404
 
-@app.route("/api/debug/genre/<int:genre_id>")
+@app.route("/api/debug/genre/<int:genre_id>", strict_slashes=False)
 def debug_genre(genre_id):
     try:
         with engine.connect() as conn:
@@ -670,20 +669,60 @@ def debug_genre(genre_id):
     except Exception as e:
         return jsonify({"error": str(e)}), 500
     
-@app.get("/api/genre-counts")
+@app.get("/api/genre-counts", strict_slashes=False)
 def genre_counts():
-    data = getGenreTypeCount(engine)
-    return jsonify(data)
+    try:
+        with engine.connect() as connection:
+            result = connection.execute(text("""
+                select Subtag, count(*) as n
+                from genre
+                GROUP by Subtag
+                ORDER by n DESC
+            """))
+            genre_counts = [{"name": row.Subtag, "value" : row.n} for row in result]
+            return jsonify(genre_counts)
+    except Exception as e:
+        return jsonify([{"error": str(e)}])
 
-@app.get("/api/genre-origin")
+@app.get("/api/genre-origin", strict_slashes=False)
 def genre_origin():
-    data = getGenreOrigin(engine)
-    return jsonify(data)
+    try:
+        with engine.connect() as connection:
+            result = connection.execute(text("""
+                select Origin, count(*) as n
+                from genre
+                GROUP by Origin
+                ORDER by n DESC
+            """))
+            genre_origin = [{"name": row.Origin, "value" : row.n} for row in result]
+            return jsonify(genre_origin)
+    except Exception as e:
+        return jsonify([{"error": str(e)}])
 
-@app.get("/api/concert-instrumentation")
+@app.get("/api/concert-instrumentation", strict_slashes=False)
 def concert_instrumentation():
-    data = getConcertInstrumentation(engine)
-    return jsonify(data)
+    try:
+        with engine.connect() as connection:
+            result = connection.execute(text("""
+                SELECT Instrumentation, COUNT(*) AS n
+                FROM (
+                    SELECT TRIM(j.Instrumentation) AS Instrumentation
+                    FROM genre,
+                    JSON_TABLE(
+                        CONCAT('["', REPLACE(Instrumentation, ',', '","'), '"]'),
+                        '$[*]' COLUMNS (Instrumentation VARCHAR(255) PATH '$')
+                    ) AS j
+                ) AS t
+                GROUP BY Instrumentation
+                ORDER BY n DESC
+                Limit 10;
+            """))
+            instrumentation = [{"name": row.Instrumentation, "value" : row.n} for row in result]
+            single_stack_data = {item["name"]: item["value"] for item in instrumentation}
+
+            return jsonify(single_stack_data)
+    except Exception as e:
+        return jsonify([{"error": str(e)}])
 
 
 if __name__ == "__main__":
