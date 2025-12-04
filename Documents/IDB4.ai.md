@@ -8,16 +8,15 @@
 such as having extra imports, wrong syntax, or implementation issues themselves, especially with connecting setting up the queries for searching and filtering.
 
 ## Conceptual clarification
-- We used these tools to clarify certain things we were unsure about and things that were new to us,
+- We used these tools to clarify certain things we were unsure about and concepts that were unfamiliar to us,
 such as how things work with SQLAlchemy queries.
 
 ## Code improvement
-- We used AI tools to help improve our code, making it more readable and more efficient. It would
+- We used AI tools to help improve our code, making it more efficient and, in particular, more readable. It would
 help us trim down our code while achieving the same result.
 
 ## Alternative approaches
-- The AI tools also helped us think of other ways to do things. For example with the Google style search,
-it suggested we utilize a scoring method to rank search results.
+- AI also encourages you to look at different approaches to achieve the same results. For example, with the Google style search, AI suggested we utilize a scoring method to rank search results, which also ties back to conceptual understanding.
 
 ---
 
@@ -27,7 +26,7 @@ it suggested we utilize a scoring method to rank search results.
 - It helped us understand how to utilize SQLAlchemy with SQL commands to simulate searching and filtering.
 
 ## How did you decide what to keep or ignore from the AI’s suggestions?
-- Sometimes, the AI would just not make sense, or its suggestions didn't work with the rest of our
+- Sometimes, the AI would simply not make sense, or its suggestions didn't work with the rest of our
 codebase. When this happened, we decided to ignore it.
 
 ## Did the AI ever produce an incorrect or misleading suggestion? How did you detect that?
