@@ -13,8 +13,8 @@ module.exports = {
         "\\.(css|less|scss|sass)$": "identity-obj-proxy"
       },
       setupFiles: ["<rootDir>/jest.setup.js"],
-      extensionsToTreatAsEsm: [".jsx", ".js"],
-      transformIgnorePatterns: ["/node_modules/(?!(d3|d3-array|d3-scale|internmap)/)"]
+      extensionsToTreatAsEsm: [".jsx"],
+      transformIgnorePatterns: ["/node_modules/(?!(d3|d3-array|d3-scale)/)"]
     },
     {
       displayName: "selenium",
