@@ -213,7 +213,7 @@ export async function fetchConcertInstrumentation() {
 
 export async function fetchCrimeType() {
   try {
-    const res = await fetch(`http://api.bevoguard.me/locations`);
+    const res = await fetch(`https://api.bevoguard.me/locations`);
     if (!res.ok) throw new Error("Failed to fetch genre counts");
     const json = await res.json();
     const allRisks = json.items.flatMap(item =>

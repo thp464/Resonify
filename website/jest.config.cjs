@@ -14,7 +14,7 @@ module.exports = {
       },
       setupFiles: ["<rootDir>/jest.setup.js"],
       extensionsToTreatAsEsm: [".jsx"],
-      transformIgnorePatterns: ["/node_modules/"]
+      transformIgnorePatterns: ["/node_modules/(?!d3)"]
     },
     {
       displayName: "selenium",
