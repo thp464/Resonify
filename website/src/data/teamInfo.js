@@ -35,7 +35,7 @@ const teamMembers = [
   {
     name: 'Arnav Bhasin',
     bio: "Junior at UT Austin, Computer Science Major",
-    responsibilities: "User Stories",
+    responsibilities: "User Stories, Technical and AI Reports",
     gitlab: { username: "arnav.b7", email: "arnavbhasin@Arnavs-Mac2025.local"},
     unitTests: 0,
     photo: "/images/ArnavBhasin.jpg"
