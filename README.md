@@ -25,7 +25,7 @@
 
 **GitLab Pipeline:** https://gitlab.com/cs373-group-55090_03/cs373-fall-2025-55090_03/pipelines
 
-**Phase Leader:** Aaron Zhou
+**Phase Leader:** Aaron Zhou  
 *Responsibilities:*
 - Facilitating communication within grooup
 - Spearheading responsibilities
@@ -47,7 +47,7 @@
 
 **GitLab Pipeline:** https://gitlab.com/cs373-group-55090_03/cs373-fall-2025-55090_03/pipelines
 
-**Phase Leader:** Thai Pham
+**Phase Leader:** Thai Pham  
 *Responsibilities:*
 - Organizing meetings and responsibilities
 - Creating issues and keeping track of features

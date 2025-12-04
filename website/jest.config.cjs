@@ -15,7 +15,7 @@ module.exports = {
       setupFiles: ["<rootDir>/jest.setup.js"],
       extensionsToTreatAsEsm: [".jsx"],
       transformIgnorePatterns: [
-        "node_modules/(?!(d3|d3-array|d3-scale|d3-shape|d3-selection|d3-axis|d3-format|d3-time|d3-time-format|d3-color|d3-interpolate|internmap|delaunator|robust-predicates)/)"
+        "node_modules/(?!d3|d3-.*|internmap)/"
       ]
     },
     {
