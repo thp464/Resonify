@@ -5,8 +5,7 @@
 
 ## Debugging help
 - These AI tools helped us figure out issues relating to the project and our own implementation mistakes,
-such as having extra imports, wrong syntax, or implementation issues themselves, such as with connecting setting up the
-queries for searching and filtering.
+such as having extra imports, wrong syntax, or implementation issues themselves, especially with connecting setting up the queries for searching and filtering.
 
 ## Conceptual clarification
 - We used these tools to clarify certain things we were unsure about and things that were new to us,
@@ -40,24 +39,13 @@ codebase. When this happened, we decided to ignore it.
 
 ## Paste a before-and-after snippet showing where you changed your own code in response to AI guidance.
 Before:
-total_items = conn.execute(text("SELECT COUNT(*) FROM genre")).scalar()
+genre_origin = [{"name": row["Origin"], "value" : row["n"]} for row in result] 
 
 After:
-total_items = conn.execute(
-                text("""
-                    SELECT COUNT(*) FROM genre
-                    WHERE Name LIKE :search
-                    OR Instrumentation LIKE :search
-                    OR Subtag LIKE :search
-                    OR Origin LIKE :search
-                    OR Mood LIKE :search
-                """),
-                {"search": search}
-            ).scalar()     
+genre_origin = [{"name": row.Origin, "value" : row.n} for row in result]
 
 ## In 2–3 sentences, explain what you learned by making this change.
-In our Flask backend, we tried to think of ways to collect the total count of items based on a search.
-Our code was pretty different, so it helped us figure out how to change our code to allow for this.
+Firstly, this change was a switch from dictionary access (`row["Origin"]`) to attribute access (`row.Origin`) for SQLAlchemy query results. When `.mappings()` is excluded from the query, it returns row objects that support attribute access rather than dictionary access. They both get the query results, but one treats results as mappings, while the other represents them as row objects with named attributes.
 ---
 
 # Integrity Statement
