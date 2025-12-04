@@ -709,8 +709,26 @@ Implemented comprehensive Postman collection with 20+ tests covering:
 - Search functionality
 - Filter and sort combinations
 
+## 14. Visualizations
+In the backend, we have a file called visualizationData.py containing three helper functions.
+The helpers, getGenreTypeCount, getGenreOrigin, and getConcertInstrumentation, all open their
+own SQLAlchemy connections and run a query over the genre data, and return the objects. These
+are called as part of some flask endpoints that query the data and return a jsonstring of the result.
 
-14. Conclusion
+In the frontend, we take these calls into some wrappers (fetchGenreCounts, fetchGenreOrigin, fetchConcertInstrumentation), which call the endpoints and return the json. These wrappers 
+are called within Visualization.jsx and ProviderVisualization.jsx, which have react hooks to
+fetch and render the data into different graphs.
+
+The visualizations themselves are reusable d3 components, with a bar chart for the genre counts
+by subtag, pie chart for genre origins, and a single stacked bar chart for percentages of
+instrumentation. The components receive the array of names to values as props, then bind to
+specific svg images with custom axes and scales. Additionally, we made sure to eliminate any
+sync or caching issues by always clearing the svg before rendering data again if changes were
+made. We also made sure to handle large amounts of data by dynamically sizing the graphs to top
+n categories.
+
+
+15. Conclusion
 Resonify Phase III successfully delivered a comprehensive music discovery platform with advanced search, filter, and sort capabilities. We implemented a Google-like search algorithm that searches across all three models (Artists, Concerts, Genres) with relevance-based ranking and result highlighting.
 
 
