@@ -19,9 +19,31 @@
  **API Documentation Link**
  https://documenter.getpostman.com/view/47081287/2sB3QRondg
 
-# Phase 3
+# Phase 4
 
 **Git SHA:** 7db8247ada67f256733b2c42121e4ecfe02516e1  
+
+**GitLab Pipeline:** https://gitlab.com/cs373-group-55090_03/cs373-fall-2025-55090_03/pipelines
+
+**Phase Leader:** Aaron Zhou
+*Responsibilities:*
+- Facilitating communication within grooup
+- Spearheading responsibilities
+- Organizing presentation
+
+
+# Completion Time
+| Member | Estimated (hours) | Actual (hours) |
+| ------ | ------ | ------ |
+| **Nathan Tran** | 2 | 2 |
+| **Andy Nguyen** | 2 | 2 |
+| **Thai Pham** | 2 | 2 |
+| **Aaron Zhao** | 2 | 2 |
+| **Arnav Bhasin** | 2 | 2 |  
+
+# Phase 3
+
+**Git SHA:** 
 
 **GitLab Pipeline:** https://gitlab.com/cs373-group-55090_03/cs373-fall-2025-55090_03/pipelines
 
